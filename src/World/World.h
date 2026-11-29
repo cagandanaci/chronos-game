@@ -2,7 +2,10 @@
 
 #include "SceneNode.h"
 #include "ResourceManager.h"
+
 #include "AnimationComponent.h"
+#include "SpriteNode.h"
+
 
 /*
 *===============================================================
