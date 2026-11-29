@@ -14,11 +14,11 @@ World::World(sf::RenderWindow& window, const TextureManager& textureManager)
 	mTempSprite.mAnimComp.addClip({ AnimationID::Running, { 96, 64 }, { 0, 64 * 1 }, 8, sf::seconds(0.08f), true });
 	mTempSprite.mAnimComp.addClip({ AnimationID::Attack1, { 96, 64 },{ 0, 64 * 8 }, 7, sf::seconds(0.08f), true });
 
-	// Test etmek istediğin animasyonu seç (Idle, Running veya Attack1)
+	// Pick the animation you want to test
 	mTempSprite.mAnimComp.play(AnimationID::Running);
 
 	mTempSprite.mSprite.setTextureRect(mTempSprite.mAnimComp.getCurrentFrameRect());
-	mTempSprite.mSprite.setScale({ 3.f, 3.f }); // Ekranda rahat görmek için 3x büyütme
+	mTempSprite.mSprite.setScale({ 3.f, 3.f }); 
 	mTempSprite.mSprite.setPosition({ 300.f, 300.f });
 }
 

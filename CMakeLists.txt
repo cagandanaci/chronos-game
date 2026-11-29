@@ -19,20 +19,26 @@ if(NOT SFML_FOUND)
     FetchContent_MakeAvailable(SFML)
 endif()
 
+# Add all the files you added in SOURCES.
 set(SOURCES
     src/main.cpp
     src/Application/Application.cpp
+
     src/GameEntitiesAndComponents/AnimationComponent.cpp
+
     src/SceneGraph/SceneNode.cpp
+    src/SceneGraph/SpriteNode.cpp
+    
     src/StateSystem/State.cpp
     src/StateSystem/StateStack.cpp
-    src/SceneGraph/SceneNode.cpp
+    
     src/World/World.cpp
+    
     src/GUI/GUI_Component.cpp
 )
 add_executable(main ${SOURCES})
 
-# Let's plain includes such as "SceneNode.h" work from any folder.
+# This let's plain includes such as "SceneNode.h" work from any folder.
 target_include_directories(main PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Application
