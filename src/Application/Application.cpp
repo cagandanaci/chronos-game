@@ -7,7 +7,7 @@ Application::Application()
 	loadTextures();
 	loadFonts();
 	registerStates();
-	mStateStack.requestPush(StateID::MainMenu);
+	mStateStack.requestPush(StateID::Title);
 }
 
 // Loading resources
@@ -36,8 +36,7 @@ void Application::loadFonts()
 void Application::registerStates()
 {
 	// Register every newly added state here.
-
-	//mStateStack.registerState<TitleState>(StateID::Title);
+	mStateStack.registerState<TitleState>(StateID::Title);
 	mStateStack.registerState<MenuState>(StateID::MainMenu);
 	mStateStack.registerState<GameState>(StateID::Game);
 	mStateStack.registerState<PauseState>(StateID::Pause);

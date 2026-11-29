@@ -33,7 +33,81 @@ State::Context State::getContext() const
 {
 	return mContext;
 }
+// TITLE STATE
 
+TitleState::TitleState(StateStack& stack, Context context)
+	: State(stack, context),
+	mBackground(getContext().textureManager->get(TextureID::MenuBackground)),
+	mTitle(getContext().fontManager->get(FontID::PixelOp)),
+	mPromptText(getContext().fontManager->get(FontID::PixelOp)),
+	mEffectTime(sf::Time::Zero)
+{
+	const sf::Vector2f windowSize(getContext().window->getSize());
+
+	// Title (Like in MenuState, but bigger)
+	mTitle.setString("CHRONOS");
+	mTitle.setCharacterSize(96);
+	mTitle.setFillColor(sf::Color(190, 0, 0));
+	mTitle.setOutlineColor(sf::Color::Black);
+	mTitle.setOutlineThickness(2.f);
+	mTitle.setOrigin(mTitle.getLocalBounds().position + mTitle.getLocalBounds().size / 2.f);
+	mTitle.setPosition({ windowSize.x / 2.f, windowSize.y / 3.f });
+
+	// Flashing Text
+	mPromptText.setString("Press any key to continue...");
+	mPromptText.setCharacterSize(28);
+	mPromptText.setFillColor(sf::Color::White);
+	mPromptText.setOutlineColor(sf::Color::Black);
+	mPromptText.setOutlineThickness(1.f);
+	mPromptText.setOrigin(mPromptText.getLocalBounds().position + mPromptText.getLocalBounds().size / 2.f);
+	mPromptText.setPosition({ windowSize.x / 2.f, windowSize.y * 3.f / 4.f });
+}
+
+bool TitleState::processEvents(const std::optional<sf::Event> event)
+{
+	if (event->is<sf::Event::Closed>())
+		getContext().window->close();
+
+	else if (event->is<sf::Event::KeyPressed>() ||
+		event->is<sf::Event::MouseButtonReleased>())
+	{
+		requestStackPop();
+		requestStackPush(StateID::MainMenu);
+	}
+
+	return false;
+}
+
+bool TitleState::update(sf::Time dt)
+{
+	mEffectTime += dt;
+
+	constexpr float PI = 3.14159265f;
+	constexpr float fadePeriod = 2.f;	// 1 fade in + 1 fade out = 2 seconds
+
+	// 0 -> 1 -> 0 like a wave
+	const float t = (1.f - std::cos(2.f * PI * mEffectTime.asSeconds() / fadePeriod)) / 2.f;
+	const auto alpha = static_cast<std::uint8_t>(t * 255.f);
+
+	sf::Color fill = mPromptText.getFillColor();
+	fill.a = alpha;
+	mPromptText.setFillColor(fill);
+
+	sf::Color outline = mPromptText.getOutlineColor();
+	outline.a = alpha;
+	mPromptText.setOutlineColor(outline);
+
+	return false;
+}
+
+void TitleState::draw()
+{
+	sf::RenderWindow& window = *getContext().window;
+
+	window.draw(mBackground);
+	window.draw(mTitle);
+	window.draw(mPromptText);
+}
 // MAIN MENU STATE
 
 MenuState::MenuState(StateStack& stack, Context context)
@@ -43,34 +117,8 @@ MenuState::MenuState(StateStack& stack, Context context)
 	mStartText(getContext().fontManager->get(FontID::PixelOp)),
 	mExitText(getContext().fontManager->get(FontID::PixelOp))
 {
-	auto startButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Start Game");
-	startButton->getSprite().setScale({ 1.5f, 0.85f });
-	startButton->getText().setFillColor(sf::Color::Black);
-	startButton->setPosition(sf::Vector2f(getContext().window->getSize().x * 6.f / 8.f, getContext().window->getSize().y / 2.f));
-	startButton->setCallback(
-		[this]() {
-			requestStackPush(StateID::Game);
-		}
-	);
-	
-	auto exitButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Exit Game");
-	exitButton->getSprite().setScale({ 1.5f, 0.85f });
-	exitButton->getText().setFillColor(sf::Color::Black);
-	exitButton->setPosition(sf::Vector2f(getContext().window->getSize().x * 6.f / 8.f, getContext().window->getSize().y / 2.f));
-	exitButton->setCallback(
-		[this]() {
-			requestStackClear();
-		}
-	);
-
-	startButton->move({ 20, -54.f });
-	exitButton->move({ 20, 54.f });
-
-	mGUI_Container.addToChildren(startButton);
-	mGUI_Container.addToChildren(exitButton);
-
-	mTitle.setCharacterSize(64);
-	mTitle.setString("CHRONOS");
+	mTitle.setCharacterSize(48);
+	mTitle.setString("SOME ROGUELIKE GAME");
 	mTitle.setFillColor(sf::Color(190,0,0));
 	mTitle.setOutlineColor(sf::Color::Black);
 	mTitle.setOutlineThickness(1.f);
