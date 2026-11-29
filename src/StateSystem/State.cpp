@@ -33,6 +33,7 @@ State::Context State::getContext() const
 {
 	return mContext;
 }
+
 // TITLE STATE
 
 TitleState::TitleState(StateStack& stack, Context context)
@@ -44,14 +45,14 @@ TitleState::TitleState(StateStack& stack, Context context)
 {
 	const sf::Vector2f windowSize(getContext().window->getSize());
 
-	// Title (Like in MenuState, but bigger)
+	// Title
 	mTitle.setString("CHRONOS");
 	mTitle.setCharacterSize(96);
 	mTitle.setFillColor(sf::Color(190, 0, 0));
 	mTitle.setOutlineColor(sf::Color::Black);
 	mTitle.setOutlineThickness(2.f);
 	mTitle.setOrigin(mTitle.getLocalBounds().position + mTitle.getLocalBounds().size / 2.f);
-	mTitle.setPosition({ windowSize.x / 2.f, windowSize.y / 3.f });
+	mTitle.setPosition({ windowSize.x / 2.f, windowSize.y / 4.f });
 
 	// Flashing Text
 	mPromptText.setString("Press any key to continue...");
@@ -80,13 +81,10 @@ bool TitleState::processEvents(const std::optional<sf::Event> event)
 
 bool TitleState::update(sf::Time dt)
 {
-	mEffectTime += dt;
-
-	constexpr float PI = 3.14159265f;
-	constexpr float fadePeriod = 2.f;	// 1 fade in + 1 fade out = 2 seconds
+	mEffectTime += dt;	
 
 	// 0 -> 1 -> 0 like a wave
-	const float t = (1.f - std::cos(2.f * PI * mEffectTime.asSeconds() / fadePeriod)) / 2.f;
+	const float t = (1.f - std::cos(2.f * PI * mEffectTime.asSeconds() / FADE_PERIOD)) / 2.f;
 	const auto alpha = static_cast<std::uint8_t>(t * 255.f);
 
 	sf::Color fill = mPromptText.getFillColor();
@@ -108,6 +106,7 @@ void TitleState::draw()
 	window.draw(mTitle);
 	window.draw(mPromptText);
 }
+
 // MAIN MENU STATE
 
 MenuState::MenuState(StateStack& stack, Context context)
@@ -117,7 +116,33 @@ MenuState::MenuState(StateStack& stack, Context context)
 	mStartText(getContext().fontManager->get(FontID::PixelOp)),
 	mExitText(getContext().fontManager->get(FontID::PixelOp))
 {
-	mTitle.setCharacterSize(80);
+	auto startButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Start Game");
+	startButton->getSprite().setScale({ 1.5f, 0.85f });
+	startButton->getText().setFillColor(sf::Color::Black);
+	startButton->setPosition(sf::Vector2f(getContext().window->getSize().x * 6.f / 8.f, getContext().window->getSize().y / 2.f));
+	startButton->setCallback(
+		[this]() {
+			requestStackPush(StateID::Game);
+		}
+	);
+
+	auto exitButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Exit Game");
+	exitButton->getSprite().setScale({ 1.5f, 0.85f });
+	exitButton->getText().setFillColor(sf::Color::Black);
+	exitButton->setPosition(sf::Vector2f(getContext().window->getSize().x * 6.f / 8.f, getContext().window->getSize().y / 2.f));
+	exitButton->setCallback(
+		[this]() {
+			requestStackClear();
+		}
+	);
+
+	startButton->move({ 20, -54.f });
+	exitButton->move({ 20, 54.f });
+
+	mGUI_Container.addToChildren(startButton);
+	mGUI_Container.addToChildren(exitButton);
+
+	mTitle.setCharacterSize(64);
 	mTitle.setString("CHRONOS");
 	mTitle.setFillColor(sf::Color(190,0,0));
 	mTitle.setOutlineColor(sf::Color::Black);
