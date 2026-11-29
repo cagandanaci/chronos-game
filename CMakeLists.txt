@@ -28,6 +28,7 @@ set(SOURCES
     src/StateSystem/StateStack.cpp
     src/SceneGraph/SceneNode.cpp
     src/World/World.cpp
+    src/GUI/GUI_Component.cpp
 )
 add_executable(main ${SOURCES})
 
@@ -36,6 +37,7 @@ target_include_directories(main PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Application
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GameEntitiesAndComponents
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/GUI
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ResourceManagement
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SceneGraph
     ${CMAKE_CURRENT_SOURCE_DIR}/src/StateSystem
