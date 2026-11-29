@@ -1,7 +1,7 @@
 #pragma once
 
 // Math
-inline constexpr float PI = 3.14159265f;
+inline constexpr float PI = 3.14159265f; 
 
 // Game
 inline constexpr sf::Time TIME_PER_FRAME		= sf::seconds(1/60.f);	// 60 FPS
