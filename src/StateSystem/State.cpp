@@ -117,8 +117,8 @@ MenuState::MenuState(StateStack& stack, Context context)
 	mStartText(getContext().fontManager->get(FontID::PixelOp)),
 	mExitText(getContext().fontManager->get(FontID::PixelOp))
 {
-	mTitle.setCharacterSize(48);
-	mTitle.setString("SOME ROGUELIKE GAME");
+	mTitle.setCharacterSize(80);
+	mTitle.setString("CHRONOS");
 	mTitle.setFillColor(sf::Color(190,0,0));
 	mTitle.setOutlineColor(sf::Color::Black);
 	mTitle.setOutlineThickness(1.f);
