@@ -43,6 +43,32 @@ MenuState::MenuState(StateStack& stack, Context context)
 	mStartText(getContext().fontManager->get(FontID::PixelOp)),
 	mExitText(getContext().fontManager->get(FontID::PixelOp))
 {
+	auto startButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Start Game");
+	startButton->getSprite().setScale({ 1.5f, 0.85f });
+	startButton->getText().setFillColor(sf::Color::Black);
+	startButton->setPosition(sf::Vector2f(getContext().window->getSize().x * 6.f / 8.f, getContext().window->getSize().y / 2.f));
+	startButton->setCallback(
+		[this]() {
+			requestStackPush(StateID::Game);
+		}
+	);
+	
+	auto exitButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Exit Game");
+	exitButton->getSprite().setScale({ 1.5f, 0.85f });
+	exitButton->getText().setFillColor(sf::Color::Black);
+	exitButton->setPosition(sf::Vector2f(getContext().window->getSize().x * 6.f / 8.f, getContext().window->getSize().y / 2.f));
+	exitButton->setCallback(
+		[this]() {
+			requestStackClear();
+		}
+	);
+
+	startButton->move({ 20, -54.f });
+	exitButton->move({ 20, 54.f });
+
+	mGUI_Container.addToChildren(startButton);
+	mGUI_Container.addToChildren(exitButton);
+
 	mTitle.setCharacterSize(64);
 	mTitle.setString("CHRONOS");
 	mTitle.setFillColor(sf::Color(190,0,0));
@@ -50,19 +76,6 @@ MenuState::MenuState(StateStack& stack, Context context)
 	mTitle.setOutlineThickness(1.f);
 	mTitle.setOrigin(mTitle.getLocalBounds().position + mTitle.getGlobalBounds().size / 2.f);
 	mTitle.setPosition(sf::Vector2f(getContext().window->getSize().x / 2.f, getContext().window->getSize().y / 6.f));
-
-	mStartText.setCharacterSize(36);
-	mStartText.setString("START GAME");
-	mStartText.setOutlineColor(sf::Color::Black);
-	mStartText.setOutlineThickness(1.f);
-	mStartText.setOrigin(mTitle.getLocalBounds().position + mTitle.getGlobalBounds().size / 2.f);
-	mStartText.setPosition(sf::Vector2f(getContext().window->getSize().x * 6.5f / 8.f, getContext().window->getSize().y / 2.f));
-
-	mExitText = mStartText;
-	mExitText.setString("EXIT");
-
-	mStartText.move({ 0.f, -20.f });
-	mExitText.move({0.f, 20.f});
 }
 
 bool MenuState::processEvents(const std::optional<sf::Event> event)
@@ -70,21 +83,7 @@ bool MenuState::processEvents(const std::optional<sf::Event> event)
 	if (event->is<sf::Event::Closed>())
 		getContext().window->close();
 
-	if (auto mouseButton = event->getIf<sf::Event::MouseButtonPressed>())
-	{
-		if (mouseButton->button == sf::Mouse::Button::Left)
-		{
-			auto cursor = sf::FloatRect(sf::Vector2f(mouseButton->position), { 0.1f, 0.1f });
-			if (cursor.findIntersection(mStartText.getGlobalBounds())) {
-				requestStackPush(StateID::Game);
-				return false;
-			}
-			else if (cursor.findIntersection(mExitText.getGlobalBounds())) {
-				getContext().window->close();
-				return false;
-			}
-		}
-	}
+	mGUI_Container.processEvents(event);
 
 	return false;
 }
@@ -97,8 +96,11 @@ bool MenuState::update(sf::Time dt)
 void MenuState::draw()
 {
 	sf::RenderWindow& window = *getContext().window;
-
+	
 	window.draw(mBackground);
+
+	window.draw(mGUI_Container);
+
 	window.draw(mTitle);
 	window.draw(mStartText);
 	window.draw(mExitText);

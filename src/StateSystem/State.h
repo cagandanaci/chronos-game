@@ -2,6 +2,7 @@
 
 #include "ResourceManager.h"
 #include "World.h"
+#include "GUI_Component.h"
 
 // TODO(Bedirhan): Implement the title state. For now use the temp menu background, 
 // this will be changed later with its own background. Create the title with sf::Text,
@@ -107,6 +108,8 @@ public:
 	virtual void draw() override;
 
 private:
+	GUI::Container mGUI_Container;
+
 	sf::Sprite mBackground;
 	sf::Text mTitle;
 	sf::Text mStartText;

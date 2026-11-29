@@ -1,16 +1,5 @@
 #pragma once
 
-enum class TextureID
-{
-	MenuBackground,
-	Background,
-	Player
-};
-enum class FontID
-{
-	PixelOp
-};
-
 /*
 *===============================================================
 *				RESOURCE MANAGER TEMPLATE CLASS
@@ -31,6 +20,21 @@ private:
 	std::unordered_map<ID, std::unique_ptr<Resource>> mResourceList;
 };
 
+enum class TextureID
+{
+	MenuBackground,
+	Background,
+	Player,
+
+	// Buttons
+	NormalButton,
+	SelectedButton,
+	PressedButton
+};
+enum class FontID
+{
+	PixelOp
+};
 
 // Implementations
 
