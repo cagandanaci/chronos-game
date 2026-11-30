@@ -2,10 +2,7 @@
 
 #include "SceneNode.h"
 #include "ResourceManager.h"
-
 #include "AnimationComponent.h"
-#include "SpriteNode.h"
-
 
 /*
 *===============================================================
@@ -21,7 +18,7 @@
 // attaching child scene nodes to their parents, and providing access to the necessary resources for every scene node.
 // The book has an example of the buildScene function as well.
 
-// Load resources if you need to in Application.cpp and use the resource manager to access them.
+// Load resources in Application.cpp and use the resource manager to access them.
 
 
 class World
@@ -44,11 +41,25 @@ private:
 		LayerCount
 	};
 
-/*==================================================================
-*							MEMBER DATA
-*=================================================================*/
+	enum class PlayerAnim
+	{
+		Idle,
+		Running,
+		Attack1
+	};
 
-	sf::RenderWindow& mWindow;				
+	enum class SecondTestAnim
+	{
+		Slide,
+		Attack3,
+		Died
+	};
+
+	/*==================================================================
+	*							MEMBER DATA
+	*=================================================================*/
+
+	sf::RenderWindow& mWindow;
 	sf::View mWorldView;					// Camera
 	const TextureManager& mTextureManager;
 
@@ -57,19 +68,26 @@ private:
 	/*
 		Temporary struct with a sprite and an animation component for testing.
 	*/
-	struct TempSprite 
+	template <typename AnimEnum>
+	struct TempSprite
 	{
-		explicit TempSprite(const sf::Texture & texture)
+		TempSprite(const sf::Texture& texture, sf::Vector2i frameSize)
 			: mSprite(texture)
-		{}
+			, mAnimComp(frameSize)
+		{
+		}
 
 		sf::Sprite mSprite;
-		AnimationComponent mAnimComp;
+		AnimationComponent<AnimEnum> mAnimComp;
 
-		void update(sf::Time dt);
+		void update(sf::Time dt)
+		{
+			mSprite.setTextureRect(mAnimComp.update(dt));
+		}
 	};
 
-	TempSprite mTempSprite;
+	TempSprite<PlayerAnim> mTempSprite;
+	TempSprite<SecondTestAnim> mTempSprite2;
 
 	// Player pointer will be added here, it will hold player during room transitions.
 };

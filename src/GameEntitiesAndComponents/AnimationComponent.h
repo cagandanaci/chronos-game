@@ -1,86 +1,132 @@
 #pragma once
 
-// TODO(name): The current AnimationClip constructor is hard to use because the 
-// code that plays a clip has to know the sheet's pixel layout, such as the 
-// starting y position.
-//
-// Idea: describe the sheet once (frame size), define each clip as {row, frames,
-// seconds per frame}, and let everything else call play(id) with an enum value.
-// The component works out the rectangle from the row and the current frame.
-// Each entity type can have its own animation enum, so the shared AnimationID
-// list (with player-only names and None) goes away.
-//
-// After you are done test it with maybe a second TempSprite.
-
-enum class AnimationID
-{
-	None,
-	Idle,
-	Running,
-	Jumping,
-	Falling,
-	WallSliding,
-	SlideStart,
-	Slide,
-	SlideEnd,
-	Attack1,
-	Attack2,
-	Attack3,
-	DamageTaken,
-	Died
-};
-
 struct AnimationClip
 {
 	AnimationClip() = default;
 
-	AnimationClip(AnimationID id, 
-		sf::Vector2i size, 
-		sf::Vector2i startPos = { 0, 0 },
-		int frames = 1,
-		sf::Time frameDuration = sf::Time::Zero, 
-		bool loop = true
-	)
-		: id(id)
-		, frameSize(size)
-		, startPosition(startPos)
+	AnimationClip(int row, int frames, sf::Time frameDuration, bool loop = true)
+		: row(row)
 		, frameCount(frames)
 		, duration(frameDuration)
 		, isLooping(loop)
-	{}
+	{
+	}
 
-	AnimationID id = AnimationID::None;
-	sf::Vector2i frameSize{ 0, 0 };     // Width and height of a single frame
-	sf::Vector2i startPosition{ 0, 0 }; // Starting (x, y) pixel on the sprite sheet
+	int row = 0;                        // Row index on the sprite sheet (0-based)
 	int frameCount = 1;                 // Total number of frames in the clip
 	sf::Time duration = sf::Time::Zero; // Duration per frame
 	bool isLooping = true;              // Should the animation loop when finished?
 };
 
+template <typename AnimID>
 class AnimationComponent
 {
 public:
-	AnimationComponent() = default;
+	explicit AnimationComponent(sf::Vector2i frameSize)
+		: mFrameSize(frameSize)
+	{
+	}
 
-	// Adds a new animation clip using its internal AnimationID.
-	void addClip(const AnimationClip& clip);
+	// Adds a new animation clip mapped to an entity-specific enum ID.
+	void addClip(AnimID id, const AnimationClip& clip)
+	{
+		mClips[id] = clip;
+		if (!mHasCurrentClip)
+		{
+			play(id, true);
+		}
+	}
+
 	// Plays the specified clip (does not restart if already playing unless resetIfSame is true).
-	void play(AnimationID id, bool resetIfSame = false);
-	// Advances elapsed time, updates the current frame, and returns the active sf::IntRect.
-	sf::IntRect update(sf::Time dt);
-	// Returns the current frame rectangle without advancing time.
-	sf::IntRect getCurrentFrameRect() const;
+	void play(AnimID id, bool resetIfSame = false)
+	{
+		if (mClips.find(id) == mClips.end())
+			return;
 
-	bool isFinished() const;
-	AnimationID getCurrentClipID() const;
+		if (mHasCurrentClip && mCurrentClip == id && !resetIfSame)
+			return;
+
+		mCurrentClip = id;
+		mHasCurrentClip = true;
+		mCurrentFrame = 0;
+		mElapsedTime = sf::Time::Zero;
+		mFinished = false;
+	}
+
+	// Advances elapsed time, updates the current frame, and returns the active sf::IntRect.
+	sf::IntRect update(sf::Time dt)
+	{
+		if (!mHasCurrentClip)
+			return sf::IntRect();
+
+		auto it = mClips.find(mCurrentClip);
+		if (it == mClips.end())
+			return sf::IntRect();
+
+		const AnimationClip& clip = it->second;
+		if (clip.frameCount <= 1 || clip.duration <= sf::Time::Zero)
+			return getCurrentFrameRect();
+
+		mElapsedTime += dt;
+
+		while (mElapsedTime >= clip.duration)
+		{
+			mElapsedTime -= clip.duration;
+
+			if (mCurrentFrame + 1 < clip.frameCount)
+			{
+				++mCurrentFrame;
+			}
+			else if (clip.isLooping)
+			{
+				mCurrentFrame = 0;
+			}
+			else
+			{
+				mFinished = true;
+				break;
+			}
+		}
+
+		return getCurrentFrameRect();
+	}
+
+	// Returns the current frame rectangle without advancing time.
+	sf::IntRect getCurrentFrameRect() const
+	{
+		if (!mHasCurrentClip)
+			return sf::IntRect();
+
+		auto it = mClips.find(mCurrentClip);
+		if (it == mClips.end())
+			return sf::IntRect();
+
+		const AnimationClip& clip = it->second;
+		int left = mCurrentFrame * mFrameSize.x;
+		int top = clip.row * mFrameSize.y;
+
+		return sf::IntRect({ left, top }, { mFrameSize.x, mFrameSize.y });
+	}
+
+	bool isFinished() const
+	{
+		return mFinished;
+	}
+
+	AnimID getCurrentClipID() const
+	{
+		return mCurrentClip;
+	}
 
 private:
 	/*==================================================================
 	*							MEMBER DATA
 	*=================================================================*/
-	std::unordered_map<AnimationID, AnimationClip> mClips;
+	sf::Vector2i mFrameSize{ 0, 0 };
+	std::unordered_map<AnimID, AnimationClip> mClips;
 
-	AnimationID mCurrentClip = AnimationID::None;
+	AnimID mCurrentClip{};
+	bool mHasCurrentClip = false;
 	int mCurrentFrame = 0;
 
 	sf::Time mElapsedTime = sf::Time::Zero;
