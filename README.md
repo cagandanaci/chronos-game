@@ -31,8 +31,6 @@ Special thanks to **MonoPixelArt** and **Vryell** for creating and publishing th
 - Asset Pack 1: https://vryell.itch.io/tiny-gui-pack
 - Asset Pack 2: https://vryell.itch.io/controller-keyboard-icons
 - Terms on the both pack's page (29/11/2026): "Available for personal and commercial use, credit is not necessary but highly appreciated, also, I would love to see what you do with it! **Do NOT resell/redistribute!**"
-- The some of the images were extracted from a rearranged sprite sheet containing assets from the pack.
-- The sheet is used only as an asset of this project and isn’t distributed separately.
-- Selected button images were extracted from a rearranged sprite sheet containing assets from Vryell's packs.
+- The some of the images were extracted from a rearranged sprite sheet containing assets from Vryell's packs.
 - The extracted images are included individually in the repository for convenient use by the game's UI system.
 - The rearranged source sheet and the original asset pack files are not included in the repository.
