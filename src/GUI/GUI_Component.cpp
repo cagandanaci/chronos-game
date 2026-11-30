@@ -1,5 +1,13 @@
 #include "GUI_Component.h"
 
+namespace
+{
+	sf::Vector2f snapToPixel(const sf::Vector2f& position)
+	{
+		return { std::round(position.x), std::round(position.y) };
+	}
+}
+
 // Component
 
 bool GUI::Component::isSelected() const
@@ -111,48 +119,43 @@ void GUI::Container::selectPrevious()
 	select(prev);
 }
 
+void GUI::Container::updateHover(const sf::Vector2i& mousePosition)
+{
+	for (int i = static_cast<int>(mChildren.size()) - 1; i >= 0; --i)
+	{
+		if (!mChildren[i]->isSelectable())
+			continue;
+
+		if (const std::optional bounds = mChildren[i]->getCollisionBounds())
+		{
+			if (!bounds->contains(sf::Vector2f(mousePosition)))
+				continue;
+
+			if (i != mSelectedChild)
+			{
+				mChildren[i]->select();
+				if (mSelectedChild >= 0)
+					mChildren[mSelectedChild]->deselect();
+				mSelectedChild = i;
+			}
+			return;
+		}
+	}
+
+	if (mSelectedChild >= 0)
+	{
+		mChildren[mSelectedChild]->deselect();
+		mSelectedChild = -1;
+	}
+}
+
 void GUI::Container::processEvents(const std::optional<sf::Event> event)
 {
 	if (!event)
 		return;
 
-	// Mouse Selection
 	if (const auto mouseMove = event->getIf<sf::Event::MouseMoved>())
-	{
-		bool isMouseOnAButton = false;
-
-		for (int i = 0; i < static_cast<int>(mChildren.size()); ++i)
-		{
-			if (!mChildren[i]->isSelectable())
-				continue;
-
-			if (const std::optional bounds = mChildren[i]->getCollisionBounds())
-			{
-				if (!(bounds->contains(sf::Vector2f(mouseMove->position))))
-					continue;
-
-				isMouseOnAButton = true;
-
-				if (i == mSelectedChild)
-					break;
-
-				mChildren[i]->select();
-				
-				if(mSelectedChild >= 0)
-					mChildren[mSelectedChild]->deselect();
-
-				mSelectedChild = i;
-
-				break;
-			}
-		}
-
-		if (!isMouseOnAButton && mSelectedChild >= 0)
-		{
-			mChildren[mSelectedChild]->deselect();
-			mSelectedChild = -1;
-		}
-	}
+		updateHover(mouseMove->position);
 
 	// Mouse Activation
 	if (const auto mouseButtonReleased = event->getIf<sf::Event::MouseButtonReleased>())
@@ -160,7 +163,7 @@ void GUI::Container::processEvents(const std::optional<sf::Event> event)
 		if (mouseButtonReleased->button != sf::Mouse::Button::Left)
 			return;
 
-		for (int childIndex = mChildren.size() - 1; childIndex >= 0; --childIndex)
+		for (int childIndex = static_cast<int>(mChildren.size()) - 1; childIndex >= 0; --childIndex)
 		{
 			if (!mChildren[childIndex]->isSelectable())
 				continue;
@@ -171,7 +174,12 @@ void GUI::Container::processEvents(const std::optional<sf::Event> event)
 					continue;
 
 				select(childIndex);
-				mChildren[childIndex]->activate();
+
+				if(!mChildren[childIndex]->isActive())
+					mChildren[childIndex]->activate();
+				else
+					mChildren[childIndex]->deactivate();
+					
 				break;
 			}
 		}
@@ -180,31 +188,28 @@ void GUI::Container::processEvents(const std::optional<sf::Event> event)
 
 void GUI::Container::draw(sf::RenderTarget& target, sf::RenderStates states) const
 {
-	for (size_t i = 0; i < mChildren.size(); i++)
+	states.transform *= this->getTransform();
+	for (auto& child : mChildren)
 	{
-		mChildren[i]->draw(target, states);
+		child->draw(target, states);
 	}
 }
 
 // Button
 
-GUI::Button::Button(const sf::Texture& normalTexture, const sf::Texture& selectedTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& string)
+GUI::Button::Button(const sf::Texture& normalTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& string)
 	: mNormalTexture(normalTexture),
-	mSelectedTexture(selectedTexture),
 	mPressedTexture(pressedTexture),
 	mName(string),
 	mSprite(normalTexture), 
 	mText(font, string)
 {
 	mSprite.setOrigin(mSprite.getLocalBounds().size / 2.f);
-	mText.setOrigin(mText.getGlobalBounds().size / 2.f);
-	mText.setPosition(mSprite.getPosition());
 }
 
 GUI::Button::Button(const TextureManager& textureManager, const sf::Font& font, const std::string& string)
 	: Button(
 		textureManager.get(TextureID::NormalButton),
-		textureManager.get(TextureID::SelectedButton),
 		textureManager.get(TextureID::PressedButton),
 		font, string)
 {}
@@ -227,14 +232,14 @@ void GUI::Button::select()
 {
 	Component::select();
 
-	mSprite.setTexture(mSelectedTexture);
+	mSprite.setColor(sf::Color(160, 160, 160));
 }
 
 void GUI::Button::deselect()
 {
 	Component::deselect();
 
-	mSprite.setTexture(mNormalTexture);
+	mSprite.setColor(sf::Color::White);
 }
 
 void GUI::Button::activate()
@@ -253,10 +258,15 @@ void GUI::Button::deactivate()
 	Component::deactivate();
 	if (mIsToggle)
 	{
+		mSprite.setTexture(mNormalTexture);
 		if (isSelected())
-			mSprite.setTexture(mSelectedTexture);
+		{
+			mSprite.setColor(sf::Color(160, 160, 160));
+		}
 		else
-			mSprite.setTexture(mNormalTexture);
+		{
+			mSprite.setColor(sf::Color::White);
+		}
 	}
 }
 
@@ -270,6 +280,36 @@ void GUI::Button::setText(const std::string& string)
 	mText.setString(string);
 }
 
+void GUI::Button::setTextColor(const sf::Color& color)
+{
+	mText.setFillColor(color);
+}
+
+void GUI::Button::setTextOutlineColor(const sf::Color& color)
+{
+	mText.setOutlineColor(color);
+}
+
+void GUI::Button::setTextOutlineThickness(float thickness)
+{
+	mText.setOutlineThickness(thickness);
+}
+
+void GUI::Button::setToggle(bool isToggle)
+{
+	mIsToggle = isToggle;
+}
+
+void GUI::Button::setTextOffset(const sf::Vector2f& offset)
+{
+	mTextOffset = offset;
+}
+
+void GUI::Button::setSpriteScale(const sf::Vector2f& scale)
+{
+	mSprite.setScale(scale);
+}
+
 void GUI::Button::setCallback(std::function<void()> callback)
 {
 	mCallback = callback;
@@ -280,41 +320,25 @@ std::string GUI::Button::getName() const
 	return mName;
 }
 
-sf::Text& GUI::Button::getText()
-{
-	return mText;
-}
-
-const sf::Text& GUI::Button::getText() const
-{
-	return mText;
-}
-
-sf::Sprite& GUI::Button::getSprite()
-{
-	return mSprite;
-}
-
-const sf::Sprite& GUI::Button::getSprite() const
-{
-	return mSprite;
-}
-
 void GUI::Button::processEvents(const std::optional<sf::Event> event)
 {
 }
 
 void GUI::Button::draw(sf::RenderTarget& target, sf::RenderStates states) const
 {
+	assert(target.getView().getSize() == sf::Vector2f(target.getSize()) && "Button text pixel snapping requires a 1:1 view.");
+
 	states.transform *= getTransform();
 	target.draw(mSprite, states);
 
-	sf::Text centeredText = mText;
-	const sf::FloatRect textBounds = centeredText.getLocalBounds();
-	centeredText.setOrigin(textBounds.position + textBounds.size / 2.f);
+	const sf::FloatRect textBounds = mText.getLocalBounds();
+	const sf::Vector2f textCorner = mSprite.getGlobalBounds().getCenter() + mTextOffset - textBounds.size / 2.f;
 
-	const sf::FloatRect spriteBounds = mSprite.getLocalBounds();
-	const sf::Vector2f spriteCenter = mSprite.getTransform().transformPoint(spriteBounds.size / 2.f);
-	centeredText.setPosition(spriteCenter);
-	target.draw(centeredText, states);
+	const sf::Vector2f screenCorner = states.transform.transformPoint(textCorner);
+	sf::Transform snap;
+	snap.translate(snapToPixel(screenCorner) - screenCorner);
+
+	states.transform = snap * states.transform;
+	states.transform.translate(textCorner - textBounds.position);
+	target.draw(mText, states);
 }

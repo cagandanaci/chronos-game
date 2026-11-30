@@ -62,16 +62,13 @@ class AnimationComponent
 public:
 	AnimationComponent() = default;
 
-	// Adds a new animation clip using its internal AnimationID
+	// Adds a new animation clip using its internal AnimationID.
 	void addClip(const AnimationClip& clip);
-
-	// Plays the specified clip (does not restart if already playing unless resetIfSame is true)
+	// Plays the specified clip (does not restart if already playing unless resetIfSame is true).
 	void play(AnimationID id, bool resetIfSame = false);
-
-	// Advances elapsed time, updates the current frame, and returns the active sf::IntRect
+	// Advances elapsed time, updates the current frame, and returns the active sf::IntRect.
 	sf::IntRect update(sf::Time dt);
-
-	// Returns the current frame rectangle without advancing time
+	// Returns the current frame rectangle without advancing time.
 	sf::IntRect getCurrentFrameRect() const;
 
 	bool isFinished() const;

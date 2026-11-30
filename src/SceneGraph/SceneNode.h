@@ -25,23 +25,26 @@ public:
 	using Ptr = std::unique_ptr<SceneNode>;
 
 	SceneNode() = default;
-	SceneNode(const SceneNode&) = delete;				// Scene nodes can't be copied.
+	// Scene nodes can't be copied.
+	SceneNode(const SceneNode&) = delete;
 	SceneNode& operator=(const SceneNode&) = delete;
 	virtual ~SceneNode() = default;
 
 	void attachChild(Ptr child);
 	Ptr detachChild(const SceneNode& node);
 
-	sf::Transform getWorldTransform() const;			// Returns the transform relative to the game world.
+	// Returns the transform relative to the game world.
+	sf::Transform getWorldTransform() const;
 
 	void update(sf::Time dt);							
 private:
-	virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override final;	
-	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const;			// For derived classes to override if they will be drawn.
+	virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override final;
+	// For derived classes to override if they will be drawn.
+	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const;
 
-	virtual void updateCurrent(sf::Time dt);													// This function should be overridden to update the object.
-	// Use updateCurrent for individual updates in inherited classes, not update.
-	void updateChildren(sf::Time dt);											
+	// Should be overridden for individual updates in derived classes; invoke it through update().
+	virtual void updateCurrent(sf::Time dt);
+	void updateChildren(sf::Time dt);
 
 /*==================================================================
 *							MEMBER DATA
