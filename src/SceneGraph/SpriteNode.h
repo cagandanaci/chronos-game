@@ -19,31 +19,23 @@ class SpriteNode : public SceneNode
 public:
 	// Uses the whole texture.
 	explicit SpriteNode(const sf::Texture& texture, bool collisionEnabled = false);
-
 	// Uses only the selected rectangle of the texture (e.g. one frame of a sprite sheet).
 	SpriteNode(const sf::Texture& texture, const sf::IntRect& textureRect, bool collisionEnabled = false);
-
-	// Changes which part of the texture is displayed.
-	// The animation component's frame rectangles can be passed to this function.
+	// Changes the displayed texture rectangle; animation frame rectangles can be passed here.
 	void setTextureRect(const sf::IntRect& textureRect);
-
 	// Enables or disables this node's participation in collision checks.
 	void setCollisionEnabled(bool enabled) noexcept;
 	bool isCollisionEnabled() const noexcept;
 
 	// Returns this sprite's bounding box in world coordinates.
 	sf::FloatRect getCollisionBounds() const;
-
-	// Returns the overlapping rectangle of the two nodes' bounds, or std::nullopt
-	// if either node has collision disabled or the bounds do not overlap.
-	// The size of the overlap tells how deep the nodes are inside each other.
+	// Returns the overlapping rectangle, or std::nullopt if collision is disabled or bounds do not overlap; overlap size indicates penetration depth.
 	std::optional<sf::FloatRect> getOverlap(const SpriteNode& other) const;
-
 	// Returns true only when both nodes have collision enabled and their bounds overlap.
 	bool collidesWith(const SpriteNode& other) const;
 
 private:
-	// SceneNode calls this when it draws the scene graph.
+	// Called by SceneNode when drawing the scene graph.
 	void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 /*==================================================================

@@ -123,8 +123,6 @@ private:
 
 	sf::Sprite mBackground;
 	sf::Text mTitle;
-	sf::Text mStartText;
-	sf::Text mExitText;
 };
 
 /*
@@ -162,6 +160,7 @@ public:
 	virtual void draw() override;
 
 private:
-	sf::RectangleShape mFilter;
+	sf::RectangleShape mBackground;
+	GUI::Container mGUI_Container;
 	sf::Text mText;
 };

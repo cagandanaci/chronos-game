@@ -19,7 +19,8 @@ namespace GUI
 		virtual ~Component() = default;
 
 		virtual bool isSelectable() const = 0;
-		virtual std::optional<sf::FloatRect> getCollisionBounds() const = 0;	// Returns bounds that can be used to detect collision with cursor, or returns std::nullopt
+		// Returns bounds that can be used to detect collision with cursor, or returns std::nullopt.
+		virtual std::optional<sf::FloatRect> getCollisionBounds() const = 0;
 
 		bool isSelected() const;
 		virtual void select();
@@ -49,10 +50,12 @@ namespace GUI
 		virtual bool isSelectable() const override;
 		virtual std::optional<sf::FloatRect> getCollisionBounds() const override;
 
-		bool hasSelection() const; // Returns true if a child of conteiner is selected (if mSelectedChild is not negative).
+		// Returns true if a child of conteiner is selected (if mSelectedChild is not negative).
+		bool hasSelection() const;
 
 		void addToChildren(Component::Ptr component);
-		void createButtonAsChild(const TextureManager& textureManager, const FontManager& fontManager, const std::string& name = "default"); // Specialized way to add button components. 
+		// Specialized way to add button components.
+		void createButtonAsChild(const TextureManager& textureManager, const FontManager& fontManager, const std::string& name = "default");
 		
 		const std::vector<Component::Ptr>& getChildren() const;
 		Component::Ptr getChild(const size_t index) const;
@@ -60,6 +63,7 @@ namespace GUI
 		void select(size_t index);
 		void selectPrevious();
 		void selectNext();
+		void updateHover(const sf::Vector2i& mousePosition);
 
 		virtual void processEvents(const std::optional<sf::Event> event) override;
 
@@ -73,7 +77,7 @@ namespace GUI
 	class Button : public Component
 	{
 	public:
-		Button(const sf::Texture& normalTexture, const sf::Texture& selectedTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& string = "default");
+		Button(const sf::Texture& normalTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& string = "default");
 		Button(const TextureManager& textureManager, const sf::Font& font, const std::string& string = "default");
 		Button(const TextureManager& textureManager, const FontManager& fontManager, const std::string& string = "default");
 
@@ -90,32 +94,39 @@ namespace GUI
 
 		void setName(const std::string& string);
 		void setText(const std::string& string);
-		
+		void setTextColor(const sf::Color& color);
+		void setTextOutlineColor(const sf::Color& color);
+		void setTextOutlineThickness(float thickness);
+		void setToggle(bool isToggle);
+
+		// Offset from the button's center, in button-local coordinates.
+		void setTextOffset(const sf::Vector2f& offset);
+
+		// Scale only the sprite; scaling the button would also scale and blur the text.
+		void setSpriteScale(const sf::Vector2f& scale);
+
 		void setCallback(std::function<void()> callback);
 
 		std::string getName() const;
-		sf::Text& getText();
-		const sf::Text& getText() const;
-		sf::Sprite& getSprite();
-		const sf::Sprite& getSprite() const;
 
 		virtual void processEvents(const std::optional<sf::Event> event) override;
 
 		virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 	private:
+
 /*==================================================================
 *							MEMBER DATA
 *=================================================================*/
 
 		const sf::Texture& mNormalTexture;
-		const sf::Texture& mSelectedTexture;
 		const sf::Texture& mPressedTexture;
 
 		std::string mName;
 
 		sf::Sprite mSprite;
 		sf::Text mText;
+		sf::Vector2f mTextOffset{};
 
 		std::function<void()> mCallback;
 

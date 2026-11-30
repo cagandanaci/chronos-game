@@ -21,7 +21,7 @@
 // attaching child scene nodes to their parents, and providing access to the necessary resources for every scene node.
 // The book has an example of the buildScene function as well.
 
-// Load resources in Application.cpp and use the resource manager to access them.
+// Load resources if you need to in Application.cpp and use the resource manager to access them.
 
 
 class World

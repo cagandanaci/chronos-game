@@ -28,7 +28,6 @@ enum class TextureID
 
 	// Buttons
 	NormalButton,
-	SelectedButton,
 	PressedButton
 };
 enum class FontID

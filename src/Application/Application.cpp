@@ -17,7 +17,6 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::Player, "assets/textures/character-sheet.png");
 
 	mTextureManager.load(TextureID::NormalButton, "assets/textures/normal-button.png");
-	mTextureManager.load(TextureID::SelectedButton, "assets/textures/selected-button.png");
 	mTextureManager.load(TextureID::PressedButton, "assets/textures/pressed-button.png");
 
 	// Textures loaded after this comment are temporary and will be changed.
