@@ -38,7 +38,7 @@ enum class FontID
 // Implementations
 
 template<typename Resource, typename ID>
-inline void ResourceManager<Resource, ID>::load(ID id, const std::string& filepath)
+void ResourceManager<Resource, ID>::load(ID id, const std::string& filepath)
 {
 	auto resource = std::make_unique<Resource>(filepath);
 	auto inserted = mResourceList.insert(std::make_pair(id, std::move(resource)));
@@ -46,7 +46,7 @@ inline void ResourceManager<Resource, ID>::load(ID id, const std::string& filepa
 }
 
 template<typename Resource, typename ID>
-inline Resource& ResourceManager<Resource,ID>::get(ID id)
+Resource& ResourceManager<Resource,ID>::get(ID id)
 {
 	auto found = mResourceList.find(id);
 	assert(found != mResourceList.end());

@@ -22,9 +22,7 @@ endif()
 # Add all the files you added in SOURCES.
 set(SOURCES
     src/main.cpp
-    src/Application/Application.cpp
-
-    src/GameEntitiesAndComponents/AnimationComponent.cpp
+    src/Application/Application.cpp    
 
     src/SceneGraph/SceneNode.cpp
     src/SceneGraph/SpriteNode.cpp
