@@ -12,7 +12,7 @@ This book served as a learning resource and design reference. The following part
 - Scene graph, scene nodes, entities, sprite nodes and the world and view (Chapter 3)  
 - State stack, states and application class (Chapter 5)  
 
-They have been modified to fit the requirements of our project.
+They have been modified to work on SFML 3.1 and to fit the requirements of our project.
 
 # Credits
 
