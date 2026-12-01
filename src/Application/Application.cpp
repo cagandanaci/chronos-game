@@ -1,4 +1,8 @@
 #include "Application.h"
+#include "TitleState.h"
+#include "MenuState.h"
+#include "GameState.h"
+#include "PauseState.h"
 
 Application::Application()
 	: mWindow(sf::VideoMode({ 800, 600 }), "Window"),
@@ -18,6 +22,9 @@ void Application::loadTextures()
 
 	mTextureManager.load(TextureID::NormalButton, "assets/textures/normal-button.png");
 	mTextureManager.load(TextureID::PressedButton, "assets/textures/pressed-button.png");
+
+	mTextureManager.load(TextureID::HealthBarFrame, "assets/textures/health-bar-frame.png");
+	mTextureManager.load(TextureID::HealthBarInside, "assets/textures/health-bar-inside.png");
 
 	// Textures loaded after this comment are temporary and will be changed.
 

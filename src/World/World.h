@@ -1,8 +1,8 @@
 #pragma once
 
-#include "SceneNode.h"
-#include "ResourceManager.h"
 #include "AnimationComponent.h"
+#include "ResourceManager.h"
+#include "SceneNode.h"
 
 /*
 *===============================================================
@@ -30,6 +30,11 @@ public:
 	World(const World&) = delete;
 	World& operator=(const World&) = delete;
 
+	// For health bar test.
+	const int& getTempSpriteHealth() const { return mTempSprite.getHealth(); }
+	int getTempSpriteMaxHealth() const { return mTempSprite.getMaxHealth(); }
+
+	void processEvents(const std::optional<sf::Event> event);
 	void update(sf::Time dt);
 	void render();
 
@@ -79,6 +84,30 @@ private:
 
 		sf::Sprite mSprite;
 		AnimationComponent<AnimEnum> mAnimComp;
+		int health = 100;
+		const int maxHealth = 100;
+
+		const int& getHealth() const { return health; }
+		int getMaxHealth() const { return maxHealth; }
+
+		void processEvents(const std::optional<sf::Event> event)
+		{
+			if (!event)
+				return;
+
+			if (const auto keyReleased = event->getIf<sf::Event::KeyReleased>())
+			{
+				switch (keyReleased->scancode)
+				{
+					case sf::Keyboard::Scan::NumpadPlus:
+						health = (health + 10 > maxHealth) ? maxHealth : (health + 10);
+						break;
+					case sf::Keyboard::Scan::NumpadMinus:
+						health = health > 10 ? health - 10 : 0;
+						break;
+				}
+			}
+		}
 
 		void update(sf::Time dt)
 		{

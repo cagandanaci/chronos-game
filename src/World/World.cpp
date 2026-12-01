@@ -31,6 +31,12 @@ World::World(sf::RenderWindow& window, const TextureManager& textureManager)
 	mTempSprite2.mSprite.setPosition({ 550.f, 300.f });
 }
 
+void World::processEvents(const std::optional<sf::Event> event)
+{
+	mTempSprite.processEvents(event);
+	mTempSprite2.processEvents(event);
+}
+
 void World::update(sf::Time dt)
 {
 	mTempSprite.update(dt);
