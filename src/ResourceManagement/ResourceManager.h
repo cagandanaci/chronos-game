@@ -28,8 +28,13 @@ enum class TextureID
 
 	// Buttons
 	NormalButton,
-	PressedButton
+	PressedButton,
+
+	// Bars
+	HealthBarFrame,
+	HealthBarInside
 };
+
 enum class FontID
 {
 	PixelOp

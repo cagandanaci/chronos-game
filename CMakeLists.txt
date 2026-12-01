@@ -27,12 +27,20 @@ set(SOURCES
     src/SceneGraph/SceneNode.cpp
     src/SceneGraph/SpriteNode.cpp
     
-    src/StateSystem/State.cpp
+    src/StateSystem/BaseState.cpp
+    src/StateSystem/GameState.cpp
+    src/StateSystem/MenuState.cpp
+    src/StateSystem/PauseState.cpp
     src/StateSystem/StateStack.cpp
-    
+    src/StateSystem/TitleState.cpp
+
     src/World/World.cpp
-    
+
+    src/GUI/GUI_Bar.cpp
+    src/GUI/GUI_Button.cpp
     src/GUI/GUI_Component.cpp
+    src/GUI/GUI_Container.cpp
+    src/GUI/GUI_Label.cpp
 )
 add_executable(main ${SOURCES})
 

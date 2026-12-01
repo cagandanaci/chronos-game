@@ -5,7 +5,6 @@
 *===============================================================
 */
 
-
 #include <cassert>
 #include <cmath>
 #include <ctime>
@@ -18,8 +17,8 @@
 #include <string_view>
 #include <vector>
 
-#include <SFML/Graphics.hpp>
-#include <SFML/System.hpp>	
 #include <SFML/Audio.hpp>
+#include <SFML/Graphics.hpp>
+#include <SFML/System.hpp>
 
 #include "Constants.h"
