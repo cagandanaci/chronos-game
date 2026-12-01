@@ -59,7 +59,8 @@ void GUI::Bar::update(sf::Time dt)
 	textureRect.size.x = mTextureRect.size.x * mRatio;
 
 	mInsideSprite.setTextureRect(textureRect);
-	mInsideSprite.setPosition(mFrameSprite.getPosition() + mInsideOffset * mFrameSprite.getScale().x);
+	sf::Vector2f offset{ mInsideOffset.x * mFrameSprite.getScale().x, mInsideOffset.y * mFrameSprite.getScale().y };
+	mInsideSprite.setPosition(mFrameSprite.getPosition() + offset);
 }
 
 void GUI::Bar::draw(sf::RenderTarget& target, sf::RenderStates states) const
