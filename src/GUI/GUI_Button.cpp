@@ -29,6 +29,11 @@ void GUI::Button::applyPreset(ButtonPreset preset)
 		setTextOffset({ 0.f, -2.5f });
 		setTextOutlineThickness(0.2f);
 		break;
+	case ButtonPreset::TextOnly:
+		setSpriteVisibility(false);
+		setTextColor(sf::Color::Black);
+		setTextOutlineThickness(0.2f);
+		break;
 	}
 }
 
@@ -123,6 +128,11 @@ void GUI::Button::setSpriteScale(const sf::Vector2f& scale)
 	mSprite.setScale(scale);
 }
 
+void GUI::Button::setSpriteVisibility(bool isSpriteDrawn)
+{
+	mIsSpriteDrawn = isSpriteDrawn;
+}
+
 void GUI::Button::setCallback(std::function<void()> callback)
 {
 	mCallback = callback;
@@ -131,6 +141,41 @@ void GUI::Button::setCallback(std::function<void()> callback)
 std::string GUI::Button::getName() const
 {
 	return mName;
+}
+
+bool GUI::Button::isToggle() const
+{
+	return mIsToggle;
+}
+
+bool GUI::Button::isSpriteDrawn() const
+{
+	return mIsSpriteDrawn;
+}
+
+sf::Color GUI::Button::getTextColor() const
+{
+	return mText.getFillColor();
+}
+
+sf::Color GUI::Button::getTextOutlineColor() const
+{
+	return mText.getOutlineColor();
+}
+
+float GUI::Button::getTextOutlineThickness() const
+{
+	return mText.getOutlineThickness();
+}
+
+sf::Vector2f GUI::Button::getTextOffset() const
+{
+	return mTextOffset;
+}
+
+sf::Vector2f GUI::Button::getSpriteScale() const
+{
+	return mSprite.getScale();
 }
 
 void GUI::Button::update(sf::Time)

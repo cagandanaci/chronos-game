@@ -2,29 +2,24 @@
 
 TitleState::TitleState(StateStack& stack, Context context)
 	: State(stack, context),
-	mBackground(getContext().textureManager->get(TextureID::MenuBackground)),
-	mPromptLabel(std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "Press any key to continue..."))
+	mBackground(getContext().textureManager->get(TextureID::MenuBackground))
 {
 	const sf::Vector2f windowSize(getContext().window->getSize());
 
-	auto titleLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "CHRONOS");
-	titleLabel->setCharacterSize(96);
-	titleLabel->setFillColor(sf::Color(190, 0, 0));
-	titleLabel->setOutlineColor(sf::Color::Black);
-	titleLabel->setOutlineThickness(2.f);
+	auto titleLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "Title", GUI::LabelPreset::Title);
+	titleLabel->setText("CHRONOS");
 	titleLabel->centerOrigin();
 	titleLabel->setPosition({ windowSize.x / 2.f, windowSize.y / 4.f });
 
-	mPromptLabel->setCharacterSize(28);
-	mPromptLabel->setFillColor(sf::Color::White);
-	mPromptLabel->setOutlineColor(sf::Color::Black);
-	mPromptLabel->setOutlineThickness(1.f);
-	mPromptLabel->centerOrigin();
-	mPromptLabel->setPosition({ windowSize.x / 2.f, windowSize.y * 3.f / 4.f });
-	mPromptLabel->setBlinking(true);
+	auto promptLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "Prompt");
+	promptLabel->setText("Press any key to continue...");
+	promptLabel->setCharacterSize(28);
+	promptLabel->centerOrigin();
+	promptLabel->setPosition({ windowSize.x / 2.f, windowSize.y * 3.f / 4.f });
+	promptLabel->setBlinking(true);
 
 	mGUIContainer.addToChildren(titleLabel);
-	mGUIContainer.addToChildren(mPromptLabel);
+	mGUIContainer.addToChildren(promptLabel);
 }
 
 bool TitleState::processEvents(const std::optional<sf::Event> event)
@@ -42,7 +37,7 @@ bool TitleState::processEvents(const std::optional<sf::Event> event)
 
 bool TitleState::update(sf::Time dt)
 {
-	mPromptLabel->update(dt);
+	mGUIContainer.update(dt);
 	return false;
 }
 

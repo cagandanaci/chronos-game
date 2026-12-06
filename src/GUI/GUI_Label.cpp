@@ -8,9 +8,30 @@ namespace
 	}
 }
 
-GUI::Label::Label(const sf::Font& font, const std::string& text)
-	: mText(font, text)
-{}
+GUI::Label::Label(const sf::Font& font, const std::string& text, LabelPreset preset)
+	: mName(text), mText(font, text)
+{
+	applyPreset(preset);
+}
+
+void GUI::Label::applyPreset(LabelPreset preset)
+{
+	switch (preset)
+	{
+	case LabelPreset::Default:
+		setCharacterSize(32);
+		setFillColor(sf::Color::White);
+		setOutlineColor(sf::Color::Black);
+		setOutlineThickness(1.f);
+		break;
+	case LabelPreset::Title:
+		setCharacterSize(96);
+		setFillColor(sf::Color(190, 0, 0));
+		setOutlineColor(sf::Color::Black);
+		setOutlineThickness(2.f);
+		break;
+	}
+}
 
 bool GUI::Label::isSelectable() const
 {
@@ -20,6 +41,11 @@ bool GUI::Label::isSelectable() const
 std::optional<sf::FloatRect> GUI::Label::getCollisionBounds() const
 {
 	return std::nullopt;
+}
+
+void GUI::Label::setName(const std::string& name)
+{
+	mName = name;
 }
 
 void GUI::Label::setText(const std::string& text)
@@ -47,6 +73,36 @@ void GUI::Label::setOutlineColor(const sf::Color& color)
 void GUI::Label::setOutlineThickness(float thickness)
 {
 	mText.setOutlineThickness(thickness);
+}
+
+std::string GUI::Label::getName() const
+{
+	return mName;
+}
+
+sf::String GUI::Label::getText() const
+{
+	return mText.getString();
+}
+
+unsigned GUI::Label::getCharacterSize() const
+{
+	return mText.getCharacterSize();
+}
+
+sf::Color GUI::Label::getFillColor() const
+{
+	return mText.getFillColor();
+}
+
+sf::Color GUI::Label::getOutlineColor() const
+{
+	return mText.getOutlineColor();
+}
+
+float GUI::Label::getOutlineThickness() const
+{
+	return mText.getOutlineThickness();
 }
 
 void GUI::Label::centerOrigin()
