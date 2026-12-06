@@ -14,5 +14,4 @@ public:
 private:
 	sf::Sprite mBackground;
 	GUI::Container mGUIContainer;
-	GUI::Label::Ptr mPromptLabel;
 };
