@@ -13,7 +13,7 @@ TitleState::TitleState(StateStack& stack, Context context)
 
 	auto promptLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "Prompt");
 	promptLabel->setText("Press any key to continue...");
-	promptLabel->setCharacterSize(28);
+	promptLabel->setCharacterSize(24);
 	promptLabel->centerOrigin();
 	promptLabel->setPosition({ windowSize.x / 2.f, windowSize.y * 3.f / 4.f });
 	promptLabel->setBlinking(true);

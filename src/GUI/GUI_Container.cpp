@@ -70,30 +70,37 @@ void GUI::Container::selectPrevious()
 	select(prev);
 }
 
-void GUI::Container::updateHover(const sf::Vector2i& mousePosition)
+int GUI::Container::getIndexOfChild(const sf::Vector2i position)
 {
 	for (int i = static_cast<int>(mChildren.size()) - 1; i >= 0; --i)
 	{
-		if (!mChildren[i]->isSelectable())
-			continue;
-
 		if (const std::optional bounds = mChildren[i]->getCollisionBounds())
 		{
-			if (!bounds->contains(sf::Vector2f(mousePosition)))
+			if (!bounds->contains(sf::Vector2f(position)))
 				continue;
 
-			if (i != mSelectedChild)
-			{
-				mChildren[i]->select();
-				if (mSelectedChild >= 0)
-					mChildren[mSelectedChild]->deselect();
-				mSelectedChild = i;
-			}
-			return;
+			return i;
 		}
 	}
+	return -1;
+}
 
-	if (mSelectedChild >= 0)
+void GUI::Container::updateHover(const sf::Vector2i& mousePosition)
+{
+	int index = getIndexOfChild(mousePosition);
+
+	if (mSelectedChild == index || index < 0 || !mChildren[index]->isSelectable())
+		return;
+
+	if(index >= 0)
+	{
+		mChildren[index]->select();
+		if (mSelectedChild >= 0)
+			mChildren[mSelectedChild]->deselect();
+		mSelectedChild = index;
+	}	
+
+	else if (mSelectedChild >= 0)
 	{
 		mChildren[mSelectedChild]->deselect();
 		mSelectedChild = -1;
@@ -106,30 +113,34 @@ void GUI::Container::processEvents(const std::optional<sf::Event> event)
 		return;
 
 	if (const auto mouseMove = event->getIf<sf::Event::MouseMoved>())
-		updateHover(mouseMove->position);
+	{
+		sf::Vector2i pos = mouseMove->position;
+		pos = sf::Vector2i(getInverseTransform().transformPoint(sf::Vector2f(pos)));
+
+		updateHover(pos);
+	}
 
 	if (const auto mouseButtonReleased = event->getIf<sf::Event::MouseButtonReleased>())
 	{
 		if (mouseButtonReleased->button != sf::Mouse::Button::Left)
 			return;
 
-		for (int childIndex = static_cast<int>(mChildren.size()) - 1; childIndex >= 0; --childIndex)
+		sf::Vector2i pos = mouseButtonReleased->position;
+		pos = sf::Vector2i(getInverseTransform().transformPoint(sf::Vector2f(pos)));
+
+		int index = getIndexOfChild(pos);
+		if (index >= 0 && mChildren[index]->isSelectable())
 		{
-			if (!mChildren[childIndex]->isSelectable())
-				continue;
-
-			if (const std::optional bounds = mChildren[childIndex]->getCollisionBounds())
+			if (const std::optional bounds = mChildren[index]->getCollisionBounds())
 			{
-				if (!bounds->contains(sf::Vector2f(mouseButtonReleased->position)))
-					continue;
-
-				select(childIndex);
-				if (!mChildren[childIndex]->isActive())
-					mChildren[childIndex]->activate();
-				else
-					mChildren[childIndex]->deactivate();
-
-				break;
+				if (bounds->contains(sf::Vector2f(pos)))
+				{
+					select(index);
+					if (!mChildren[index]->isActive())
+						mChildren[index]->activate();
+					else
+						mChildren[index]->deactivate();
+				}
 			}
 		}
 	}

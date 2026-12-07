@@ -24,13 +24,9 @@ PauseState::PauseState(StateStack& stack, Context context)
 		requestStackClear();
 	});
 
-	auto pauseLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "PAUSE");
-	pauseLabel->setCharacterSize(80);
-	pauseLabel->setFillColor(sf::Color(190, 0, 0));
-	pauseLabel->setOutlineColor(sf::Color::Black);
-	pauseLabel->setOutlineThickness(2.f);
+	auto pauseLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "PAUSE", GUI::LabelPreset::Title);
 	pauseLabel->centerOrigin();
-	pauseLabel->setPosition(sf::Vector2f(getContext().window->getSize().x / 2.f, getContext().window->getSize().y / 4.f));
+	pauseLabel->setPosition(sf::Vector2f(getContext().window->getSize().x / 2.f, getContext().window->getSize().y / 5.f));
 
 	mGUIContainer.addToChildren(continueButton);
 	mGUIContainer.addToChildren(mainMenuButton);

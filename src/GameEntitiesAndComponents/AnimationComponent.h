@@ -1,5 +1,8 @@
 #pragma once
 
+// TODO(Moustafa): Make AnimationComponent a non-template class, use functions as templates instead.
+// Functions take the enum class IDs, then static cast them to ints. Statically assert at top with std::is_enum_v
+
 struct AnimationClip
 {
 	AnimationClip() = default;
