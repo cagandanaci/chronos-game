@@ -10,7 +10,7 @@
 *===============================================================
 */
 
-// TODO (Mehmet) : Create the composition hierarchy between world◆-level◆-room.	
+// TODO (Bedirhan) : Create the composition hierarchy between world◆-level◆-room.	
 // Levels should store every room the player will enter.
 // Rooms will store the root of the scene graph, like World does in the book's example.
 // The layer system will also be in the room.
