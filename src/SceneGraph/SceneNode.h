@@ -6,7 +6,7 @@
 *===============================================================
 */
 
-// TODO(Türkalp): Inherit the "Entity" class from the scene node.
+// TODO(Çağan): Inherit the "Entity" class from the scene node.
 // Implement physics for it, giving it its own velocity and acceleration members.
 // Its updateCurrent function should update entities.
 // Every entity must move by mVelocity * dt during each update.
@@ -14,10 +14,6 @@
 // Also add a bool mGravity.
 
 // Resources will be given to particular scene nodes in Room.cpp's buildScene function.
-
-// TODO(Bedirdhan): Inherit the "SpriteNode" class.
-// Sprite nodes are scene nodes with sprites.
-// An implementation can be found in the game development book we have been using.
 
 class SceneNode : public sf::Transformable, public sf::Drawable
 {
