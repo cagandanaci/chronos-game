@@ -5,16 +5,18 @@
 *===============================================================
 */
 
+#include <algorithm>
 #include <cassert>
 #include <cmath>
-#include <ctime>
 #include <functional>
 #include <iostream>
 #include <map>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <vector>
 
 #include <SFML/Audio.hpp>

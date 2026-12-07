@@ -30,45 +30,43 @@ namespace GUI
 		virtual void deactivate() override;
 
 		// Modifiers
-		void setName(const std::string& string);
 		void setText(const std::string& string);
 		void setTextColor(const sf::Color& color);
 		void setTextOutlineColor(const sf::Color& color); 
 		void setTextOutlineThickness(float thickness);
 		void setTextOffset(const sf::Vector2f& offset);
+		// Do not use the setScale on a button, use setSpriteScale instead.
 		void setSpriteScale(const sf::Vector2f& scale);
 
-		void setToggle(bool isToggle);
-		void setSpriteVisibility(bool isSpriteDrawn);
-		
 		void setCallback(std::function<void()> callback);
 
-		// Accessors
-		std::string getName() const;
+		// Accessors;
 		sf::Color getTextColor() const;
 		sf::Color getTextOutlineColor() const;
 		float getTextOutlineThickness() const;
 		sf::Vector2f getTextOffset() const;
 		sf::Vector2f getSpriteScale() const;
 
-		bool isToggle() const;
-		bool isSpriteDrawn() const;
-
 		virtual void processEvents(const std::optional<sf::Event> event) override;
 		void update(sf::Time dt) override;
 		virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
+		// The name of a button.
+		std::string mName;
+		// Decides if the sprite of the button is visible
+		bool mIsSpriteVisible = true;
+		// Decides if a button is a toggle.
+		// A toggle is a button that does not deactivate automatically after getting activated.
+		// It needs to be explicitly deactivated.
+		bool mIsToggle = false;
 	private:
 		const sf::Texture& mNormalTexture;
 		const sf::Texture& mPressedTexture;
 
-		std::string mName;
 		sf::Sprite mSprite;
 		sf::Text mText;
 
 		sf::Vector2f mTextOffset{};
 		std::function<void()> mCallback;
-		bool mIsSpriteDrawn = true;
-		bool mIsToggle = false;
 	};
 }

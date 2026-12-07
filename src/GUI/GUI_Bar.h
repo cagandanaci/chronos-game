@@ -27,12 +27,8 @@ namespace GUI
 
 		float getBoundVariable() const;
 
-		sf::Vector2f getPosition() const;
-		sf::Vector2f getScale() const;
 		sf::Vector2f getInsideOffset() const;
 
-		void setPosition(sf::Vector2f position);
-		void setScale(sf::Vector2f scale);
 		void setInsideOffset(sf::Vector2f offset);
 
 		virtual void processEvents(const std::optional<sf::Event> event) override;
@@ -50,7 +46,7 @@ namespace GUI
 
 		std::function<float()> mGetBoundVariable;
 		const float mMaxBoundVariable;
-		float mRatio;
+		float mRatio = 1;
 	};
 
 	template<typename BoundType>
@@ -63,6 +59,9 @@ namespace GUI
 		mMaxBoundVariable(static_cast<float>(maxBoundVariable))
 	{
 		static_assert(std::is_arithmetic_v<BoundType>, "Bar needs a numeric variable");
+		assert(maxBoundVariable != 0 && "Max value of the bound variable cannot be 0");
+
+		mInsideSprite.setPosition(mFrameSprite.getPosition() + mInsideOffset);
 	}
 
 	template<typename BoundType>

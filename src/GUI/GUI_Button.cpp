@@ -24,13 +24,14 @@ void GUI::Button::applyPreset(ButtonPreset preset)
 	switch (preset)
 	{
 	case ButtonPreset::Default:
+		mIsSpriteVisible = true;
 		setSpriteScale({ 3.5f, 3.f });
 		setTextColor(sf::Color::Black);
 		setTextOffset({ 0.f, -2.5f });
 		setTextOutlineThickness(0.2f);
 		break;
 	case ButtonPreset::TextOnly:
-		setSpriteVisibility(false);
+		mIsSpriteVisible = false;
 		setTextColor(sf::Color::Black);
 		setTextOutlineThickness(0.2f);
 		break;
@@ -88,11 +89,6 @@ void GUI::Button::deactivate()
 	}
 }
 
-void GUI::Button::setName(const std::string& string)
-{
-	mName = string;
-}
-
 void GUI::Button::setText(const std::string& string)
 {
 	mText.setString(string);
@@ -113,11 +109,6 @@ void GUI::Button::setTextOutlineThickness(float thickness)
 	mText.setOutlineThickness(thickness);
 }
 
-void GUI::Button::setToggle(bool isToggle)
-{
-	mIsToggle = isToggle;
-}
-
 void GUI::Button::setTextOffset(const sf::Vector2f& offset)
 {
 	mTextOffset = offset;
@@ -128,29 +119,9 @@ void GUI::Button::setSpriteScale(const sf::Vector2f& scale)
 	mSprite.setScale(scale);
 }
 
-void GUI::Button::setSpriteVisibility(bool isSpriteDrawn)
-{
-	mIsSpriteDrawn = isSpriteDrawn;
-}
-
 void GUI::Button::setCallback(std::function<void()> callback)
 {
 	mCallback = callback;
-}
-
-std::string GUI::Button::getName() const
-{
-	return mName;
-}
-
-bool GUI::Button::isToggle() const
-{
-	return mIsToggle;
-}
-
-bool GUI::Button::isSpriteDrawn() const
-{
-	return mIsSpriteDrawn;
 }
 
 sf::Color GUI::Button::getTextColor() const

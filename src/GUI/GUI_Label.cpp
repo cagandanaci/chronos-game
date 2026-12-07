@@ -43,11 +43,6 @@ std::optional<sf::FloatRect> GUI::Label::getCollisionBounds() const
 	return std::nullopt;
 }
 
-void GUI::Label::setName(const std::string& name)
-{
-	mName = name;
-}
-
 void GUI::Label::setText(const std::string& text)
 {
 	mText.setString(text);
@@ -73,11 +68,6 @@ void GUI::Label::setOutlineColor(const sf::Color& color)
 void GUI::Label::setOutlineThickness(float thickness)
 {
 	mText.setOutlineThickness(thickness);
-}
-
-std::string GUI::Label::getName() const
-{
-	return mName;
 }
 
 sf::String GUI::Label::getText() const

@@ -24,11 +24,8 @@ MenuState::MenuState(StateStack& stack, Context context)
 	mGUIContainer.addToChildren(startButton);
 	mGUIContainer.addToChildren(exitButton);
 
-	auto titleLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "CHRONOS");
+	auto titleLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "CHRONOS", GUI::LabelPreset::Title);
 	titleLabel->setCharacterSize(64);
-	titleLabel->setFillColor(sf::Color(190, 0, 0));
-	titleLabel->setOutlineColor(sf::Color::Black);
-	titleLabel->setOutlineThickness(2.f);
 	titleLabel->centerOrigin();
 	titleLabel->setPosition(sf::Vector2f(getContext().window->getSize().x / 2.f, getContext().window->getSize().y / 6.f));
 	mGUIContainer.addToChildren(titleLabel);
