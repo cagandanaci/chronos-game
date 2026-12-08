@@ -17,16 +17,6 @@ void SpriteNode::setTextureRect(const sf::IntRect& textureRect)
 	mSprite.setTextureRect(textureRect);
 }
 
-void SpriteNode::setCollisionEnabled(bool enabled) noexcept
-{
-	mCollisionEnabled = enabled;
-}
-
-bool SpriteNode::isCollisionEnabled() const noexcept
-{
-	return mCollisionEnabled;
-}
-
 sf::FloatRect SpriteNode::getCollisionBounds() const
 {
 	return getWorldTransform().transformRect(mSprite.getGlobalBounds());

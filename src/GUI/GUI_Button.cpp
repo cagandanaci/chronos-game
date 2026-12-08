@@ -32,7 +32,8 @@ void GUI::Button::applyPreset(ButtonPreset preset)
 		break;
 	case ButtonPreset::TextOnly:
 		mIsSpriteVisible = false;
-		setTextColor(sf::Color::Black);
+		setTextColor(sf::Color::White);
+		setTextOutlineColor(sf::Color::Black);
 		setTextOutlineThickness(0.2f);
 		break;
 	}
@@ -53,19 +54,34 @@ bool GUI::Button::isSelectable() const
 
 std::optional<sf::FloatRect> GUI::Button::getCollisionBounds() const
 {
-	return getTransform().transformRect(mSprite.getGlobalBounds());
+	if (mIsSpriteVisible)
+		return getTransform().transformRect(mSprite.getGlobalBounds());
+	else
+	{
+		sf::FloatRect bounds = mText.getLocalBounds();
+		bounds.position = getTextCorner();
+		return getTransform().transformRect(bounds);
+	}
 }
 
 void GUI::Button::select()
 {
 	Component::select();
-	mSprite.setColor(sf::Color(160, 160, 160));
+	
+	mSprite.setColor(BUTTON_SPRITE_SELECTION_COLOR);
+	
+	sf::Color selectedColor = mDeselectedTextFillColor;
+	selectedColor *= BUTTON_TEXT_SELECTION_COLOR;
+	mText.setFillColor(selectedColor);
 }
 
 void GUI::Button::deselect()
 {
 	Component::deselect();
+
 	mSprite.setColor(sf::Color::White);
+
+	mText.setFillColor(mDeselectedTextFillColor);
 }
 
 void GUI::Button::activate()
@@ -97,6 +113,7 @@ void GUI::Button::setText(const std::string& string)
 void GUI::Button::setTextColor(const sf::Color& color)
 {
 	mText.setFillColor(color);
+	mDeselectedTextFillColor = color;
 }
 
 void GUI::Button::setTextOutlineColor(const sf::Color& color)
@@ -126,7 +143,7 @@ void GUI::Button::setCallback(std::function<void()> callback)
 
 sf::Color GUI::Button::getTextColor() const
 {
-	return mText.getFillColor();
+	return mDeselectedTextFillColor;
 }
 
 sf::Color GUI::Button::getTextOutlineColor() const
@@ -137,6 +154,13 @@ sf::Color GUI::Button::getTextOutlineColor() const
 float GUI::Button::getTextOutlineThickness() const
 {
 	return mText.getOutlineThickness();
+}
+
+sf::Vector2f GUI::Button::getTextCorner() const
+{
+	const sf::FloatRect textBounds = mText.getLocalBounds();
+	sf::Vector2f textCorner = mSprite.getGlobalBounds().getCenter() + mTextOffset - textBounds.size / 2.f;
+	return textCorner;
 }
 
 sf::Vector2f GUI::Button::getTextOffset() const
@@ -160,16 +184,16 @@ void GUI::Button::draw(sf::RenderTarget& target, sf::RenderStates states) const
 	assert(target.getView().getSize() == sf::Vector2f(target.getSize()) && "Button text pixel snapping requires a 1:1 view.");
 
 	states.transform *= getTransform();
-	target.draw(mSprite, states);
+	if(mIsSpriteVisible)
+		target.draw(mSprite, states);
 
-	const sf::FloatRect textBounds = mText.getLocalBounds();
-	const sf::Vector2f textCorner = mSprite.getGlobalBounds().getCenter() + mTextOffset - textBounds.size / 2.f;
+	const sf::Vector2f textCorner = getTextCorner();
 
 	const sf::Vector2f screenCorner = states.transform.transformPoint(textCorner);
 	sf::Transform snap;
 	snap.translate(snapToPixel(screenCorner) - screenCorner);
 
 	states.transform = snap * states.transform;
-	states.transform.translate(textCorner - textBounds.position);
+	states.transform.translate(textCorner - mText.getLocalBounds().position);
 	target.draw(mText, states);
 }
