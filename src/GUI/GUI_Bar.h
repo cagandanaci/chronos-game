@@ -36,8 +36,6 @@ namespace GUI
 		virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 	
 	private:
-		const sf::Texture& mFrameTexture;
-		const sf::Texture& mInsideTexture;
 		sf::Sprite mFrameSprite;
 		sf::Sprite mInsideSprite;
 
@@ -51,8 +49,7 @@ namespace GUI
 
 	template<typename BoundType>
 	Bar::Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const BoundType& boundVariable, const BoundType maxBoundVariable)
-		: mFrameTexture(frameTexture), mInsideTexture(insideTexture),
-		mFrameSprite(frameTexture), mInsideSprite(insideTexture),
+		: mFrameSprite(frameTexture), mInsideSprite(insideTexture),
 		mGetBoundVariable([&boundVariable] {
 				return static_cast<float>(boundVariable); 
 			}),

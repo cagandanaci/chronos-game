@@ -44,6 +44,9 @@ namespace GUI
 		sf::Color getTextColor() const;
 		sf::Color getTextOutlineColor() const;
 		float getTextOutlineThickness() const;
+		// Returns the position where the texts top left corner is located.
+		sf::Vector2f getTextCorner() const;
+		// Text's offset from the sprite's center.
 		sf::Vector2f getTextOffset() const;
 		sf::Vector2f getSpriteScale() const;
 
@@ -65,6 +68,7 @@ namespace GUI
 
 		sf::Sprite mSprite;
 		sf::Text mText;
+		sf::Color mDeselectedTextFillColor;
 
 		sf::Vector2f mTextOffset{};
 		std::function<void()> mCallback;

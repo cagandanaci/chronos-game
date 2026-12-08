@@ -89,11 +89,14 @@ void GUI::Container::updateHover(const sf::Vector2i& mousePosition)
 {
 	int index = getIndexOfChild(mousePosition);
 
-	if (mSelectedChild == index || index < 0 || !mChildren[index]->isSelectable())
+	if (mSelectedChild == index)
 		return;
 
 	if(index >= 0)
 	{
+		if (!mChildren[index]->isSelectable())
+			return;
+
 		mChildren[index]->select();
 		if (mSelectedChild >= 0)
 			mChildren[mSelectedChild]->deselect();
