@@ -38,6 +38,7 @@ set(SOURCES
     src/StateSystem/TitleState.cpp
 
     src/World/World.cpp
+    src/World/Room.cpp
 
     src/GUI/GUI_Bar.cpp
     src/GUI/GUI_Button.cpp

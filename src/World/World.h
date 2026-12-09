@@ -1,7 +1,7 @@
 #pragma once
 
 #include "ResourceManager.h"
-#include "Entity.h"
+#include "Room.h"
 
 /*
 *===============================================================
@@ -44,24 +44,20 @@ public:
 	void render();
 
 private:
-	enum Layer
-	{
-		Background,
-		Objects,
-		LayerCount
-	};
+
 
 	/*==================================================================
 	*							MEMBER DATA
 	*=================================================================*/
+
 
 	sf::RenderWindow& mWindow;
 	sf::View mWorldView;					// Camera
 	const TextureManager& mTextureManager;
 	sf::FloatRect mWorldBounds;
 
-	sf::Sprite mBackground;
+	// Temporary: a single room until Level is implemented, then Level will own the rooms.
+	Room mRoom;
 
-	TestEntity mTestEntity;
 	// Player pointer will be added here; it will hold the player during room transitions.
 };
