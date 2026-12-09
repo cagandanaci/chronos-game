@@ -5,7 +5,7 @@
 #include "PauseState.h"
 
 Application::Application()
-	: mWindow(sf::VideoMode({ 800, 600 }), "Window"),
+	: mWindow(sf::VideoMode({ WINDOW_WIDTH, WINDOW_HEIGHT }), "Chronos"),
 	mStateStack(State::Context(mWindow, mTextureManager, mFontManager))
 {
 	loadTextures();

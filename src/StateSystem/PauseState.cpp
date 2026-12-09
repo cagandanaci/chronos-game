@@ -34,7 +34,7 @@ PauseState::PauseState(StateStack& stack, Context context)
 	mGUIContainer.addToChildren(pauseLabel);
 
 	mBackground.setFillColor(sf::Color(0, 0, 0, 150));
-	mBackground.setSize(BOUNDS_SIZE);
+	mBackground.setSize(sf::Vector2f(getContext().window->getSize()));
 }
 
 bool PauseState::processEvents(const std::optional<sf::Event> event)
@@ -57,7 +57,6 @@ bool PauseState::processEvents(const std::optional<sf::Event> event)
 bool PauseState::update(sf::Time dt)
 {
 	mGUIContainer.update(dt);
-	mGUIContainer.updateHover(sf::Mouse::getPosition(*getContext().window));
 	return false;
 }
 

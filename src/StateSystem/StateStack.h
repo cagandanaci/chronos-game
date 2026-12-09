@@ -15,10 +15,7 @@ public:
 	
 	// Non-Copyable
 	StateStack(const StateStack&) = delete;
-	StateStack operator=(const StateStack&) = delete;
-	// Non-Movable
-	StateStack(StateStack&&) = delete;
-	StateStack operator=(StateStack&&) = delete;
+	StateStack& operator=(const StateStack&) = delete;
 
 	template <typename T>
 	void registerState(StateID stateID);
@@ -53,7 +50,7 @@ private:
 	State::Context mContext;
 	std::vector<State::Ptr> mStack;
 	std::vector<PendingAction> mPendingList;
-	std::map<StateID, std::function<State::Ptr()>> mFactories;
+	std::unordered_map<StateID, std::function<State::Ptr()>> mFactories;
 };
 
 template<typename T>

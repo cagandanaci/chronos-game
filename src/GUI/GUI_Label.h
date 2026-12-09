@@ -48,7 +48,7 @@ namespace GUI
 		virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 		// Name of the label
-		std::string mName;
+		std::string name;
 
 	private:
 		sf::Text mText;

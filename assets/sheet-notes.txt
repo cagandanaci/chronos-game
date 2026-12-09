@@ -4,19 +4,19 @@ Start Y Pos for Animation Index-I : Frame Height x I
 Frame Width  : 96.f
 Frame Height : 64.f
 
-Index-0  : Idle
-Index-1  : Running
-Index-2  : Jumping
-Index-3  : Falling
-Index-4  : WallSliding
-Index-5  : SlideStart
-Index-6  : Slide
-Index-7  : SlideEnd
-Index-8  : Attack-1
-Index-9  : Attack-2
-Index-10 : Attack-3
-Index-11 : DamageTaken
-Index-12 : Died
+Index-0  : Idle,		8 frames
+Index-1  : Running,		8 frames
+Index-2  : Jumping		6 frames
+Index-3  : Falling		4 frames
+Index-4  : WallSliding	4 frames
+Index-5  : SlideStart	2 frames
+Index-6  : Slide		4 frames
+Index-7  : SlideEnd		3 frames
+Index-8  : Attack-1		7 frames
+Index-9  : Attack-2		8 frames
+Index-10 : Attack-3		9 frames
+Index-11 : DamageTaken	3 frames
+Index-12 : Died			13 frames
 
 Sprite and its animation created by : MonoPixelArt
 https://monopixelart.itch.io/

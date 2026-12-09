@@ -30,11 +30,6 @@ std::optional<sf::FloatRect> SpriteNode::getOverlap(const SpriteNode& other) con
 	return getCollisionBounds().findIntersection(other.getCollisionBounds());
 }
 
-bool SpriteNode::collidesWith(const SpriteNode& other) const
-{
-	return getOverlap(other).has_value();
-}
-
 void SpriteNode::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
 {
 	target.draw(mSprite, states);

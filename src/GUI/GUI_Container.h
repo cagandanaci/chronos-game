@@ -27,7 +27,7 @@ namespace GUI
 
 		// Returns the index of the child under the given position.
 		int getIndexOfChild(const sf::Vector2i position);
-		// Updates selection according to where the cursor is hovering on.
+		// Updates the selection according to where the cursor is hovering.
 		void updateHover(const sf::Vector2i& mousePosition);
 
 		virtual void processEvents(const std::optional<sf::Event> event) override;

@@ -22,7 +22,10 @@ endif()
 # Add all the files you added in SOURCES.
 set(SOURCES
     src/main.cpp
-    src/Application/Application.cpp    
+    src/Application/Application.cpp
+    
+    src/GameEntitiesAndComponents/AnimationComponent.cpp
+    src/GameEntitiesAndComponents/Entity.cpp
 
     src/SceneGraph/SceneNode.cpp
     src/SceneGraph/SpriteNode.cpp
@@ -44,7 +47,7 @@ set(SOURCES
 )
 add_executable(main ${SOURCES})
 
-# This let's plain includes such as "SceneNode.h" work from any folder.
+# This lets plain includes such as "SceneNode.h" work from any folder.
 target_include_directories(main PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Application

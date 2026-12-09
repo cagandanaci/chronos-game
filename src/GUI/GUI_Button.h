@@ -35,16 +35,16 @@ namespace GUI
 		void setTextOutlineColor(const sf::Color& color); 
 		void setTextOutlineThickness(float thickness);
 		void setTextOffset(const sf::Vector2f& offset);
-		// Do not use the setScale on a button, use setSpriteScale instead.
+		// Do not use setScale on a button; use setSpriteScale instead.
 		void setSpriteScale(const sf::Vector2f& scale);
 
 		void setCallback(std::function<void()> callback);
 
-		// Accessors;
+		// Accessors
 		sf::Color getTextColor() const;
 		sf::Color getTextOutlineColor() const;
 		float getTextOutlineThickness() const;
-		// Returns the position where the texts top left corner is located.
+		// Returns the position of the text's top-left corner.
 		sf::Vector2f getTextCorner() const;
 		// Text's offset from the sprite's center.
 		sf::Vector2f getTextOffset() const;
@@ -55,7 +55,7 @@ namespace GUI
 		virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 		// The name of a button.
-		std::string mName;
+		std::string name;
 		// Decides if the sprite of the button is visible
 		bool mIsSpriteVisible = true;
 		// Decides if a button is a toggle.
