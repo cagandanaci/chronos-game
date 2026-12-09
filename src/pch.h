@@ -19,6 +19,7 @@
 #include <type_traits>
 #include <unordered_map>
 #include <vector>
+#include <array>
 
 #include <SFML/Audio.hpp>
 #include <SFML/Graphics.hpp>
