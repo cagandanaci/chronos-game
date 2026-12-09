@@ -134,17 +134,11 @@ void GUI::Container::processEvents(const std::optional<sf::Event> event)
 		int index = getIndexOfChild(pos);
 		if (index >= 0 && mChildren[index]->isSelectable())
 		{
-			if (const std::optional bounds = mChildren[index]->getCollisionBounds())
-			{
-				if (bounds->contains(sf::Vector2f(pos)))
-				{
-					select(index);
-					if (!mChildren[index]->isActive())
-						mChildren[index]->activate();
-					else
-						mChildren[index]->deactivate();
-				}
-			}
+			select(index);
+			if (!mChildren[index]->isActive())
+				mChildren[index]->activate();
+			else
+				mChildren[index]->deactivate();
 		}
 	}
 }

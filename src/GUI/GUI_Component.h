@@ -14,9 +14,9 @@ namespace GUI
 		Component(const Component&) = delete;
 		Component& operator=(const Component&) = delete;
 
-		// Returns true if componenet is selectable.
+		// Returns true if the component is selectable.
 		virtual bool isSelectable() const = 0;
-		// Returns collision bounds for the components that can be used if mouse is being hovered on component, or std::nullopt.
+		// Returns the collision bounds used to check whether the mouse is hovering over the component, or std::nullopt.
 		virtual std::optional<sf::FloatRect> getCollisionBounds() const = 0;
 
 		bool isSelected() const;

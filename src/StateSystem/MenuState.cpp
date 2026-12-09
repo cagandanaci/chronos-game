@@ -21,13 +21,8 @@ MenuState::MenuState(StateStack& stack, Context context)
 		requestStackClear();
 	});
 
-	auto testTextOnlyButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "test", GUI::ButtonPreset::TextOnly);
-	testTextOnlyButton->setPosition({ 400.f, 400.f });
-	testTextOnlyButton->setText("TEST BUTTON");
-	
 	mGUIContainer.addToChildren(startButton);
 	mGUIContainer.addToChildren(exitButton);
-	mGUIContainer.addToChildren(testTextOnlyButton);
 
 	auto titleLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "CHRONOS", GUI::LabelPreset::Title);
 	titleLabel->setCharacterSize(64);
@@ -48,7 +43,6 @@ bool MenuState::processEvents(const std::optional<sf::Event> event)
 bool MenuState::update(sf::Time dt)
 {
 	mGUIContainer.update(dt);
-	mGUIContainer.updateHover(sf::Mouse::getPosition(*getContext().window));
 	return false;
 }
 

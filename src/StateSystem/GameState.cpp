@@ -3,7 +3,7 @@
 GameState::GameState(StateStack& stack, Context context)
 	: State(stack, context), mWorld(*context.window, *getContext().textureManager)
 {
-	/*
+	/* Disabled until player is implemented.
 	auto healthBar = std::make_shared<GUI::Bar>(
 		*getContext().textureManager,
 		mWorld.getPlayerHealth(),		// Implement these
@@ -14,6 +14,11 @@ GameState::GameState(StateStack& stack, Context context)
 
 	mGUI_Container.addToChildren(healthBar);
 	*/
+
+	std::string text = "Press A-D to move left or right\nPress Space for attack.\nGravity is disabled";
+	auto debugText = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), text);
+	debugText->setCharacterSize(16);
+	mGUI_Container.addToChildren(debugText);
 }
 
 bool GameState::processEvents(const std::optional<sf::Event> event)
@@ -42,9 +47,9 @@ bool GameState::update(sf::Time dt)
 
 void GameState::draw()
 {
-	sf::RenderWindow& world = *getContext().window;
+	sf::RenderWindow& window = *getContext().window;
 
 	mWorld.render();
-	world.setView(world.getDefaultView());
-	world.draw(mGUI_Container);
+	window.setView(window.getDefaultView());
+	window.draw(mGUI_Container);
 }

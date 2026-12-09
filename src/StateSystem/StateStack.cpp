@@ -75,13 +75,14 @@ void StateStack::applyPendingChanges()
 	{
 		switch (change.action)
 		{
-		case Push:
+		case StackAction::Push:
 			mStack.push_back(createState(change.stateID));
 			break;
-		case Pop:
+		case StackAction::Pop:
+			assert(!isEmpty() && "StateStack cannot pop while the stack is empty.");
 			mStack.pop_back();
 			break;
-		case Clear:
+		case StackAction::Clear:
 			mStack.clear();
 			break;
 		}

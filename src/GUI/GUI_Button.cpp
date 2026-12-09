@@ -11,7 +11,7 @@ namespace
 GUI::Button::Button(const sf::Texture& normalTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& string, ButtonPreset preset)
 	: mNormalTexture(normalTexture),
 	mPressedTexture(pressedTexture),
-	mName(string),
+	name(string),
 	mSprite(normalTexture),
 	mText(font, string)
 {
@@ -101,7 +101,8 @@ void GUI::Button::deactivate()
 	if (mIsToggle)
 	{
 		mSprite.setTexture(mNormalTexture);
-		mSprite.setColor(isSelected() ? sf::Color(160, 160, 160) : sf::Color::White);
+		mSprite.setColor(isSelected() ? BUTTON_SPRITE_SELECTION_COLOR : sf::Color::White);
+		mText.setFillColor(isSelected() ? BUTTON_TEXT_SELECTION_COLOR : mDeselectedTextFillColor);
 	}
 }
 

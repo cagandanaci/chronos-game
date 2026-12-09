@@ -26,16 +26,12 @@ public:
 	// Changes the displayed texture rectangle; animation frame rectangles can be passed here.
 	void setTextureRect(const sf::IntRect& textureRect);
 
-	// Returns this sprite's bounding box in world coordinates.
-	sf::FloatRect getCollisionBounds() const;
-	
+	virtual sf::FloatRect getCollisionBounds() const override;
+
 	// Returns the overlapping rectangle, or std::nullopt if collision is disabled or bounds do not overlap.
 	std::optional<sf::FloatRect> getOverlap(const SpriteNode& other) const;
 
-	// Returns true only when both nodes have collision enabled and their bounds overlap.
-	bool collidesWith(const SpriteNode& other) const;
-
-	// Determines if the entity has collision
+	// Determines if the node has collision.
 	bool mCollisionEnabled = false;
 private:
 	// Called by SceneNode when drawing the scene graph.

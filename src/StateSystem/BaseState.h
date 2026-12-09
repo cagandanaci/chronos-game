@@ -8,7 +8,7 @@
 
 class StateStack;
 
-enum StackAction
+enum class StackAction
 {
 	Push,
 	Pop,
