@@ -14,9 +14,6 @@ inline constexpr float PI = 3.14159265f;
 // In px/s^2 as units.	
 // Affects velocity on the +y axis while the entity isn't grounded.
 inline constexpr float GRAVITY = 2000; 
-// This value is a ratio that is multiplied with acceleration.
-// The drag that affects entities' acceleration on the horizontal axis at all times, when drag is enabled.
-inline constexpr float DRAG = 0.9f; 
 // In px/s^2 as units.	
 // The friction that affects grounded entities' velocity on the horizontal axis, when friction is enabled.
 inline constexpr float GROUND_FRICTION = 3800.f; 

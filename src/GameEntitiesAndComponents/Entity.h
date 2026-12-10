@@ -9,6 +9,22 @@
 *===============================================================
 */
 
+// TODO(Moustafa): Create a Projectile class inherited from the entity. 
+// Its acceleration is going to be 0. Pick a default speed for it which will be constant in its lifetime.
+// Its gravity will be disabled, properties.maxMovementSpeed should be chosen equal to whichever constant speed picked. Its 
+// movement direction should be towards either +x or -x direction, direction is going to be taken from 
+// the object that created the projectile with getFacingDirection().
+//
+// It should have a mark that sets its for removal, that should be set true on collision with anything.
+// 
+// The projectile is going to be created by ProjectileComponents. It is going to store the type that 
+// created it, and that type is going to be given to it by its constructor. Because only pawns will have
+// projectile components, you can add this feature later on.
+//
+// Test it after creating the projectile. For testing, you can choose a free asset either for definite
+// use or temporary use. Make sure its license allows its use, and credit it regardless of the license 
+// in README.md. If you use a single-frame texture, make sure you add it as a single-frame clip and play it.
+
 class Entity : public SceneNode
 {
 public:
@@ -22,7 +38,7 @@ public:
 	// e.g: If A hits B with its left side, A.onCollision(...) recieves left.
 	// 
 	// For every entity, if this function gets overriden, Entity::onCollision(...) must be called.
-	virtual void onCollision(const sf::FloatRect otherBounds, CollisionSide side);
+	virtual void onCollision(const SceneNode& other, CollisionSide side);
 
 	// Returns the center of the texture rect.
 	sf::Vector2f getFrameCenter() const;
@@ -111,8 +127,6 @@ public:
 		bool gravityEnabled = true;
 		// Determines if the entity's velocity will be affected by friction.
 		bool frictionEnabled = true;
-		// Determines if the entity's acceleration will be affected by drag.
-		bool dragEnabled = true;
 
 		float maxMovementSpeed = 1000;
 		float maxRunningSpeed = 1000;

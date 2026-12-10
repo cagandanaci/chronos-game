@@ -32,13 +32,13 @@ public:
 	// Returns the transform relative to the game world.
 	sf::Transform getWorldTransform() const;
 
-	// Returns this sprite's bounding box in world coordinates.	
+	// Returns this scene node's bounding box in world coordinates.	
 	virtual sf::FloatRect getCollisionBounds() const;
 
 	// Function called when scene node collides with another collidable node. 
 	// "side" is the side of this node that was hit.
-	// e.g: If A hits B with its left side, A.onCollision(...) recieves left.
-	virtual void onCollision(const sf::FloatRect otherBounds, CollisionSide side);
+	// e.g.: If A hits B with its left side, A.onCollision(...) receives left.
+	virtual void onCollision(const SceneNode& other, CollisionSide side);
 
 	void update(sf::Time dt);							
 private:

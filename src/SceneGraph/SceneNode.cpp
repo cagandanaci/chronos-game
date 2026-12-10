@@ -44,7 +44,7 @@ sf::FloatRect SceneNode::getCollisionBounds() const
 	return sf::FloatRect();
 }
 
-void SceneNode::onCollision(const sf::FloatRect otherBounds, CollisionSide side)
+void SceneNode::onCollision(const SceneNode& other, CollisionSide side)
 {
 }
 

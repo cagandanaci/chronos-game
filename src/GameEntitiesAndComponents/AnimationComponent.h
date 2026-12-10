@@ -1,8 +1,8 @@
 #pragma once
 
-// TODO(Moustafa): Animation clips with a single frame that doesn't loop currently 
-// freezes in that frame instead of stopping the animation. Make sure an animation 
-// that doesn't loop stops playing and sets the mCurrentClip as -1. 
+// TODO(Moustafa): Animation clips with a single frame that don't loop freeze in that frame 
+// instead of stopping the animation. Make sure a one-frame clip that doesn't loop stops playing 
+// and sets mFinished true. 
 
 // Test the new AnimationComponent with the TestEntity class object after creating test cases. 
 // Check Entity, TestEntity and its current use of animation before starting testing.

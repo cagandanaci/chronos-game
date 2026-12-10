@@ -52,7 +52,6 @@ void Room::buildScene()
 	// Test entity
 	auto testEntity = std::make_unique<TestEntity>(mTextureManager.get(TextureID::Player), PLAYER_FRAME_SIZE);
 	testEntity->properties.gravityEnabled = false;
-	testEntity->properties.dragEnabled = false;
 	testEntity->setPosition({ 100.f, 300.f });
 	testEntity->setScale({ 3.f, 3.f });
 

@@ -14,7 +14,7 @@ sf::FloatRect Entity::getCollisionBounds() const
 	return getWorldTransform().transformRect(mSprite.getGlobalBounds());
 }
 
-void Entity::onCollision(const sf::FloatRect otherBounds, CollisionSide side)
+void Entity::onCollision(const SceneNode& other, CollisionSide side)
 {
 	if (side == CollisionSide::Bottom)
 		mGrounded = true;
@@ -100,9 +100,6 @@ void Entity::handleEntityPhysics(sf::Time dt)
 		// The ternary operator ensures that mVelocity.x doesn't change direction due to friction.
 		mVelocity.x -= std::abs(mVelocity.x) > std::abs(deltaV) ? deltaV : mVelocity.x;
 	}
-
-	if (properties.dragEnabled)
-		acceleration.x *= DRAG;
 
 	mGrounded = false;
 }
@@ -196,7 +193,7 @@ void Entity::handleFacing()
 TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize)
 	: Entity(texture, frameSize)
 {
-	addAnimationClip(TestAnimID::Idle, AnimationClip(0, 8, sf::seconds(0.2f)), true);
+	addAnimationClip(TestAnimID::Idle, AnimationClip(0, 8, sf::seconds(0.15f)), true);
 	addAnimationClip(TestAnimID::Running, AnimationClip(1, 8, sf::seconds(0.1f)));
 	addAnimationClip(TestAnimID::Attack1, AnimationClip(8, 7, sf::seconds(0.05f), false));
 }
@@ -206,7 +203,8 @@ void TestEntity::updateCurrent(sf::Time dt)
 	Entity::updateCurrent(dt);
 
 	// This is only for testing because room collisions haven't been impelemented yet.
-	onCollision(sf::FloatRect(), CollisionSide::Bottom);
+	SceneNode tempNode;
+	onCollision(tempNode, CollisionSide::Bottom);
 }
 
 void TestEntity::handleAnimationCases()
