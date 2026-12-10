@@ -4,6 +4,27 @@
 #include "SpriteNode.h"
 #include "Entity.h"
 
+// TODO(Bedirhan): Add a function that detects collisions with the room bounds and other scene nodes.
+// Call onCollision for every colliding object, making sure to give the collision side argument correctly 
+// (check onCollision's description). All collision handling will be done in onCollision by me.
+// 
+// Collision check should be after update.
+//
+// Create a RoomData struct. Ask for one in Room's constructor. Use the data in it in buildScene.
+// This struct would store the room's bounds, platforms (as collidable sprite nodes) and spawn point for the player.
+//
+// Give each room its own mRoomBounds value. Set it in buildScene with the given data.
+// 
+// Either create a Level class that contains a set of rooms, and let World own it. This Level would
+// be responsible for doing the transitions from one room to the other. 
+//
+// Or give that responsibility to the World directly. Giving it to levels allows adding more functionality
+// like increasing difficulty by layer etc. but the design choice is up to you.
+//
+// Player pointer will be stored as a unique_ptr in World during transitions. 
+// 
+// Rooms should be stored in a container regardless as there can be more than one.
+
 /*
 *===============================================================
 *						ROOM CLASS
