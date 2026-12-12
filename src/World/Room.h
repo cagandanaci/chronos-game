@@ -2,14 +2,14 @@
 
 #include "ResourceManager.h"
 #include "SpriteNode.h"
-#include "Entity.h"
+#include "Pawn.h"
 
 // TODO(Bedirhan): Add a function that detects collisions with the room bounds and other scene nodes.
 // Call onCollision for every colliding object, making sure to give the collision side argument correctly 
 // (check onCollision's description). All collision handling will be done in onCollision by me.
 // 
 // Collision check should be after update.
-//
+// 
 // Create a RoomData struct. Ask for one in Room's constructor. Use the data in it in buildScene.
 // This struct would store the room's bounds, platforms (as collidable sprite nodes) and spawn point for the player.
 //
@@ -71,4 +71,6 @@ private:
 
 	// Temporary: only for testing, the player will replace this.
 	TestEntity* mTestEntity = nullptr;
+	// Temporary
+	SpriteNode* mTestFloor = nullptr;
 };

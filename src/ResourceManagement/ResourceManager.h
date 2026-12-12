@@ -32,7 +32,10 @@ enum class TextureID
 
 	// Bars
 	HealthBarFrame,
-	HealthBarInside
+	HealthBarInside,
+
+	// Test floor
+	TestFloor
 };
 
 enum class FontID

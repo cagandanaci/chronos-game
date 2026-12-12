@@ -22,15 +22,9 @@ Special thanks to **MonoPixelArt** and **Vryell** for creating and publishing th
 - Creator's Page: https://itch.io/profile/monopixelart
 - Asset Pack: https://monopixelart.itch.io/character-pack  
 - Terms on the pack's page (15/11/2026): "Feel free to use this asset pack in any project, commercial or not, but refrain from reselling and redistributing."
-- The team rearranged the pack’s animations into a single sprite sheet.
-- The rearranged sprite sheet is included in the repository as a project asset and is not offered as a standalone asset pack.
-- The original asset pack archive and its unmodified source files are not included in the repository.
 
 **Vryell:**
 - Creator's Page: https://itch.io/profile/vryell
 - Asset Pack 1: https://vryell.itch.io/tiny-gui-pack
 - Asset Pack 2: https://vryell.itch.io/controller-keyboard-icons
 - Terms on the both pack's page (29/11/2026): "Available for personal and commercial use, credit is not necessary but highly appreciated, also, I would love to see what you do with it! **Do NOT resell/redistribute!**"
-- The some of the images were extracted from a rearranged sprite sheet containing assets from Vryell's packs.
-- The extracted images are included individually in the repository for convenient use by the game's UI system.
-- The rearranged source sheet and the original asset pack files are not included in the repository.

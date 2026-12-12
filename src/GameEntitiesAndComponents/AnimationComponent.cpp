@@ -96,3 +96,8 @@ bool AnimationComponent::isFinished() const
 {
 	return mFinished;
 }
+
+bool AnimationComponent::isLooping() const
+{
+	return mClips.at(mCurrentClip).isLooping;
+}
