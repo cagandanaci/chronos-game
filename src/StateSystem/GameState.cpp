@@ -6,8 +6,7 @@ GameState::GameState(StateStack& stack, Context context)
 	/* Disabled until player is implemented.
 	auto healthBar = std::make_shared<GUI::Bar>(
 		*getContext().textureManager,
-		mWorld.getPlayerHealth(),		// Implement these
-		mWorld.getPlayerMaxHealth()		// Implement these
+		Implement a way for the GameState to access player health and max health.
 	);
 	healthBar->setPosition({ 30.f, 30.f });
 	healthBar->setScale({ 3.f, 3.f });
@@ -15,7 +14,7 @@ GameState::GameState(StateStack& stack, Context context)
 	mGUI_Container.addToChildren(healthBar);
 	*/
 
-	std::string text = "Press A-D to move left or right\nPress Space for attack.\nGravity is disabled";
+	std::string text = "Press A-D to move left or right\nPress Space for jump.\nPress LMB for attack.";
 	auto debugText = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), text);
 	debugText->setCharacterSize(16);
 	mGUI_Container.addToChildren(debugText);

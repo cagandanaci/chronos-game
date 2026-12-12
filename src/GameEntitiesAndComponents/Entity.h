@@ -31,13 +31,14 @@ public:
 	Entity(const sf::Texture& texture, sf::Vector2i frameSize, const std::string& name = "default");
 	virtual ~Entity() = default;
 
+	// Returns this entity's bounding box in world coordinates.	
 	virtual sf::FloatRect getCollisionBounds() const override;
 
 	// Function called when scene node collides with another collidable node. 
 	// "side" is the side of this node that was hit.
-	// e.g: If A hits B with its left side, A.onCollision(...) recieves left.
+	// e.g: If A hits B with its left side, A.onCollision(...) receives left.
 	// 
-	// For every entity, if this function gets overriden, Entity::onCollision(...) must be called.
+	// For every entity, if this function gets overridden, Entity::onCollision(...) must be called.
 	virtual void onCollision(const SceneNode& other, CollisionSide side);
 
 	// Returns the center of the texture rect.
@@ -46,28 +47,28 @@ public:
 	/*=======================================================
 	*					PHYSICS
 	=======================================================*/
-
-	// Sets the movement direction as the argument after normalizing it.
-	// Changes the velocity's direction to the new direction, while preserving its length.
-	void setMovementDirection(sf::Vector2f dir);
-	// Sets the velocity and sets the direction as velocity's normalized form.
-	void setVelocity(sf::Vector2f vel);
-
-	sf::Vector2f getMovementDirection() const;
-	float getFacingDirection() const;
-	sf::Vector2f getVelocity() const;
 	
+	// Returns true if entity is grounded.
 	bool isGrounded() const;
+	// Returns true if entity is moving.
 	bool isMoving() const;
+	
+private:
 
-	void handleEntityPhysics(sf::Time dt);
+	// Updates the physics of entities at every game tick.
+	void updatePhysics(sf::Time dt);
 	// Clamps the horizontal velocity with the movement speed by default.
 	// Override it for additional functionality. maxRunningSpeed property can be used in properties for clamping velocity while running.
-	virtual void clampEntityPhysics();
+	virtual void limitPhysics();
 
 	/*=========================================================
 	*						ANIMATIONS
 	=========================================================*/
+
+public:
+
+	// Returns the facing direction. +1 is right, -1 is left.
+	float getFacingDirection() const;
 
 	// Pauses the animation.
 	void pauseAnimation();
@@ -78,22 +79,34 @@ public:
 	// Returns true if animation is paused, false otherwise.
 	bool isAnimationPaused() const;
 
+	// Returns true if the non-looping animation being played finished.
 	bool isAnimationFinished() const;
+
+	// Returns true if the animation is looping.
+	bool isAnimationLooping() const;
 
 protected:
 
+	// Sets the direction entity is faced towards. The facing direction must be either +1 or -1. 
+	// Any non-zero value entered is allowed as the function will only copy its sign.
+	void setFacingDirection(float direction);
+
+	// Plays the animation of the corresponding id.
 	template <typename AnimID>
 	void playAnimation(AnimID id, bool resetIfSame = false);
 
+	// Adds the animation clip of the corresponding id.
 	template <typename AnimID>
-	void addAnimationClip(AnimID id, const AnimationClip& clip, bool play = false);
+	void addAnimationClip(AnimID id, const AnimationClip& clip, bool playNow = false);
 
 private:
 
-	virtual void handleFacing();
+	// Applies the facing direction of the entity by changing the sign of its sprite's scale's x value. 
+	// Early returns if flipToFacing is false.
+	virtual void applyFacing();
 
-	// This function is responsible of handling what animation to play for 
-	virtual void handleAnimationCases() = 0;
+	// This function is responsible for handling what animation to play for 
+	virtual void updateAnimations() = 0;
 
 public:
 
@@ -104,7 +117,7 @@ public:
 	// Updates the entity.
 	virtual void updateCurrent(sf::Time dt) override;
 
-	// Draws the entity
+	// Draws the entity. It doesn't need to be overridden unless the derived entity has its own drawable member.
 	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 /*==================================================================
@@ -113,6 +126,8 @@ public:
 
 	// Name of the entity.
 	std::string name;
+	// Velocity of the entity.
+	sf::Vector2f velocity;
 	// Acceleration of the entity.
 	sf::Vector2f acceleration;
 	
@@ -127,11 +142,19 @@ public:
 		bool gravityEnabled = true;
 		// Determines if the entity's velocity will be affected by friction.
 		bool frictionEnabled = true;
+		// Determines if the entity direction should flip depending on the facing direction.
+		bool flipToFacing = true;
 
+		float jumpingSpeed = 1000;	// This value is positive, regardless of the axis.
+		
 		float maxMovementSpeed = 1000;
 		float maxRunningSpeed = 1000;
-		float maxJumpingSpeed = 750;	// This value is positive, regardless of the axis.
 		float maxTerminalSpeed = 1000;  // a.k.a. max falling speed.
+
+		// The friction that affects grounded entities' velocity on the horizontal axis, when friction is enabled.
+		float groundDeceleration = 3800.f;
+		// The friction that affects airborne entities' velocity on the horizontal axis, when friction is enabled.
+		float airDeceleration = 2400.f;
 	};
 
 	Properties properties;
@@ -142,42 +165,13 @@ private:
 
 	AnimationComponent mAnimationComp;
 
-	sf::Vector2f mMoveDirection;
-	sf::Vector2f mVelocity;
-
+	// Set this value for every derived class. Entity is not responsible for setting it.
 	// This value can only be either 1.f or -1.f.
 	float mFacingDirection = 1.f;
 
 	bool mGrounded	= false;
 	bool mMoving	= false;
 	bool mRunning	= false;
-};
-
-// AnimID's that can be used are: Idle, Running, Attack1
-class TestEntity : public Entity
-{
-public:
-	TestEntity(const sf::Texture& texture, sf::Vector2i frameSize);
-
-	virtual void updateCurrent(sf::Time dt) override;
-
-private:
-	virtual void handleAnimationCases() override;
-
-	enum class State
-	{
-		Default,
-		Attacking
-	};
-
-	State state = State::Default;
-};
-
-enum class TestAnimID
-{
-	Idle,
-	Running,
-	Attack1
 };
 
 template<typename AnimID>
@@ -187,7 +181,7 @@ inline void Entity::playAnimation(AnimID id, bool resetIfSame)
 }
 
 template<typename AnimID>
-inline void Entity::addAnimationClip(AnimID id, const AnimationClip& clip, bool play)
+inline void Entity::addAnimationClip(AnimID id, const AnimationClip& clip, bool playNow)
 {
-	mAnimationComp.addClip(id, clip, play);
+	mAnimationComp.addClip(id, clip, playNow);
 }

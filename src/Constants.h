@@ -13,10 +13,7 @@ inline constexpr float PI = 3.14159265f;
 
 // In px/s^2 as units.	
 // Affects velocity on the +y axis while the entity isn't grounded.
-inline constexpr float GRAVITY = 2000; 
-// In px/s^2 as units.	
-// The friction that affects grounded entities' velocity on the horizontal axis, when friction is enabled.
-inline constexpr float GROUND_FRICTION = 3800.f; 
+inline constexpr float GRAVITY = 3000; 
 
 // Minimum acceleration values. If acceleration becomes lower than the value in x, acceleration.x becomes zero. Same with y.
 inline constexpr sf::Vector2f MIN_ACCELERATION = { 300.f, 300.f };

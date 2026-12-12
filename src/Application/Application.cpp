@@ -28,6 +28,8 @@ void Application::loadTextures()
 
 	// Textures loaded after this comment are temporary and will be changed.
 
+	mTextureManager.load(TextureID::TestFloor, "assets/textures/temp/temp floor.png");
+
 	mTextureManager.load(TextureID::MenuBackground, "assets/textures/temp/menu-background.png");
 
 	mTextureManager.load(TextureID::Background, "assets/textures/temp/background.png");
