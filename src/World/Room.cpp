@@ -13,21 +13,11 @@ void Room::processEvents(const std::optional<sf::Event> event)
 
 void Room::update(sf::Time dt)
 {
-	// Temporary input for the test entity (moved from World), the player will handle its own input later.
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
-	{
-		mTestEntity->acceleration.x = 4000.f;
-		std::cout << "Input D" << std::endl;
-	}
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
-	{
-		mTestEntity->acceleration.x = -4000.f;
-		std::cout << "Input A" << std::endl;
-	}
-	if (!sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D) && !sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
-		mTestEntity->acceleration.x = 0.f;
-
 	mSceneGraph.update(dt);
+
+	// Temporary collision checking.
+	if (mTestEntity->getCollisionBounds().findIntersection(mTestFloor->getCollisionBounds()))
+		mTestEntity->onCollision(*mTestFloor, CollisionSide::Bottom);
 }
 
 void Room::draw()
@@ -49,9 +39,16 @@ void Room::buildScene()
 	auto background = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::Background));
 	mSceneLayers[Background]->attachChild(std::move(background));
 
+	// Test floor
+	auto testFloor = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::TestFloor), true);
+	testFloor->setPosition({ 0, 600 - 64 });
+	testFloor->setScale({ 5.f, 1.f });
+	mTestFloor = testFloor.get();
+	mSceneLayers[Background]->attachChild(std::move(testFloor));
+
 	// Test entity
 	auto testEntity = std::make_unique<TestEntity>(mTextureManager.get(TextureID::Player), PLAYER_FRAME_SIZE);
-	testEntity->properties.gravityEnabled = false;
+	testEntity->properties.gravityEnabled = true;
 	testEntity->setPosition({ 100.f, 300.f });
 	testEntity->setScale({ 3.f, 3.f });
 

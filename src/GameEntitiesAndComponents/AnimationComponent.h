@@ -56,6 +56,8 @@ public:
 
 	bool isFinished() const;
 
+	bool isLooping() const;
+
 private:
 /*==================================================================
 *							MEMBER DATA
