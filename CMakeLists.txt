@@ -26,6 +26,7 @@ set(SOURCES
     
     src/GameEntitiesAndComponents/AnimationComponent.cpp
     src/GameEntitiesAndComponents/Entity.cpp
+    src/GameEntitiesAndComponents/Pawn.cpp
 
     src/SceneGraph/SceneNode.cpp
     src/SceneGraph/SpriteNode.cpp

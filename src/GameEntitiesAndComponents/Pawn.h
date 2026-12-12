@@ -1,0 +1,148 @@
+#pragma once
+
+#include "Entity.h"
+
+/*
+*===============================================================
+*					PAWN ABSTRACT CLASS
+*===============================================================
+*/
+
+class Pawn : public Entity
+{
+public:
+
+	// Action holds a function that gets called inside the execute action.
+	// This function describes the behaviour of the pawn when that action is executed.
+	using Action = std::function<void()>;
+
+	enum class ActionID
+	{
+		MoveLeft,
+		MoveRight,
+		Jump,
+		Roll,
+		Attack1,
+		Attack2,
+		Attack3,
+	};
+
+	enum class State;
+
+	enum class StateExitCondition;
+
+	Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::Time hitstunDuration = sf::Time::Zero, float maxHealth = 100.f,  const std::string& name = "default");
+	virtual ~Pawn() = default;
+	
+	// Returns true if an action was executed.
+	bool anActionWasExecuted() const;
+
+	// Returns the pawn's health.
+	float getHealth() const;
+
+	// Returns true if the entity is alive.
+	bool isAlive() const;
+
+	// Handles how actions will be applied. Is called inside the Pawn::updateCurrent.
+	virtual void handleActions() = 0;
+
+	// Makes pawn take damage. Knocks back the pawn by replacing its speed with knockbackVelocity if it isn't a zero vector.
+	virtual void takeDamage(float damage, sf::Vector2f knockbackVelocity = sf::Vector2f());
+
+	// Executes the action of the corresponding action ID.
+	void executeAction(ActionID id);
+
+	// Returns the state's exit condition.
+	StateExitCondition getExitCondition(State state);
+
+	// Updates the entity. Call Pawn::updateCurrent in derived classes.
+	virtual void updateCurrent(sf::Time dt) override;
+
+protected:
+
+	// Adds the action to the map and makes the ID its key.
+	void addAction(ActionID id, Action action);
+
+
+	/*=======================================
+	*			PAWN PROPERTIES
+	=======================================*/
+
+public:
+
+	// Disables entity from taking damage.
+	bool invincible = false;
+	// The time takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
+	sf::Time hitstunDuration = sf::Time::Zero;
+
+
+	/*===========================================
+	*				PAWN STATES
+	===========================================*/
+
+public:
+
+	enum class State
+	{
+		Idle,
+		Moving,
+		Rolling,
+		Jumping,
+		Falling,
+		Attacking,
+		Hurt,
+		Dead
+	};
+
+	enum class StateExitCondition
+	{
+		Null,				// For Idle
+		WhenActionStops,	// For Moving
+		WhenCounterStops,	// For Hurt
+		WhenAnimationStops, // For Rolling, Attacking
+		Conditional			// For Jumping, Falling, and use with another condition, like mGrounded.
+	};
+
+	State state = State::Idle;
+
+private:
+/*==================================================================
+*							MEMBER DATA
+*=================================================================*/
+
+	// Set to false at the start of every handleAction, and to true in executeAction.
+	bool mWasAnActionExecuted = false;
+	// The pawn's maximum health.
+	float mMaxHealth;
+	// The pawn's health.
+	float mHealth;
+	// The timer that counts down hitstun.
+	sf::Time mActionTimer = sf::Time::Zero;
+	
+	// Map that stores every action while assigning a key to it.
+	std::unordered_map<ActionID, Action> mActions;
+
+
+};
+
+// AnimID's that can be used are: Idle, Running, Attack1
+class TestEntity : public Pawn
+{
+public:
+	TestEntity(const sf::Texture& texture, sf::Vector2i frameSize);
+
+	virtual void updateCurrent(sf::Time dt) override;
+
+	virtual void handleActions() override;
+
+private:
+	virtual void updateAnimations() override;
+};
+
+enum class TestAnimID
+{
+	Idle,
+	Running,
+	Attack1
+};
+
