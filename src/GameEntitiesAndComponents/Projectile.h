@@ -1,0 +1,52 @@
+#pragma once
+
+#include "Entity.h"
+#include "Constants.h"
+
+class Pawn;
+
+/*
+*===============================================================
+*					PROJECTILE CLASS
+*===============================================================
+*/
+
+class Projectile : public Entity
+{
+public:
+	enum class AnimID
+	{
+		Fly
+	};
+
+	Projectile(
+		const sf::Texture& texture,
+		sf::Vector2i frameSize,
+		const AnimationClip& flyClip,
+		const Pawn* owner,
+		float speed = DEFAULT_PROJECTILE_SPEED,
+		float damage = 10.f,
+		const std::string& name = "projectile"
+	);
+
+	virtual ~Projectile() = default;
+
+	virtual void onCollision(const SceneNode& other, CollisionSide side) override;
+
+	bool isMarkedForRemoval() const;
+	void markForRemoval();
+
+	float getDamage() const;
+	const Pawn* getOwner() const;
+
+private:
+	virtual void updateAnimations() override;
+
+	/*==================================================================
+	*							MEMBER DATA
+	*=================================================================*/
+	const Pawn* mOwner = nullptr;
+	float mSpeed = DEFAULT_PROJECTILE_SPEED;
+	float mDamage = 10.f;
+	bool mMarkedForRemoval = false;
+};

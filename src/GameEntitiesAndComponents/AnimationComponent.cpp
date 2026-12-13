@@ -38,7 +38,7 @@ sf::IntRect AnimationComponent::update(sf::Time dt)
 		return sf::IntRect();
 	}
 
-	if (mIsPaused)
+	if (mIsPaused || mFinished)
 		return getCurrentFrameRect();
 
 	auto it = mClips.find(mCurrentClip);
@@ -46,7 +46,7 @@ sf::IntRect AnimationComponent::update(sf::Time dt)
 		return sf::IntRect();
 
 	const AnimationClip& clip = it->second;
-	if (clip.frameCount <= 1 || clip.frameDuration <= sf::Time::Zero)
+	if (clip.frameDuration <= sf::Time::Zero)
 		return getCurrentFrameRect();
 
 	mElapsedTime += dt;

@@ -46,6 +46,11 @@ set(SOURCES
     src/GUI/GUI_Component.cpp
     src/GUI/GUI_Container.cpp
     src/GUI/GUI_Label.cpp
+    src/GameEntitiesAndComponents/AnimationComponent.cpp
+    src/GameEntitiesAndComponents/Entity.cpp
+    src/GameEntitiesAndComponents/Pawn.cpp
+    src/GameEntitiesAndComponents/Projectile.cpp
+    src/GameEntitiesAndComponents/ProjectileComponent.cpp
 )
 add_executable(main ${SOURCES})
 
