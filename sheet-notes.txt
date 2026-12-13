@@ -21,13 +21,13 @@ Index-12 : Died			13 frames
 
 FOR THE DAMAGEBOX:
 
-attack 1 : pos = 36, 17; size = 32,15 
+attack 1 : pos = 53, 33; size = 48,20 
 active frames (index-0 based) : 3,4,5
 
-attack 2 : pos = 41, 16; size = 23,72 
+attack 2 : pos = 41, 16; size = 46,48 
 active frames (index-0 based) : 3,4
 
-attack 3 : pos = 36, 17; size = 32,15 
+attack 3 : pos = 25, 7; size = 62,49 
 active frames (index-0 based) : 3,4,5
 
 Sprite and its animation created by : MonoPixelArt
