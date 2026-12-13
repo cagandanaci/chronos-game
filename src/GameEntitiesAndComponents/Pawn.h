@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Entity.h"
+#include "ProjectileComponent.h"
 
 /*
 *===============================================================
@@ -74,7 +75,8 @@ public:
 	bool invincible = false;
 	// The time takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
 	sf::Time hitstunDuration = sf::Time::Zero;
-
+	// The pawn's damage.
+	float damage;
 
 	/*===========================================
 	*				PAWN STATES
@@ -121,8 +123,6 @@ private:
 	
 	// Map that stores every action while assigning a key to it.
 	std::unordered_map<ActionID, Action> mActions;
-
-
 };
 
 // AnimID's that can be used are: Idle, Running, Attack1

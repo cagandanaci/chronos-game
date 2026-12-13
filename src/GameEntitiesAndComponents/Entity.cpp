@@ -75,7 +75,7 @@ void Entity::updatePhysics(sf::Time dt)
 	move(velocity * deltaTime);
 
 	// Friction applies only when nothing pushes in the movement direction.
-	if (properties.frictionEnabled && velocity.x * acceleration.x <= 0)
+	if (velocity.x * acceleration.x <= 0)
 	{ 
 		float deltaV;
 

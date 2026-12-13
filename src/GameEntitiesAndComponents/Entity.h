@@ -140,8 +140,6 @@ public:
 		bool physicsEnabled = true;
 		// Determines if the entity will be affected by gravity.
 		bool gravityEnabled = true;
-		// Determines if the entity's velocity will be affected by friction.
-		bool frictionEnabled = true;
 		// Determines if the entity direction should flip depending on the facing direction.
 		bool flipToFacing = true;
 

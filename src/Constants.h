@@ -61,3 +61,10 @@ inline constexpr sf::Color BUTTON_TEXT_SELECTION_COLOR = sf::Color(120, 120, 120
 // The frame size for player sprite sheet.
 inline constexpr sf::Vector2i PLAYER_FRAME_SIZE{ 96, 64 };
 
+/* ---------------------
+		Projectile
+ ---------------------- */
+
+inline constexpr float DEFAULT_PROJECTILE_SPEED = 700.f;
+inline constexpr sf::Vector2i DEFAULT_PROJECTILE_FRAME_SIZE{ 32, 32 };
+
