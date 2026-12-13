@@ -6,7 +6,8 @@ Entity::Entity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect
 	mHitbox(hitbox),
 	mAnimationComp(frameSize)
 {
-	// Handling facing direction of sprite
+	collisionType = CollisionType::Block;
+
 	mSprite.setOrigin(sf::Vector2f(frameSize) / 2.f);
 }
 
@@ -19,36 +20,48 @@ sf::FloatRect Entity::getCollisionBounds() const
 
 void Entity::onCollision(const SceneNode& other, CollisionSide side)
 {
-	if (side == CollisionSide::Bottom)
+	if (other.collisionType == CollisionType::Block)
 	{
-		if(velocity.y > 0)
-			velocity.y = 0;
-		
-		mGrounded = true;
-	}
+		// Collision Resolution
+		std::optional overlap = getCollisionBounds().findIntersection(other.getCollisionBounds());
+		switch (side)
+		{
+		case CollisionSide::Top:
+			move({ 0, overlap->size.y });
+			if(velocity.y < 0)
+				velocity.y = 0;
+			break;
 
-	// Collision Resolution
-	std::optional overlap = getCollisionBounds().findIntersection(other.getCollisionBounds());
-	switch (side)
-	{
-	case CollisionSide::Top:
-		move({ 0, overlap->size.y });
-		break;
-	case CollisionSide::Bottom:
-		move({ 0, -overlap->size.y });
-		break;
-	case CollisionSide::Left:
-		move({ overlap->size.x, 0 });
-		break;
-	case CollisionSide::Right:
-		move({ -overlap->size.x, 0 });
-		break;
+		case CollisionSide::Bottom:
+			move({ 0, -overlap->size.y });
+			if(velocity.y = 0)
+				velocity.y = 0;
+			mGrounded = true;
+			break;
+
+		case CollisionSide::Left:
+			move({ overlap->size.x, 0 });
+			if (velocity.x = 0)
+				velocity.x = 0;
+			break;
+
+		case CollisionSide::Right:
+			move({ -overlap->size.x, 0 });
+			if (velocity.x = 0)
+				velocity.x = 0;
+			break;
+		}
 	}
 }
 
 sf::Vector2f Entity::getFrameCenter() const
 {
 	return sf::Vector2f(mSprite.getTextureRect().size) / 2.f;
+}
+
+sf::Transform Entity::getSpriteTransform() const
+{
+	return mSprite.getTransform();
 }
 
 float Entity::getFacingDirection() const

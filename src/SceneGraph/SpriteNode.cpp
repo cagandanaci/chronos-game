@@ -1,15 +1,15 @@
 #include "SpriteNode.h"
 
 SpriteNode::SpriteNode(const sf::Texture& texture, bool collisionEnabled)
-	: mSprite(texture),
-	mCollisionEnabled(collisionEnabled)
+	: mSprite(texture)
 {
+	collisionType = collisionEnabled ? CollisionType::Block : CollisionType::NoCollision;
 }
 
 SpriteNode::SpriteNode(const sf::Texture& texture, const sf::IntRect& textureRect, bool collisionEnabled)
-	: mSprite(texture, textureRect),
-	mCollisionEnabled(collisionEnabled)
+	: mSprite(texture, textureRect)
 {
+	collisionType = collisionEnabled ? CollisionType::Block : CollisionType::NoCollision;
 }
 
 void SpriteNode::setTextureRect(const sf::IntRect& textureRect)

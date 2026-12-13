@@ -22,10 +22,8 @@ public:
 		MoveLeft,
 		MoveRight,
 		Jump,
-		Roll,
-		Attack1,
-		Attack2,
-		Attack3,
+		Slide,
+		Attack
 	};
 
 	enum class State;
@@ -51,6 +49,8 @@ public:
 
 	// Returns true if the entity is alive.
 	bool isAlive() const;
+
+	sf::FloatRect getDamagebox() const;
 
 	// Handles how actions will be applied. Is called inside the Pawn::updateCurrent.
 	virtual void handleActions() = 0;
@@ -84,7 +84,7 @@ public:
 	// The time takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
 	sf::Time hitstunDuration = sf::Time::Zero;
 	// The pawn's damage.
-	float damage;
+	float damage = 20.f;
 
 	/*===========================================
 	*				PAWN STATES
@@ -128,12 +128,21 @@ private:
 	float mHealth;
 	// The timer that counts down hitstun.
 	sf::Time mActionTimer = sf::Time::Zero;
-	
+	// The damage box causes the pawn it collides with to take damage.
+	// It should only be active in fitting frames, not the whole animation.
+	sf::FloatRect mDamagebox;
+	// The list of the frames it is active.
+	// Should be updated in updateAnimations.
+
+
 	// Map that stores every action while assigning a key to it.
 	std::unordered_map<ActionID, Action> mActions;
+
+	// For debug
+	bool mExecuteActionMessagePrinted = false;
 };
 
-// AnimID's that can be used are: Idle, Running, Attack1
+// AnimID's that can be used are: Idle, Running, Attack1, Attack2, Attack3
 class TestEntity : public Pawn
 {
 public:
@@ -151,6 +160,8 @@ enum class TestAnimID
 {
 	Idle,
 	Running,
-	Attack1
+	Attack1,
+	Attack2,
+	Attack3
 };
 

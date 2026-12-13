@@ -1,0 +1,34 @@
+Start X Pos for all of them 	  : 0.f
+Start Y Pos for Animation Index-I : Frame Height x I
+
+Frame Width  : 96.f
+Frame Height : 64.f
+
+Index-0  : Idle,		8 frames
+Index-1  : Running,		8 frames
+Index-2  : Jumping		6 frames
+Index-3  : Falling		4 frames
+Index-4  : WallSliding	4 frames
+Index-5  : SlideStart	2 frames
+Index-6  : Slide		4 frames
+Index-7  : SlideEnd		3 frames
+Index-8  : Attack-1		7 frames
+Index-9  : Attack-2		8 frames
+Index-10 : Attack-3		9 frames
+Index-11 : DamageTaken	3 frames
+Index-12 : Died			13 frames
+
+
+FOR THE DAMAGEBOX:
+
+attack 1 : pos = 36, 17; size = 32,15 
+active frames (index-0 based) : 3,4,5
+
+attack 2 : pos = 41, 16; size = 23,72 
+active frames (index-0 based) : 3,4
+
+attack 3 : pos = 36, 17; size = 32,15 
+active frames (index-0 based) : 3,4,5
+
+Sprite and its animation created by : MonoPixelArt
+https://monopixelart.itch.io/

@@ -41,7 +41,9 @@ public:
 	virtual void onCollision(const SceneNode& other, CollisionSide side);
 
 	void update(sf::Time dt);							
+
 private:
+
 	virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override final;
 	// For derived classes to override if they will be drawn.
 	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const;
@@ -50,9 +52,20 @@ private:
 	virtual void updateCurrent(sf::Time dt);
 	void updateChildren(sf::Time dt);
 
+public:
+	
+	enum class CollisionType { NoCollision, Block, Overlap };
+
 /*==================================================================
 *							MEMBER DATA
 *=================================================================*/
+
+	// NoCollision ignores collisions.
+	// Overlap detects collisions but doesn't push the collided node.
+	// Block detects collisions and pushes the collided node.
+	CollisionType collisionType = CollisionType::NoCollision;
+
+private:
 
 	std::vector<Ptr> mChildren;							// Container that keeps pointers to the node's children.
 	SceneNode* mParent = nullptr;						// Pointer to the node's parent.

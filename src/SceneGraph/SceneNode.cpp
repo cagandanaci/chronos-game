@@ -1,15 +1,5 @@
 #include "SceneNode.h"
 
-namespace
-{
-	// Checks if there is a collision between node1 and node2. Return true if it does.
-	bool checkCollision(const SceneNode& node1, const SceneNode& node2)
-	{
-		std::optional foundBounds = node1.getCollisionBounds().findIntersection(node2.getCollisionBounds());
-		return foundBounds.has_value();
-	}
-}
-
 void SceneNode::attachChild(Ptr child)
 {
 	child->mParent = this;
@@ -61,9 +51,11 @@ void SceneNode::draw(sf::RenderTarget& target, sf::RenderStates states) const
 }
 
 void SceneNode::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
-{}
+{
+}
 
 // Update functions
+
 
 void SceneNode::update(sf::Time dt)
 {

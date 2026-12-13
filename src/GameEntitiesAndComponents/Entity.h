@@ -9,26 +9,9 @@
 *===============================================================
 */
 
-// TODO(Moustafa): Create a Projectile class inherited from the entity. 
-// Its acceleration is going to be 0. Pick a default speed for it which will be constant in its lifetime.
-// Its gravity will be disabled, properties.maxMovementSpeed should be chosen equal to whichever constant speed picked. Its 
-// movement direction should be towards either +x or -x direction, direction is going to be taken from 
-// the object that created the projectile with getFacingDirection().
-//
-// It should have a mark that sets its for removal, that should be set true on collision with anything.
-// 
-// The projectile is going to be created by ProjectileComponents. It is going to store the type that 
-// created it, and that type is going to be given to it by its constructor. Because only pawns will have
-// projectile components, you can add this feature later on.
-//
-// Test it after creating the projectile. For testing, you can choose a free asset either for definite
-// use or temporary use. Make sure its license allows its use, and credit it regardless of the license 
-// in README.md. If you use a single-frame texture, make sure you add it as a single-frame clip and play it.
-
 class Entity : public SceneNode
 {
 public:
-	// Default hitbox is a float rect with position 0, 0 and the size of the frame size.
 	Entity(
 		const sf::Texture& texture, 
 		sf::Vector2i frameSize, 
@@ -43,13 +26,20 @@ public:
 
 	// Function called when scene node collides with another collidable node. 
 	// "side" is the side of this node that was hit.
-	// e.g: If A hits B with its left side, A.onCollision(...) receives left.
+	// e.g.: If A hits B with its left side, A.onCollision(...) receives left.
 	// 
 	// For every entity, if this function gets overridden, Entity::onCollision(...) must be called.
-	virtual void onCollision(const SceneNode& other, CollisionSide side);
+	virtual void onCollision(const SceneNode& other, CollisionSide side) override;
 
 	// Returns the center of the texture rect.
 	sf::Vector2f getFrameCenter() const;
+
+protected:
+
+	// Returns the transform of the sprite relative to the entity. 
+	sf::Transform getSpriteTransform() const;
+
+public:
 
 	/*=======================================================
 	*					PHYSICS
@@ -92,6 +82,10 @@ public:
 	// Returns true if the animation is looping.
 	bool isAnimationLooping() const;
 
+	// Returns the ID of the animation clip. Enter the ID type as the template argument.
+	template <typename AnimID>
+	AnimID getAnimationClip() const;
+
 protected:
 
 	// Sets the direction entity is faced towards. The facing direction must be either +1 or -1. 
@@ -112,7 +106,7 @@ private:
 	// Early returns if flipToFacing is false.
 	virtual void applyFacing();
 
-	// This function is responsible for handling what animation to play for 
+	// This function is responsible for handling what animation to play for every game tick.
 	virtual void updateAnimations() = 0;
 
 public:
@@ -141,8 +135,6 @@ public:
 	struct Properties { 
 		// Determines if the entity can "run".
 		bool runningEnabled = true;
-		// Determines if the entity has collision.
-		bool collisionEnabled = true;
 		// Determines if the physics will be implemented.
 		bool physicsEnabled = true;
 		// Determines if the entity will be affected by gravity.
@@ -167,7 +159,7 @@ public:
 private:
 	// Sprite of the entity
 	sf::Sprite mSprite;
-	// Hitbox of the entity. It is defaulted to the frame size of the entity.
+	// Hitbox of the entity.
 	sf::FloatRect mHitbox;
 	// Animation component that allows the animations for entities.
 	AnimationComponent mAnimationComp;
@@ -180,6 +172,12 @@ private:
 	bool mMoving	= false;
 	bool mRunning	= false;
 };
+
+template<typename AnimID>
+inline AnimID Entity::getAnimationClip() const
+{
+	return mAnimationComp.getCurrentClipID<AnimID>();
+}
 
 template<typename AnimID>
 inline void Entity::playAnimation(AnimID id, bool resetIfSame)

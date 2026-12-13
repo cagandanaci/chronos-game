@@ -20,6 +20,13 @@ bool Pawn::isAlive() const
 	return mHealth > 0;
 }
 
+sf::FloatRect Pawn::getDamagebox() const
+{
+	sf::Transform transform = getWorldTransform();
+	transform *= getSpriteTransform();
+	return transform.transformRect(mDamagebox);
+}
+
 void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 {
 	if (!invincible)
@@ -44,14 +51,16 @@ void Pawn::executeAction(ActionID id)
 	assert(found != mActions.end() && "No action with corresponding ID.");
 
 	// Can be removed in release.
-	static bool executeActionMessagePrinted = false;
-	if (mActionTimer > sf::Time::Zero && state == State::Hurt && !executeActionMessagePrinted)
+	if (mActionTimer > sf::Time::Zero && state == State::Hurt)
 	{
-		std::cout << "Pawn named " << name << " is hitstun.\nCouldn't execute action.\n";
-		executeActionMessagePrinted = true;
+		if(!mExecuteActionMessagePrinted)
+		{
+			std::cout << "Pawn named " << name << " is hitstun.\nCouldn't execute action.\n";
+			mExecuteActionMessagePrinted = true;
+		}
 		return;
 	}
-	executeActionMessagePrinted = false;
+	mExecuteActionMessagePrinted = false;
 
 	mExecutedAction = id;
 	found->second();
@@ -124,7 +133,9 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 {
 	addAnimationClip(TestAnimID::Idle, AnimationClip(0, 8, sf::seconds(0.15f)), true);
 	addAnimationClip(TestAnimID::Running, AnimationClip(1, 8, sf::seconds(0.1f)));
-	addAnimationClip(TestAnimID::Attack1, AnimationClip(8, 7, sf::seconds(0.05f), false));
+	addAnimationClip(TestAnimID::Attack1, AnimationClip(8, 7, sf::seconds(0.065f), false));
+	addAnimationClip(TestAnimID::Attack2, AnimationClip(9, 8, sf::seconds(0.065f), false));
+	addAnimationClip(TestAnimID::Attack3, AnimationClip(10, 9, sf::seconds(0.065f), false));
 
 	addAction(ActionID::MoveLeft, [this]()
 		{
@@ -145,7 +156,8 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 			state = State::Moving;
 		}
 	);
-	addAction(ActionID::Attack1, [this]() {
+	addAction(ActionID::Attack, [this]() {
+			acceleration.x = 0;
 			state = State::Attacking;
 		}
 	);
@@ -172,7 +184,15 @@ void TestEntity::handleActions()
 {
 	// Temporary input for the test entity, the player will handle its own input later.
 
-	if (isGrounded())
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Space) && isGrounded())
+	{
+		executeAction(ActionID::Jump);
+	}
+	if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left))
+	{
+		executeAction(ActionID::Attack);
+	}
+	if (isGrounded() && state != State::Attacking)
 	{
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
 		{
@@ -183,19 +203,10 @@ void TestEntity::handleActions()
 			executeAction(ActionID::MoveLeft);
 		}
 	}
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Space) && isGrounded())
-	{
-		executeAction(ActionID::Jump);
-	}
-	if (sf::Mouse::isButtonPressed(sf::Mouse::Button::Left))
-	{
-		executeAction(ActionID::Attack1);
-	}
 }
 
 void TestEntity::updateAnimations()
 {
-
 	// Looping animations
 	if (state == State::Moving)
 	{
@@ -209,6 +220,13 @@ void TestEntity::updateAnimations()
 	// Non-Looping animations
 	if (state == State::Attacking)
 	{
-		playAnimation(TestAnimID::Attack1);
+		if ((getAnimationClip<TestAnimID>() == TestAnimID::Attack3 && isAnimationFinished())|| isAnimationLooping())
+			playAnimation(TestAnimID::Attack1, true);
+
+		if (getAnimationClip<TestAnimID>() == TestAnimID::Attack1 && isAnimationFinished())
+			playAnimation(TestAnimID::Attack2, true);
+
+		if (getAnimationClip<TestAnimID>() == TestAnimID::Attack2 && isAnimationFinished())
+			playAnimation(TestAnimID::Attack3, true);
 	}
 }

@@ -32,8 +32,6 @@ public:
 	// Returns this sprite node's bounding box in world coordinates.	
 	virtual sf::FloatRect getCollisionBounds() const override;
 
-	// Determines if the node has collision.
-	bool mCollisionEnabled = false;
 private:
 	// Called by SceneNode when drawing the scene graph.
 	void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const override;
