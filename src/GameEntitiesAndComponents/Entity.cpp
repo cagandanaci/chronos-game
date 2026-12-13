@@ -23,6 +23,24 @@ void Entity::onCollision(const SceneNode& other, CollisionSide side)
 		
 		mGrounded = true;
 	}
+
+	// Collision Resolution
+	std::optional overlap = getCollisionBounds().findIntersection(other.getCollisionBounds());
+	switch (side)
+	{
+	case CollisionSide::Top:
+		move({ 0, overlap->size.y });
+		break;
+	case CollisionSide::Bottom:
+		move({ 0, -overlap->size.y });
+		break;
+	case CollisionSide::Left:
+		move({ overlap->size.x, 0 });
+		break;
+	case CollisionSide::Right:
+		move({ -overlap->size.x, 0 });
+		break;
+	}
 }
 
 sf::Vector2f Entity::getFrameCenter() const

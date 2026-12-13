@@ -152,7 +152,7 @@ public:
 		float maxTerminalSpeed = 1000;  // a.k.a. max falling speed.
 
 		// The friction that affects grounded entities' velocity on the horizontal axis, when friction is enabled.
-		float groundDeceleration = 3800.f;
+		float groundDeceleration = 4000.f;
 		// The friction that affects airborne entities' velocity on the horizontal axis, when friction is enabled.
 		float airDeceleration = 2400.f;
 	};

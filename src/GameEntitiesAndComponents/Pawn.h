@@ -34,8 +34,8 @@ public:
 	Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::Time hitstunDuration = sf::Time::Zero, float maxHealth = 100.f,  const std::string& name = "default");
 	virtual ~Pawn() = default;
 	
-	// Returns true if an action was executed.
-	bool anActionWasExecuted() const;
+	// Returns the ID of the executed action in this game tick. Returns std::nullopt if no action was executed.
+	std::optional<ActionID> getExecutedAction() const;
 
 	// Returns the pawn's health.
 	float getHealth() const;
@@ -110,8 +110,8 @@ private:
 *							MEMBER DATA
 *=================================================================*/
 
-	// Set to false at the start of every handleAction, and to true in executeAction.
-	bool mWasAnActionExecuted = false;
+	// Stores the executed action in the last game tick.
+	std::optional<ActionID> mExecutedAction = std::nullopt;
 	// The pawn's maximum health.
 	float mMaxHealth;
 	// The pawn's health.

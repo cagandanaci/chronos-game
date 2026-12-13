@@ -29,9 +29,6 @@ public:
 	// Returns this sprite node's bounding box in world coordinates.	
 	virtual sf::FloatRect getCollisionBounds() const override;
 
-	// Returns the overlapping rectangle, or std::nullopt if collision is disabled or bounds do not overlap.
-	std::optional<sf::FloatRect> getOverlap(const SpriteNode& other) const;
-
 	// Determines if the node has collision.
 	bool mCollisionEnabled = false;
 private:

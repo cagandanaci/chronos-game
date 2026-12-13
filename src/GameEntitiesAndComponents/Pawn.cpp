@@ -5,9 +5,9 @@ Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::Time hitstunD
 {
 }
 
-bool Pawn::anActionWasExecuted() const
+std::optional<Pawn::ActionID> Pawn::getExecutedAction() const
 {
-	return mWasAnActionExecuted;
+	return mExecutedAction;
 }
 
 float Pawn::getHealth() const
@@ -53,7 +53,7 @@ void Pawn::executeAction(ActionID id)
 	}
 	executeActionMessagePrinted = false;
 
-	mWasAnActionExecuted = true;
+	mExecutedAction = id;
 	found->second();
 }
 
@@ -94,7 +94,7 @@ Pawn::StateExitCondition Pawn::getExitCondition(State state)
 
 void Pawn::updateCurrent(sf::Time dt)
 {
-	mWasAnActionExecuted = false;
+	mExecutedAction = std::nullopt;
 	
 	if (mActionTimer <= sf::Time::Zero)
 	{
@@ -157,7 +157,7 @@ void TestEntity::updateCurrent(sf::Time dt)
 
 	acceleration.x = 0.f;
 
-	if (!anActionWasExecuted() && getExitCondition(state) == StateExitCondition::WhenActionStops)
+	if (!getExecutedAction() && getExitCondition(state) == StateExitCondition::WhenActionStops)
 	{
 		state = State::Idle;
 	}
@@ -171,13 +171,16 @@ void TestEntity::handleActions()
 {
 	// Temporary input for the test entity, the player will handle its own input later.
 
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
+	if (isGrounded())
 	{
-		executeAction(ActionID::MoveRight);
-	}
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
-	{
-		executeAction(ActionID::MoveLeft);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
+		{
+			executeAction(ActionID::MoveRight);
+		}
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
+		{
+			executeAction(ActionID::MoveLeft);
+		}
 	}
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Space) && isGrounded())
 	{
