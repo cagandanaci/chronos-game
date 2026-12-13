@@ -28,7 +28,14 @@
 class Entity : public SceneNode
 {
 public:
-	Entity(const sf::Texture& texture, sf::Vector2i frameSize, const std::string& name = "default");
+	// Default hitbox is a float rect with position 0, 0 and the size of the frame size.
+	Entity(
+		const sf::Texture& texture, 
+		sf::Vector2i frameSize, 
+		sf::FloatRect hitbox,
+		const std::string& name = "default"
+	);
+
 	virtual ~Entity() = default;
 
 	// Returns this entity's bounding box in world coordinates.	
@@ -143,14 +150,14 @@ public:
 		// Determines if the entity direction should flip depending on the facing direction.
 		bool flipToFacing = true;
 
-		float jumpingSpeed = 1000;	// This value is positive, regardless of the axis.
+		float jumpingSpeed = 1125;	// This value is positive, regardless of the axis.
 		
 		float maxMovementSpeed = 1000;
 		float maxRunningSpeed = 1000;
 		float maxTerminalSpeed = 1000;  // a.k.a. max falling speed.
 
 		// The friction that affects grounded entities' velocity on the horizontal axis, when friction is enabled.
-		float groundDeceleration = 4000.f;
+		float groundDeceleration = 4800.f;
 		// The friction that affects airborne entities' velocity on the horizontal axis, when friction is enabled.
 		float airDeceleration = 2400.f;
 	};
@@ -158,9 +165,11 @@ public:
 	Properties properties;
 
 private:
-
+	// Sprite of the entity
 	sf::Sprite mSprite;
-
+	// Hitbox of the entity. It is defaulted to the frame size of the entity.
+	sf::FloatRect mHitbox;
+	// Animation component that allows the animations for entities.
 	AnimationComponent mAnimationComp;
 
 	// Set this value for every derived class. Entity is not responsible for setting it.

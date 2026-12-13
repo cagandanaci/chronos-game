@@ -1,8 +1,9 @@
 #include "Entity.h"
 
-Entity::Entity(const sf::Texture& texture, sf::Vector2i frameSize, const std::string& name)
+Entity::Entity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, const std::string& name)
 	: name(name), 
 	mSprite(texture),
+	mHitbox(hitbox),
 	mAnimationComp(frameSize)
 {
 	// Handling facing direction of sprite
@@ -11,7 +12,9 @@ Entity::Entity(const sf::Texture& texture, sf::Vector2i frameSize, const std::st
 
 sf::FloatRect Entity::getCollisionBounds() const
 {
-	return getWorldTransform().transformRect(mSprite.getGlobalBounds());
+	 sf::Transform transform = getWorldTransform();
+	 transform *= mSprite.getTransform();
+	 return transform.transformRect(mHitbox);
 }
 
 void Entity::onCollision(const SceneNode& other, CollisionSide side)

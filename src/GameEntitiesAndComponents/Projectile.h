@@ -9,6 +9,8 @@ class Pawn;
 // else you can choose, not the whole owner as the projectile can outlive its owner, which would 
 // leave mOwner dangling. Sorry if it wasn't clear in the last TODO.
 // 
+// NEW : Entities now have a separate hitbox. Adapt it to projectile. It is already added as a
+// parameter in Projectile's constructor. It isn't added in ProjectileComponent.
 // 
 // Don't let mMarkedForRemoval be modified outside of the projectile. They are only going 
 // to get marked for removal on collision, so only onCollision should do so.
@@ -44,6 +46,7 @@ public:
 	Projectile(
 		const sf::Texture& texture,
 		sf::Vector2i frameSize,
+		sf::FloatRect hitbox,
 		const AnimationClip& flyClip,
 		const Pawn* owner,
 		float damage = 10.f,

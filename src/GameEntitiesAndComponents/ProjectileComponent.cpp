@@ -41,6 +41,8 @@ Projectile* ProjectileComponent::fire(SceneNode& targetLayer, sf::Vector2f spawn
 	auto projectile = std::make_unique<Projectile>(
 		mTexture,
 		mFrameSize,
+		// Change here
+		sf::FloatRect(),
 		mFlyClip,
 		&mOwner,
 		mSpeed,

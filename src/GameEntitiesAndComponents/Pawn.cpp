@@ -1,7 +1,7 @@
 #include "Pawn.h"
 
-Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::Time hitstunDuration, float maxHealth, const std::string& name)
-	: Entity(texture, frameSize, name), mMaxHealth(maxHealth), mHealth(maxHealth), hitstunDuration(hitstunDuration)
+Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, sf::Time hitstunDuration, float maxHealth, const std::string& name)
+	: Entity(texture, frameSize, hitbox, name), mMaxHealth(maxHealth), mHealth(maxHealth), hitstunDuration(hitstunDuration)
 {
 }
 
@@ -119,8 +119,8 @@ void Pawn::addAction(ActionID id, Action action)
 
 // TEST ENTITY FUNCTIONS
 
-TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize)
-	: Pawn(texture, frameSize)
+TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox)
+	: Pawn(texture, frameSize, hitbox)
 {
 	addAnimationClip(TestAnimID::Idle, AnimationClip(0, 8, sf::seconds(0.15f)), true);
 	addAnimationClip(TestAnimID::Running, AnimationClip(1, 8, sf::seconds(0.1f)));
@@ -153,9 +153,10 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize)
 
 void TestEntity::updateCurrent(sf::Time dt)
 {
-	Pawn::updateCurrent(dt);
+	if(isGrounded())
+		acceleration.x = 0.f;
 
-	acceleration.x = 0.f;
+	Pawn::updateCurrent(dt);
 
 	if (!getExecutedAction() && getExitCondition(state) == StateExitCondition::WhenActionStops)
 	{

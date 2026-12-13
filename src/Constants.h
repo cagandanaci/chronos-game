@@ -60,6 +60,7 @@ inline constexpr sf::Color BUTTON_TEXT_SELECTION_COLOR = sf::Color(120, 120, 120
 
 // The frame size for player sprite sheet.
 inline constexpr sf::Vector2i PLAYER_FRAME_SIZE{ 96, 64 };
+inline constexpr sf::FloatRect PLAYER_HITBOX{ { 46.f, 27.f }, { 6.f, 37.f } };
 
 /* ---------------------
 		Projectile

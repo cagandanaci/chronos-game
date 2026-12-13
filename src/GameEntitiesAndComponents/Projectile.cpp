@@ -4,12 +4,13 @@
 Projectile::Projectile(
 	const sf::Texture& texture,
 	sf::Vector2i frameSize,
+	sf::FloatRect hitbox,
 	const AnimationClip& flyClip,
 	const Pawn* owner,
 	float damage,
 	float speed,
 	const std::string& name)
-	: Entity(texture, frameSize, name)
+	: Entity(texture, frameSize, hitbox, name)
 	, mOwner(owner)
 	, mSpeed(speed)
 	, mDamage(damage)

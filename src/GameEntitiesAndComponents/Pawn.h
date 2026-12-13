@@ -32,7 +32,15 @@ public:
 
 	enum class StateExitCondition;
 
-	Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::Time hitstunDuration = sf::Time::Zero, float maxHealth = 100.f,  const std::string& name = "default");
+	Pawn(
+		const sf::Texture& texture, 
+		sf::Vector2i frameSize, 
+		sf::FloatRect hitbox, 
+		sf::Time hitstunDuration = sf::Time::Zero, 
+		float maxHealth = 100.f,  
+		const std::string& name = "default"
+	);
+
 	virtual ~Pawn() = default;
 	
 	// Returns the ID of the executed action in this game tick. Returns std::nullopt if no action was executed.
@@ -129,7 +137,7 @@ private:
 class TestEntity : public Pawn
 {
 public:
-	TestEntity(const sf::Texture& texture, sf::Vector2i frameSize);
+	TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox);
 
 	virtual void updateCurrent(sf::Time dt) override;
 
