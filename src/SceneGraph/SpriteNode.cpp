@@ -17,6 +17,11 @@ void SpriteNode::setTextureRect(const sf::IntRect& textureRect)
 	mSprite.setTextureRect(textureRect);
 }
 
+void SpriteNode::setColor(sf::Color color)
+{
+	mSprite.setColor(color);
+}
+
 sf::FloatRect SpriteNode::getCollisionBounds() const
 {
 	return getWorldTransform().transformRect(mSprite.getGlobalBounds());

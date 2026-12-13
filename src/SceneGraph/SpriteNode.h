@@ -26,6 +26,9 @@ public:
 	// Changes the displayed texture rectangle; animation frame rectangles can be passed here.
 	void setTextureRect(const sf::IntRect& textureRect);
 
+	// Changes the color of the sprite node.
+	void setColor(sf::Color color);
+
 	// Returns this sprite node's bounding box in world coordinates.	
 	virtual sf::FloatRect getCollisionBounds() const override;
 

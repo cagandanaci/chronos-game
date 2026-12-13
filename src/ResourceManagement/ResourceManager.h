@@ -22,8 +22,12 @@ private:
 
 enum class TextureID
 {
+	Empty,
+	BlackTexture,
+
 	MenuBackground,
 	Background,
+	BackgroundFiller,
 	Player,
 
 	// Buttons
@@ -33,9 +37,6 @@ enum class TextureID
 	// Bars
 	HealthBarFrame,
 	HealthBarInside,
-
-	// Test floor
-	TestFloor
 };
 
 enum class FontID

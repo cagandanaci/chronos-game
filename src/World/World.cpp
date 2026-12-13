@@ -20,5 +20,9 @@ void World::update(sf::Time dt)
 
 void World::render()
 {
+	sf::Vector2f viewCenter = mRoom.getPlayerCenter() + sf::Vector2f(0.f, -50.f);
+	mWorldView.setCenter(viewCenter);
+
+	mWindow.setView(mWorldView);
 	mRoom.draw();
 }

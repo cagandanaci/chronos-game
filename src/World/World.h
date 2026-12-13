@@ -35,6 +35,7 @@ private:
 	const TextureManager& mTextureManager;
 
 	// Temporary: a single room until Level is implemented, then Level will own the rooms.
+	// World will need access to the current room being played, when Levels are implemented.
 	Room mRoom;
 
 	// Player pointer will be added here; it will hold the player during room transitions.

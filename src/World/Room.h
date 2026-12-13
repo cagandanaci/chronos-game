@@ -44,6 +44,9 @@ public:
 	Room(const Room&) = delete;
 	Room& operator=(const Room&) = delete;
 
+	// World will call this function to set camera to the player's position.
+	sf::Vector2f getPlayerCenter();  
+
 	void processEvents(const std::optional<sf::Event> event);
 	void update(sf::Time dt);
 	void draw();
@@ -53,6 +56,7 @@ private:
 	{
 		Background,
 		Objects,
+		Projectiles,
 		LayerCount
 	};
 
@@ -73,4 +77,6 @@ private:
 	TestEntity* mTestEntity = nullptr;
 	// Temporary
 	SpriteNode* mTestFloor = nullptr;
+	SpriteNode* mTestWall1 = nullptr;
+	SpriteNode* mTestWall2 = nullptr;
 };
