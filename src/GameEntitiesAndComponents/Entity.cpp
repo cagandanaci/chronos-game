@@ -6,8 +6,6 @@ Entity::Entity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect
 	mHitbox(hitbox),
 	mAnimationComp(frameSize)
 {
-	collisionType = CollisionType::Block;
-
 	mSprite.setOrigin(sf::Vector2f(frameSize) / 2.f);
 }
 
@@ -20,7 +18,7 @@ sf::FloatRect Entity::getCollisionBounds() const
 
 void Entity::onCollision(const SceneNode& other, CollisionSide side)
 {
-	if (other.collisionType == CollisionType::Block)
+	if (getCollisionTypeWith(other) == CollisionType::Block)
 	{
 		// Collision Resolution
 		std::optional overlap = getCollisionBounds().findIntersection(other.getCollisionBounds());

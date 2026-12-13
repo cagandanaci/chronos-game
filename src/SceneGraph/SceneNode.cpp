@@ -34,8 +34,42 @@ sf::FloatRect SceneNode::getCollisionBounds() const
 	return sf::FloatRect();
 }
 
+SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGroup) const
+{
+	// Default Node
+	if (collisionGroup == CollisionGroup::DefaultNode || otherGroup == CollisionGroup::DefaultNode)
+		return CollisionType::NoCollision;
+
+	// Player-Enemy
+	if (collisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::Enemy)
+		return CollisionType::Overlap;
+	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Player)
+		return CollisionType::Overlap;
+	
+	// Enemy-Enemy
+	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Enemy)
+		return CollisionType::Overlap;
+
+	// Projectile
+	if (collisionGroup == CollisionGroup::Projectile)
+		return CollisionType::Overlap;
+
+	// Default
+	return CollisionType::Block;
+}
+
+SceneNode::CollisionType SceneNode::getCollisionTypeWith(const SceneNode& otherNode) const
+{
+	return getCollisionTypeWith(otherNode.collisionGroup);
+}
+
 void SceneNode::onCollision(const SceneNode& other, CollisionSide side)
 {
+}
+
+bool SceneNode::isPawn() const
+{
+	return false;
 }
 
 // Draw functions

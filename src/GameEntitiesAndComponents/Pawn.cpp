@@ -3,6 +3,12 @@
 Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, sf::Time hitstunDuration, float maxHealth, const std::string& name)
 	: Entity(texture, frameSize, hitbox, name), mMaxHealth(maxHealth), mHealth(maxHealth), hitstunDuration(hitstunDuration)
 {
+	collisionGroup = CollisionGroup::Player;
+}
+
+bool Pawn::isPawn() const
+{
+	return true;
 }
 
 std::optional<Pawn::ActionID> Pawn::getExecutedAction() const

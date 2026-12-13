@@ -14,7 +14,7 @@ namespace
 			: mBounds(bounds)
 		{
 			// Entities only get pushed out of the nodes that are blocks.
-			collisionType = CollisionType::Block;
+			collisionGroup = CollisionGroup::WorldStatic;
 		}
 
 		virtual sf::FloatRect getCollisionBounds() const override
@@ -55,25 +55,22 @@ namespace
 	// If both nodes will be pushed, "a" is notified first, so pass the static node (platform, wall) as "a".
 	void notifyCollision(SceneNode& a, SceneNode& b)
 	{
-		if (a.collisionType == SceneNode::CollisionType::NoCollision || b.collisionType == SceneNode::CollisionType::NoCollision)
+		if (a.getCollisionTypeWith(b) == SceneNode::CollisionType::NoCollision)
 			return;
 
-		// A node gets pushed if the node it collided with is a block.
-		const bool aIsPushed = (b.collisionType == SceneNode::CollisionType::Block);
-		const bool bIsPushed = (a.collisionType == SceneNode::CollisionType::Block);
+		std::optional sideA = findHitSide(a, b);
+		if (!sideA)
+			return;
 
-		SceneNode* first = &a;
-		SceneNode* second = &b;
+		CollisionSide sideB;
 
-		if (aIsPushed && !bIsPushed)
-			std::swap(first, second);
+		if(*sideA == CollisionSide::Left || *sideA == CollisionSide::Right)
+			sideB = (*sideA == CollisionSide::Left) ? CollisionSide::Right : CollisionSide::Left;
+		else
+			sideB = (*sideA == CollisionSide::Top) ? CollisionSide::Bottom : CollisionSide::Top;
 
-		if (auto side = findHitSide(*first, *second))
-			first->onCollision(*second, *side);
-
-		// The first call may have moved a node, so the side is found again.
-		if (auto side = findHitSide(*second, *first))
-			second->onCollision(*first, *side);
+		a.onCollision(b, *sideA);
+		b.onCollision(a, sideB);
 	}
 }
 
@@ -108,7 +105,6 @@ void Room::update(sf::Time dt)
 {
 	mSceneGraph.update(dt);
 
-	// Collisions are checked after the update.
 	checkCollisions();
 }
 
@@ -193,7 +189,7 @@ void Room::checkCollisions()
 		for (SpriteNode* platform : mPlatforms)
 			notifyCollision(*platform, entity);
 
-		// Other entities, every pair is checked once.
+		// Other entities
 		for (std::size_t j = i + 1; j < mEntities.size(); ++j)
 			notifyCollision(entity, *mEntities[j]);
 	}

@@ -3,13 +3,13 @@
 SpriteNode::SpriteNode(const sf::Texture& texture, bool collisionEnabled)
 	: mSprite(texture)
 {
-	collisionType = collisionEnabled ? CollisionType::Block : CollisionType::NoCollision;
+	collisionGroup = collisionEnabled ? CollisionGroup::Platform : CollisionGroup::DefaultNode;
 }
 
 SpriteNode::SpriteNode(const sf::Texture& texture, const sf::IntRect& textureRect, bool collisionEnabled)
 	: mSprite(texture, textureRect)
 {
-	collisionType = collisionEnabled ? CollisionType::Block : CollisionType::NoCollision;
+	collisionGroup = collisionEnabled ? CollisionGroup::Platform : CollisionGroup::DefaultNode;
 }
 
 void SpriteNode::setTextureRect(const sf::IntRect& textureRect)

@@ -9,9 +9,18 @@
 *===============================================================
 */
 
+
+
 class Pawn : public Entity
 {
 public:
+
+	// Every class derived from Pawn directly should have a value added here.
+	enum class Type
+	{
+		Player,
+		Enemy,
+	};
 
 	// Action holds a function that gets called inside the execute action.
 	// This function describes the behaviour of the pawn when that action is executed.
@@ -41,6 +50,9 @@ public:
 
 	virtual ~Pawn() = default;
 	
+	// Returns true if the node is a pawn.
+	virtual bool isPawn() const override;
+
 	// Returns the ID of the executed action in this game tick. Returns std::nullopt if no action was executed.
 	std::optional<ActionID> getExecutedAction() const;
 
