@@ -1,10 +1,39 @@
 #include "World.h"
 
+namespace
+{
+	// Temporary: builds a test room until the levels can provide the room data.
+	RoomData makeTestRoomData(const TextureManager& textureManager)
+	{
+		RoomData data;
+
+		// The room is the size of the 2x scaled room background.
+		const sf::Vector2f backgroundSize = sf::Vector2f(textureManager.get(TextureID::Background).getSize()) * 2.f;
+		data.bounds = sf::FloatRect({ 0.f, 0.f }, backgroundSize);
+		data.playerSpawn = { 100.f, 300.f };
+
+		// Transparent collidable platforms.
+		auto addPlatform = [&](sf::Vector2f position, sf::Vector2f scale)
+			{
+				auto platform = std::make_unique<SpriteNode>(textureManager.get(TextureID::Empty), true);
+				platform->setPosition(position);
+				platform->setScale(scale);
+				data.platforms.push_back(std::move(platform));
+			};
+
+		addPlatform({ -200.f, 1192.f }, { 200.f, 1.f });					// Floor
+		addPlatform({ 0.f, 0.f }, { 2.f, 300.f });							// Left wall
+		addPlatform({ backgroundSize.x - 24.f, 0.f }, { 2.f, 300.f });		// Right wall
+
+		return data;
+	}
+}
+
 World::World(sf::RenderWindow& window, const TextureManager& textureManager)
 	: mWindow(window),
 	mWorldView(window.getDefaultView()),
 	mTextureManager(textureManager),
-	mRoom(window, textureManager)
+	mRoom(window, textureManager, makeTestRoomData(textureManager))
 {
 }
 

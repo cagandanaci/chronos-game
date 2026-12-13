@@ -1,16 +1,103 @@
 #include "Room.h"
 
-Room::Room(sf::RenderWindow& window, const TextureManager& textureManager)
+namespace
+{
+	// The room bounds are checked as four walls placed right outside of the room,
+	// so they can be handled the same way as the platforms.
+	constexpr float WALL_THICKNESS = 200.f;
+
+	// An invisible collidable node with fixed bounds, used for the room bounds.
+	class BoundaryWall : public SceneNode
+	{
+	public:
+		explicit BoundaryWall(const sf::FloatRect& bounds)
+			: mBounds(bounds)
+		{
+			// Entities only get pushed out of the nodes that are blocks.
+			collisionType = CollisionType::Block;
+		}
+
+		virtual sf::FloatRect getCollisionBounds() const override
+		{
+			return mBounds;
+		}
+
+	private:
+		sf::FloatRect mBounds;
+	};
+
+	// Returns the side of the node that hit the other node, or std::nullopt if they don't overlap.
+	// e.g: If A hits B with its left side, findHitSide(A, B) returns Left.
+	std::optional<CollisionSide> findHitSide(const SceneNode& node, const SceneNode& other)
+	{
+		const sf::FloatRect bounds = node.getCollisionBounds();
+		const sf::FloatRect otherBounds = other.getCollisionBounds();
+
+		const std::optional<sf::FloatRect> overlap = bounds.findIntersection(otherBounds);
+
+		if (!overlap)
+			return std::nullopt;
+
+		const sf::Vector2f center = bounds.position + bounds.size / 2.f;
+		const sf::Vector2f otherCenter = otherBounds.position + otherBounds.size / 2.f;
+
+		// The overlap is thinner on the axis that the collision happened on.
+		if (overlap->size.x < overlap->size.y)
+			return (center.x < otherCenter.x) ? CollisionSide::Right : CollisionSide::Left;
+
+		return (center.y < otherCenter.y) ? CollisionSide::Bottom : CollisionSide::Top;
+	}
+
+	// Calls onCollision for both of the colliding nodes, with the side of each node that was hit.
+	//
+	// Resolving a collision in Entity::onCollision moves the node, and it expects the two nodes to still overlap when it is called.
+	// So the node that won't be pushed is notified first, and the second call is only made if the nodes still overlap.
+	// If both nodes will be pushed, "a" is notified first, so pass the static node (platform, wall) as "a".
+	void notifyCollision(SceneNode& a, SceneNode& b)
+	{
+		if (a.collisionType == SceneNode::CollisionType::NoCollision || b.collisionType == SceneNode::CollisionType::NoCollision)
+			return;
+
+		// A node gets pushed if the node it collided with is a block.
+		const bool aIsPushed = (b.collisionType == SceneNode::CollisionType::Block);
+		const bool bIsPushed = (a.collisionType == SceneNode::CollisionType::Block);
+
+		SceneNode* first = &a;
+		SceneNode* second = &b;
+
+		if (aIsPushed && !bIsPushed)
+			std::swap(first, second);
+
+		if (auto side = findHitSide(*first, *second))
+			first->onCollision(*second, *side);
+
+		// The first call may have moved a node, so the side is found again.
+		if (auto side = findHitSide(*second, *first))
+			second->onCollision(*first, *side);
+	}
+}
+
+Room::Room(sf::RenderWindow& window, const TextureManager& textureManager, RoomData data)
 	: mWindow(window),
 	mTextureManager(textureManager)
 {
-	buildScene();
+	buildScene(data);
 }
 
-sf::Vector2f Room::getPlayerCenter()
+sf::Vector2f Room::getPlayerCenter() const
 {
 	// Replace this with player's center.
 	return mTestEntity->getPosition();
+}
+
+const sf::FloatRect& Room::getBounds() const
+{
+	return mRoomBounds;
+}
+
+sf::Vector2f Room::getPlayerSpawn() const
+{
+	return mPlayerSpawn;
 }
 
 void Room::processEvents(const std::optional<sf::Event> event)
@@ -21,15 +108,8 @@ void Room::update(sf::Time dt)
 {
 	mSceneGraph.update(dt);
 
-	// Temporary collision checking.
-	if (mTestEntity->getCollisionBounds().findIntersection(mTestFloor->getCollisionBounds()))
-		mTestEntity->onCollision(*mTestFloor, CollisionSide::Bottom);
-
-	if (mTestEntity->getCollisionBounds().findIntersection(mTestWall1->getCollisionBounds()))
-		mTestEntity->onCollision(*mTestWall1, CollisionSide::Left);
-
-	if (mTestEntity->getCollisionBounds().findIntersection(mTestWall2->getCollisionBounds()))
-		mTestEntity->onCollision(*mTestWall2, CollisionSide::Right);
+	// Collisions are checked after the update.
+	checkCollisions();
 }
 
 void Room::draw()
@@ -37,8 +117,25 @@ void Room::draw()
 	mWindow.draw(mSceneGraph);
 }
 
-void Room::buildScene()
+void Room::buildScene(RoomData& data)
 {
+	// Room bounds and spawn point
+	mRoomBounds = data.bounds;
+	mPlayerSpawn = data.playerSpawn;
+
+	const sf::Vector2f position = mRoomBounds.position;
+	const sf::Vector2f size = mRoomBounds.size;
+
+	// Left, right, top and bottom walls.
+	mBoundaryWalls.push_back(std::make_unique<BoundaryWall>(
+		sf::FloatRect({ position.x - WALL_THICKNESS, position.y - WALL_THICKNESS }, { WALL_THICKNESS, size.y + 2.f * WALL_THICKNESS })));
+	mBoundaryWalls.push_back(std::make_unique<BoundaryWall>(
+		sf::FloatRect({ position.x + size.x, position.y - WALL_THICKNESS }, { WALL_THICKNESS, size.y + 2.f * WALL_THICKNESS })));
+	mBoundaryWalls.push_back(std::make_unique<BoundaryWall>(
+		sf::FloatRect({ position.x, position.y - WALL_THICKNESS }, { size.x, WALL_THICKNESS })));
+	mBoundaryWalls.push_back(std::make_unique<BoundaryWall>(
+		sf::FloatRect({ position.x, position.y + size.y }, { size.x, WALL_THICKNESS })));
+
 	// Creating the layers.
 	for (std::size_t i = 0; i < LayerCount; ++i)
 	{
@@ -55,38 +152,49 @@ void Room::buildScene()
 	filler->setColor(sf::Color(40, 40, 40));
 	mSceneLayers[Background]->attachChild(std::move(filler));
 
-	// Background
-	auto background = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::Background));
-	background->setScale({2.f, 2.f});
-	sf::Vector2f backgroundSize = background->getCollisionBounds().size;
+	// Background, stretched to fit the room bounds.
+	const sf::Texture& backgroundTexture = mTextureManager.get(TextureID::Background);
+
+	auto background = std::make_unique<SpriteNode>(backgroundTexture);
+	background->setPosition(mRoomBounds.position);
+	background->setScale({ mRoomBounds.size.x / backgroundTexture.getSize().x, mRoomBounds.size.y / backgroundTexture.getSize().y });
 	mSceneLayers[Background]->attachChild(std::move(background));
 
-	// Floor (Transparent)
-	auto floor = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::Empty), true);
-	floor->setPosition({ -200, 1192 });
-	floor->setScale({ 200.f, 1.f });
-	mTestFloor = floor.get();
-	mSceneLayers[Background]->attachChild(std::move(floor));
-
-	// Left Wall (Transparent)
-	auto leftWall = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::Empty), true);
-	leftWall->setScale({ 2.f, 300.f });
-	mTestWall1 = leftWall.get();
-	mSceneLayers[Background]->attachChild(std::move(leftWall));
-
-	// Right Wall (Transparent)
-	auto rightWall = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::Empty), true);
-	rightWall->setPosition({ backgroundSize.x - 24, 0 });
-	rightWall->setScale({ 2.f, 300.f });
-	mTestWall2 = rightWall.get();
-	mSceneLayers[Background]->attachChild(std::move(rightWall));
+	// Platforms
+	for (auto& platform : data.platforms)
+	{
+		mPlatforms.push_back(platform.get());
+		mSceneLayers[Platforms]->attachChild(std::move(platform));
+	}
 
 	// Test entity
 	auto testEntity = std::make_unique<TestEntity>(mTextureManager.get(TextureID::Player), PLAYER_FRAME_SIZE, PLAYER_HITBOX);
 	testEntity->properties.gravityEnabled = true;
-	testEntity->setPosition({ 100.f, 300.f });
+	testEntity->setPosition(mPlayerSpawn);
 	testEntity->setScale({ 3.f, 3.f });
 
 	mTestEntity = testEntity.get();
+	mEntities.push_back(testEntity.get());
 	mSceneLayers[Objects]->attachChild(std::move(testEntity));
+}
+
+void Room::checkCollisions()
+{
+	// Every pair is checked with fresh bounds (inside notifyCollision), because onCollision can move the nodes.
+	for (std::size_t i = 0; i < mEntities.size(); ++i)
+	{
+		Entity& entity = *mEntities[i];
+
+		// Room bounds
+		for (const SceneNode::Ptr& wall : mBoundaryWalls)
+			notifyCollision(*wall, entity);
+
+		// Platforms
+		for (SpriteNode* platform : mPlatforms)
+			notifyCollision(*platform, entity);
+
+		// Other entities, every pair is checked once.
+		for (std::size_t j = i + 1; j < mEntities.size(); ++j)
+			notifyCollision(entity, *mEntities[j]);
+	}
 }
