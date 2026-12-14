@@ -18,7 +18,7 @@ class SceneNode : public sf::Transformable, public sf::Drawable
 {
 public:
 	using Ptr = std::unique_ptr<SceneNode>;
-	enum class CollisionGroup { Player, Enemy, WorldStatic, Projectile, Platform, Upgrade, DefaultNode };
+	enum class CollisionGroup { Player, Enemy, WorldStatic, Projectile, Platform, Upgrade, Animation, DetectionZone, DefaultNode };
 	enum class CollisionType { NoCollision, Block, Overlap };
 
 	explicit SceneNode(const std::string& name = "default");
@@ -41,12 +41,13 @@ public:
 	virtual sf::FloatRect getCollisionBounds() const;
 
 	// Returns the collision type of the group of this node and the other node's group entered as the argument.
-	// * Collision with DefaultNodes are NoCollision.
+	// * Collision with DefaultNodes and Animations are NoCollision.
 	// * Collision between Player-Enemy is Overlap.
 	// * Collision between Enemy-Enemy is Overlap.
 	// * Collision with Projectiles are Overlap.
 	// * Collision between Player-Upgrade is Overlap.
 	// * Collision between Enemy-Upgrade is NoCollision.
+	// * Collision between Player-DetectionZone is Overlap, DetectionZone with anything else is NoCollision.
 	// Everything else is Block.
 	virtual CollisionType getCollisionTypeWith(CollisionGroup otherGroup) const;
 

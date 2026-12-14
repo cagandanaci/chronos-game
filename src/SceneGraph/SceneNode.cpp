@@ -52,8 +52,12 @@ sf::FloatRect SceneNode::getCollisionBounds() const
 
 SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGroup) const
 {
-	// Default Node
+	// DefaultNode
 	if (collisionGroup == CollisionGroup::DefaultNode || otherGroup == CollisionGroup::DefaultNode)
+		return CollisionType::NoCollision;
+
+	// Animation
+	if (collisionGroup == CollisionGroup::Animation || otherGroup == CollisionGroup::Animation)
 		return CollisionType::NoCollision;
 
 	// Player-Enemy
@@ -64,10 +68,6 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	
 	// Enemy-Enemy
 	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Enemy)
-		return CollisionType::Overlap;
-
-	// Projectile
-	if (collisionGroup == CollisionGroup::Projectile || otherGroup == CollisionGroup::Projectile)
 		return CollisionType::Overlap;
 
 	// Player-Upgrade
@@ -81,6 +81,16 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 		return CollisionType::NoCollision;
 	if (collisionGroup == CollisionGroup::Upgrade && otherGroup == CollisionGroup::Enemy)
 		return CollisionType::NoCollision;
+
+	// DetectionZone
+	if (collisionGroup == CollisionGroup::DetectionZone)
+		return otherGroup == CollisionGroup::Player ? CollisionType::Overlap : CollisionType::NoCollision;
+	if (otherGroup == CollisionGroup::DetectionZone)
+		return collisionGroup == CollisionGroup::Player ? CollisionType::Overlap : CollisionType::NoCollision;
+
+	// Projectile
+	if (collisionGroup == CollisionGroup::Projectile || otherGroup == CollisionGroup::Projectile)
+		return CollisionType::Overlap;
 
 	// Default
 	return CollisionType::Block;

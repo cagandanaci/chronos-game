@@ -1,7 +1,7 @@
 #include "Pawn.h"
 
 Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, sf::Time hitstunDuration, float maxHealth, const std::string& name)
-	: Entity(texture, frameSize, hitbox, name), mMaxHealth(maxHealth), mHealth(maxHealth), hitstunDuration(hitstunDuration)
+	: Entity(texture, frameSize, hitbox, name), hitstunDuration(hitstunDuration), maxHealth(maxHealth), mHealth(maxHealth)
 {
 }
 
@@ -20,11 +20,27 @@ bool Pawn::isAlive() const
 	return mHealth > 0;
 }
 
+void Pawn::setHealth(float health)
+{
+	mHealth = health < maxHealth ? health : maxHealth;
+	mHealth = mHealth > 0 ? mHealth : 0;
+}
+
+void Pawn::heal(float healAmount)
+{
+	setHealth(mHealth + healAmount);
+}
+
 sf::FloatRect Pawn::getDamagebox() const
 {
 	sf::Transform transform = getWorldTransform();
 	transform *= getSpriteTransform();
 	return transform.transformRect(mDamagebox);
+}
+
+const std::vector<int>& Pawn::getDamageFrames() const
+{
+	return mDamageFrames;
 }
 
 float Pawn::getResistance() const
@@ -40,6 +56,8 @@ void Pawn::setResistance(float resistance)
 
 void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 {
+	assert(damage > 0 && "Damage must be positive");
+
 	if (!invincible)
 	{
 		if(knockbackVelocity != sf::Vector2f())
@@ -58,6 +76,16 @@ void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 		if (mHealth <= 0)
 			actionState = ActionState::Dead;
 	}
+}
+
+void Pawn::onHit(Pawn& other)
+{
+	auto found = std::find(mHitListPerSwing.begin(), mHitListPerSwing.end(), other.getID());
+	if (found != mHitListPerSwing.end())
+		return;
+
+	other.takeDamage(damage, knockbackVelocity);
+	mHitListPerSwing.push_back(other.getID());
 }
 
 void Pawn::executeAction(ActionID id)
@@ -81,9 +109,9 @@ void Pawn::executeAction(ActionID id)
 	found->second();
 }
 
-Pawn::StateExitCondition Pawn::getExitCondition(ActionState actionState)
+Pawn::StateExitCondition Pawn::getExitCondition(ActionState state)
 {
-	switch (actionState)
+	switch (state)
 	{
 	case ActionState::Idle:
 		return StateExitCondition::Null;
@@ -181,6 +209,11 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 			actionState = ActionState::Attacking;
 		}
 	);
+}
+
+Pawn::Type TestEntity::getType() const
+{
+	return Type::Player;
 }
 
 void TestEntity::updateCurrent(sf::Time dt)
