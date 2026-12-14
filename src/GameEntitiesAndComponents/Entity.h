@@ -86,6 +86,9 @@ public:
 	template <typename AnimID>
 	AnimID getAnimationClip() const;
 
+	// Returns the index of the current animation frame. 
+	int getCurrentFrameIndex() const;
+
 protected:
 
 	// Sets the direction entity is faced towards. The facing direction must be either +1 or -1. 

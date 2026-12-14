@@ -42,6 +42,9 @@ public:
 	// Advances elapsed time, updates the current frame, and returns the active sf::IntRect.
 	sf::IntRect update(sf::Time dt);
 
+	// Returns the current frame index.
+	int getCurrentFrameIndex() const;
+
 	// Returns the current frame rectangle without advancing time.
 	sf::IntRect getCurrentFrameRect() const;
 

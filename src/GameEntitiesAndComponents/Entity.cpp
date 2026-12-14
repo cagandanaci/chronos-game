@@ -161,6 +161,11 @@ bool Entity::isAnimationLooping() const
 	return mAnimationComp.isLooping();
 }
 
+int Entity::getCurrentFrameIndex() const
+{
+	return mAnimationComp.getCurrentFrameIndex();
+}
+
 void Entity::setFacingDirection(float direction)
 {
 	assert(direction != 0 && "Facing direction can't be set to zero.");

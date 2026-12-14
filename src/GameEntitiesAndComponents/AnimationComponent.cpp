@@ -73,6 +73,11 @@ sf::IntRect AnimationComponent::update(sf::Time dt)
 	return getCurrentFrameRect();
 }
 
+int AnimationComponent::getCurrentFrameIndex() const
+{
+	return mCurrentFrame;
+}
+
 sf::IntRect AnimationComponent::getCurrentFrameRect() const
 {
 	if (!mHasCurrentClip)
