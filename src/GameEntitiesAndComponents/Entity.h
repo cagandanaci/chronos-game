@@ -16,7 +16,7 @@ public:
 		const sf::Texture& texture, 
 		sf::Vector2i frameSize, 
 		sf::FloatRect hitbox,
-		const std::string& name = "default"
+		const std::string& name = DEFAULT_STRING.data()
 	);
 
 	virtual ~Entity() = default;
@@ -95,6 +95,9 @@ protected:
 	// Any non-zero value entered is allowed as the function will only copy its sign.
 	void setFacingDirection(float direction);
 
+	// Changes the sign of facing direction;
+	void flipFacing();
+
 	// Plays the animation of the corresponding id.
 	template <typename AnimID>
 	void playAnimation(AnimID id, bool resetIfSame = false);
@@ -125,7 +128,7 @@ public:
 	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 /*==================================================================
-*							MEMBER DATA
+*							MEMBER data\
 *=================================================================*/
 
 	// Velocity of the entity.
@@ -135,7 +138,7 @@ public:
 	
 	struct Properties { 
 		// Determines if the entity can "run".
-		bool runningEnabled = true;
+		bool runningEnabled = false;
 		// Determines if the physics will be implemented.
 		bool physicsEnabled = true;
 		// Determines if the entity will be affected by gravity.

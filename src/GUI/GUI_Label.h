@@ -15,7 +15,7 @@ namespace GUI
 	public:
 		using Ptr = std::shared_ptr<Label>;
 
-		Label(const sf::Font& font, const std::string& text = "default", LabelPreset preset = LabelPreset::Default);
+		Label(const sf::Font& font, const std::string& text = DEFAULT_STRING.data(), LabelPreset preset = LabelPreset::Default);
 		virtual ~Label() = default;
 
 		void applyPreset(LabelPreset preset);

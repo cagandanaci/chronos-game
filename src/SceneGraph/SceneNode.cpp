@@ -68,7 +68,7 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	
 	// Enemy-Enemy
 	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Enemy)
-		return CollisionType::Overlap;
+		return CollisionType::NoCollision;
 
 	// Player-Upgrade
 	if (collisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::Upgrade)

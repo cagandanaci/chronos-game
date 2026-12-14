@@ -1,5 +1,7 @@
 #pragma once
 
+inline constexpr std::string_view DEFAULT_STRING = "default";
+
 /* ---------------------
 		 Math
   ---------------------- */
@@ -60,12 +62,35 @@ inline constexpr sf::Color BUTTON_TEXT_SELECTION_COLOR = sf::Color(120, 120, 120
 
 // The frame size for player sprite sheet.
 inline constexpr sf::Vector2i PLAYER_FRAME_SIZE{ 96, 64 };
+// Size of the player hitbox.
 inline constexpr sf::FloatRect PLAYER_HITBOX{ { 46.f, 27.f }, { 6.f, 37.f } };
+
+/* ---------------------
+		  Enemy
+ ---------------------- */
+
+// Default enemy movement speed.
+inline constexpr float DEFAULT_ENEMY_MOVEMENT_SPEED = 750.f;
+
+// Default enemy hitstun duration
+inline constexpr sf::Time DEFAULT_ENEMY_HITSTUN_DURATION = sf::seconds(0.1f);
+// Default enemy patrol radius
+inline constexpr float DEFAULT_ENEMY_PATROL_RADIUS = 100.f;
+// Default detection zone.
+inline constexpr sf::FloatRect DEFAULT_ENEMY_DETECTION_ZONE{ { 0, 0 }, { 200, 200 } };
+// Default pursuit zone.
+inline constexpr sf::FloatRect DEFAULT_ENEMY_PURSUIT_ZONE{ { 0, 0 }, { 300, 300 } };
+// Default attack zone.
+inline constexpr sf::FloatRect DEFAULT_ENEMY_ATTACK_ZONE{ { 0, 0 }, { 50, 50 } };
 
 /* ---------------------
 		Projectile
  ---------------------- */
 
+// Default projectile damage.
+inline constexpr float DEFAULT_PROJECTILE_DAMAGE = 10.f;
+// Default projectile speed.
 inline constexpr float DEFAULT_PROJECTILE_SPEED = 700.f;
+// Default projectile frame size.
 inline constexpr sf::Vector2i DEFAULT_PROJECTILE_FRAME_SIZE{ 32, 32 };
 

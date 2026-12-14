@@ -1,7 +1,7 @@
 #include "GUI_Container.h"
 #include "GUI_Button.h"
 
-GUI::Container::Container(const std::string name)
+GUI::Container::Container(const std::string& name)
 	: Component(name)
 {
 }

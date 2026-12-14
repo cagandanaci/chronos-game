@@ -8,7 +8,7 @@ namespace GUI
 	class Container : public Component
 	{
 	public:
-		Container(const std::string name = "default");
+		Container(const std::string& name = DEFAULT_STRING.data());
 		virtual ~Container() = default;
 
 		virtual bool isSelectable() const override;

@@ -51,7 +51,7 @@ public:
 		sf::FloatRect hitbox,
 		const AnimationClip& flyClip,
 		const Pawn* owner,
-		float damage = 10.f,
+		float damage = DEFAULT_PROJECTILE_DAMAGE,
 		float speed = DEFAULT_PROJECTILE_SPEED,
 		const std::string& name = "defaultProjectile"
 	);

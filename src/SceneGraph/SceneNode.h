@@ -21,7 +21,7 @@ public:
 	enum class CollisionGroup { Player, Enemy, WorldStatic, Projectile, Platform, Upgrade, Animation, DetectionZone, DefaultNode };
 	enum class CollisionType { NoCollision, Block, Overlap };
 
-	explicit SceneNode(const std::string& name = "default");
+	explicit SceneNode(const std::string& name = DEFAULT_STRING.data());
 	virtual ~SceneNode() = default;
 
 	// Scene nodes can't be copied.

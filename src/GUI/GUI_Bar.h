@@ -15,10 +15,10 @@ namespace GUI
 	{
 	public:
 		template <typename BoundType>
-		Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const BoundType& boundVariable, const BoundType maxBoundVariable, const std::string& name = "default");
+		Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const BoundType& boundVariable, const BoundType maxBoundVariable, const std::string& name = DEFAULT_STRING.data());
 
 		template <typename BoundType>
-		Bar(const TextureManager& textureManager, const BoundType& boundVariable, const BoundType maxBoundVariable, const std::string& name = "default");
+		Bar(const TextureManager& textureManager, const BoundType& boundVariable, const BoundType maxBoundVariable, const std::string& name = DEFAULT_STRING.data());
 
 		virtual ~Bar() = default;
 

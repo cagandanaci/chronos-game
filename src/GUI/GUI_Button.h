@@ -14,9 +14,9 @@ namespace GUI
 	class Button : public Component
 	{
 	public:
-		Button(const sf::Texture& normalTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& text = "default", ButtonPreset preset = ButtonPreset::Default);
-		Button(const TextureManager& textureManager, const sf::Font& font, const std::string& text = "default", ButtonPreset preset = ButtonPreset::Default);
-		Button(const TextureManager& textureManager, const FontManager& fontManager, const std::string& text = "default", ButtonPreset preset = ButtonPreset::Default);
+		Button(const sf::Texture& normalTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& text = DEFAULT_STRING.data(), ButtonPreset preset = ButtonPreset::Default);
+		Button(const TextureManager& textureManager, const sf::Font& font, const std::string& text = DEFAULT_STRING.data(), ButtonPreset preset = ButtonPreset::Default);
+		Button(const TextureManager& textureManager, const FontManager& fontManager, const std::string& text = DEFAULT_STRING.data(), ButtonPreset preset = ButtonPreset::Default);
 		virtual ~Button() = default;
 
 		void applyPreset(ButtonPreset preset);

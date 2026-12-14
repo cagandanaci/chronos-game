@@ -172,6 +172,11 @@ void Entity::setFacingDirection(float direction)
 	mFacingDirection = std::copysign(mFacingDirection, direction);
 }
 
+void Entity::flipFacing()
+{
+	mFacingDirection *= -1;
+}
+
 void Entity::updateCurrent(sf::Time dt)
 {
 	// Physics handling

@@ -61,9 +61,6 @@ public:
 		Enemy,
 	};
 
-	// Returns the type of the pawn, it must be overridden for every derived class.
-	virtual Type getType() const = 0;
-
 	// Action holds a function that gets called inside the execute action.
 	// This function describes the behaviour of the pawn when that action is executed.
 	using Action = std::function<void()>;
@@ -81,13 +78,16 @@ public:
 
 	enum class StateExitCondition;
 
+	// Returns the type of the pawn, it must be overridden for every derived class.
+	virtual Type getType() const = 0;
+
 	Pawn(
 		const sf::Texture& texture, 
 		sf::Vector2i frameSize, 
 		sf::FloatRect hitbox, 
-		sf::Time hitstunDuration = sf::Time::Zero, 
-		float maxHealth = 100.f,  
-		const std::string& name = "default"
+		sf::Time hitstunDuration, 
+		float maxHealth,  
+		const std::string& name
 	);
 
 	virtual ~Pawn() = default;
@@ -119,9 +119,6 @@ public:
 	// Sets the pawn's resistance to damage.
 	void setResistance(float resistance);
 
-	// Handles how actions will be applied. Is called inside the Pawn::updateCurrent.
-	virtual void handleActions() = 0;
-
 	// Makes pawn take damage. Knocks back the pawn by replacing its speed with knockbackVelocity if it isn't a zero vector.
 	virtual void takeDamage(float damage, sf::Vector2f knockbackVelocity = sf::Vector2f());
 
@@ -134,10 +131,12 @@ public:
 	// Returns the state's exit condition.
 	StateExitCondition getExitCondition(ActionState state);
 
-	// Updates the entity. Call Pawn::updateCurrent in derived classes.
+	// Updates the entity. Call Pawn::updateCurrent in derived classes if overridden.
 	virtual void updateCurrent(sf::Time dt) override;
 
 protected:
+	// Handles how actions will be applied. Is called inside the Pawn::updateCurrent.
+	virtual void handleActions() = 0;
 
 	// Adds the action to the map and makes the ID its key.
 	void addAction(ActionID id, Action action);

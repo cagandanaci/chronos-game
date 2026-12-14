@@ -175,7 +175,7 @@ void Pawn::addAction(ActionID id, Action action)
 // TEST ENTITY FUNCTIONS
 
 TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox)
-	: Pawn(texture, frameSize, hitbox)
+	: Pawn(texture, frameSize, hitbox, sf::Time::Zero, 0, DEFAULT_STRING.data())
 {
 	collisionGroup = CollisionGroup::Player;
 
