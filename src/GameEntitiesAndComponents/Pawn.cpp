@@ -1,7 +1,7 @@
 #include "Pawn.h"
 
 Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, sf::Time hitstunDuration, float maxHealth, const std::string& name)
-	: Entity(texture, frameSize, hitbox, name), hitstunDuration(hitstunDuration), mMaxHealth(maxHealth), mHealth(maxHealth)
+	: Entity(texture, frameSize, hitbox, name), hitstunDuration(hitstunDuration), maxHealth(maxHealth), mHealth(maxHealth)
 {
 }
 
@@ -18,6 +18,17 @@ float Pawn::getHealth() const
 bool Pawn::isAlive() const
 {
 	return mHealth > 0;
+}
+
+void Pawn::setHealth(float health)
+{
+	mHealth = health < maxHealth ? health : maxHealth;
+	mHealth = mHealth > 0 ? mHealth : 0;
+}
+
+void Pawn::heal(float healAmount)
+{
+	setHealth(mHealth + healAmount);
 }
 
 sf::FloatRect Pawn::getDamagebox() const

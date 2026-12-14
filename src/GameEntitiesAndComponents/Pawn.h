@@ -101,6 +101,12 @@ public:
 	// Returns true if the entity is alive.
 	bool isAlive() const;
 
+	// Sets the pawn's health, it enforces the 0 <= health <= max health rule.
+	void setHealth(float health);
+
+	// It increases health by heal amount, it reduces it if healAmount is negative, it enforces the 0 <= health <= max health rule.
+	void heal(float healAmount);
+
 	// Returns the damagebox of the pawn.
 	sf::FloatRect getDamagebox() const;
 	
@@ -174,6 +180,8 @@ public:
 	sf::Time hitstunDuration = sf::Time::Zero;
 	// The pawn's damage.
 	float damage = 20.f;
+	// The pawn's maximum health.
+	float maxHealth;
 	// The velocity that the pawn sets other pawns' velocity as on hit.
 	sf::Vector2f knockbackVelocity = {};
 	// Disables entity from taking damage.
@@ -196,8 +204,6 @@ protected:
 private:
 	// Stores the executed action in the last game tick.
 	std::optional<ActionID> mExecutedAction = std::nullopt;
-	// The pawn's maximum health.
-	float mMaxHealth;
 	// The pawn's health.
 	float mHealth;
 	// The pawn's resistance to damage. Damage is divided by it in takeDamage.
