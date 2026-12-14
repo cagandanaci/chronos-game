@@ -1,7 +1,7 @@
 #include "Pawn.h"
 
 Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, sf::Time hitstunDuration, float maxHealth, const std::string& name)
-	: Entity(texture, frameSize, hitbox, name), hitstunDuration(hitstunDuration), maxHealth(maxHealth), mHealth(maxHealth)
+	: Entity(texture, frameSize, hitbox, name), mMaxHealth(maxHealth), mHealth(maxHealth), hitstunDuration(hitstunDuration)
 {
 }
 
