@@ -14,7 +14,7 @@ namespace
 			: mBounds(bounds)
 		{
 			// Entities only get pushed out of the nodes that are blocks.
-			mCollisionGroup = CollisionGroup::WorldStatic;
+			collisionGroup = CollisionGroup::WorldStatic;
 		}
 
 		virtual sf::FloatRect getCollisionBounds() const override

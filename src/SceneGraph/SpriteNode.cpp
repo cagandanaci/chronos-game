@@ -3,13 +3,13 @@
 SpriteNode::SpriteNode(const sf::Texture& texture, bool collisionEnabled, const std::string& name)
 	: SceneNode(name), mSprite(texture)
 {
-	mCollisionGroup = collisionEnabled ? CollisionGroup::Platform : CollisionGroup::DefaultNode;
+	collisionGroup = collisionEnabled ? CollisionGroup::Platform : CollisionGroup::DefaultNode;
 }
 
 SpriteNode::SpriteNode(const sf::Texture& texture, const sf::IntRect& textureRect, bool collisionEnabled, const std::string& name)
 	: SceneNode(name), mSprite(texture, textureRect)
 {
-	mCollisionGroup = collisionEnabled ? CollisionGroup::Platform : CollisionGroup::DefaultNode;
+	collisionGroup = collisionEnabled ? CollisionGroup::Platform : CollisionGroup::DefaultNode;
 }
 
 void SpriteNode::setTextureRect(const sf::IntRect& textureRect)

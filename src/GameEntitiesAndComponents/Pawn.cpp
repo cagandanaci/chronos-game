@@ -149,7 +149,7 @@ void Pawn::addAction(ActionID id, Action action)
 TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox)
 	: Pawn(texture, frameSize, hitbox)
 {
-	mCollisionGroup = CollisionGroup::Player;
+	collisionGroup = CollisionGroup::Player;
 
 	addAnimationClip(TestAnimID::Idle, AnimationClip(0, 8, sf::seconds(0.15f)), true);
 	addAnimationClip(TestAnimID::Running, AnimationClip(1, 8, sf::seconds(0.1f)));

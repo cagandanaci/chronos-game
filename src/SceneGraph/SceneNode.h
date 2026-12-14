@@ -86,10 +86,8 @@ public:
 	// Name of the scene node.
 	std::string name;
 
-protected:
-
 	// Every node belongs to a collision group, every group has a collision type.
-	CollisionGroup mCollisionGroup = CollisionGroup::DefaultNode;
+	CollisionGroup collisionGroup = CollisionGroup::DefaultNode;
 
 
 private:

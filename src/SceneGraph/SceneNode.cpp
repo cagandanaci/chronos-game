@@ -53,33 +53,33 @@ sf::FloatRect SceneNode::getCollisionBounds() const
 SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGroup) const
 {
 	// Default Node
-	if (mCollisionGroup == CollisionGroup::DefaultNode || otherGroup == CollisionGroup::DefaultNode)
+	if (collisionGroup == CollisionGroup::DefaultNode || otherGroup == CollisionGroup::DefaultNode)
 		return CollisionType::NoCollision;
 
 	// Player-Enemy
-	if (mCollisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::Enemy)
+	if (collisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::Enemy)
 		return CollisionType::Overlap;
-	if (mCollisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Player)
+	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Player)
 		return CollisionType::Overlap;
 	
 	// Enemy-Enemy
-	if (mCollisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Enemy)
+	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Enemy)
 		return CollisionType::Overlap;
 
 	// Projectile
-	if (mCollisionGroup == CollisionGroup::Projectile || otherGroup == CollisionGroup::Projectile)
+	if (collisionGroup == CollisionGroup::Projectile || otherGroup == CollisionGroup::Projectile)
 		return CollisionType::Overlap;
 
 	// Player-Upgrade
-	if (mCollisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::Upgrade)
+	if (collisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::Upgrade)
 		return CollisionType::Overlap;
-	if (mCollisionGroup == CollisionGroup::Upgrade && otherGroup == CollisionGroup::Player)
+	if (collisionGroup == CollisionGroup::Upgrade && otherGroup == CollisionGroup::Player)
 		return CollisionType::Overlap;
 
 	// Enemy-Upgrade
-	if (mCollisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Upgrade)
+	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Upgrade)
 		return CollisionType::NoCollision;
-	if (mCollisionGroup == CollisionGroup::Upgrade && otherGroup == CollisionGroup::Enemy)
+	if (collisionGroup == CollisionGroup::Upgrade && otherGroup == CollisionGroup::Enemy)
 		return CollisionType::NoCollision;
 
 	// Default
@@ -88,7 +88,7 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 
 SceneNode::CollisionType SceneNode::getCollisionTypeWith(const SceneNode& otherNode) const
 {
-	return getCollisionTypeWith(otherNode.mCollisionGroup);
+	return getCollisionTypeWith(otherNode.collisionGroup);
 }
 
 void SceneNode::onCollision(const SceneNode& other, CollisionSide side)
