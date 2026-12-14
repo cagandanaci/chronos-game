@@ -63,6 +63,7 @@ void Application::run()
 	{
 		processEvents();
 
+		// Fixed time steps
 		timeSinceLastUpdate += clock.restart();
 
 		while (timeSinceLastUpdate > TIME_PER_FRAME)
@@ -73,6 +74,7 @@ void Application::run()
 		}
 
 		draw();
+
 	} while (mWindow.isOpen() && !mStateStack.isEmpty());
 }
 
@@ -80,7 +82,10 @@ void Application::processEvents()
 {
 	while (const std::optional event = mWindow.pollEvent())
 	{
-		mStateStack.processEvents(event);
+		if (event->is<sf::Event::Closed>())
+			mWindow.close();
+
+		mStateStack.processEvents(*event);
 	}
 }
 

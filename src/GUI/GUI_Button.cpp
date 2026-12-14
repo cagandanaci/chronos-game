@@ -8,16 +8,24 @@ namespace
 	}
 }
 
-GUI::Button::Button(const sf::Texture& normalTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& string, ButtonPreset preset)
-	: mNormalTexture(normalTexture),
+GUI::Button::Button(const sf::Texture& normalTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& text, ButtonPreset preset)
+	: Component(text),
+	mNormalTexture(normalTexture),
 	mPressedTexture(pressedTexture),
-	name(string),
 	mSprite(normalTexture),
-	mText(font, string)
+	mText(font, text)
 {
 	mSprite.setOrigin(mSprite.getLocalBounds().size / 2.f);
 	applyPreset(preset);
 }
+
+GUI::Button::Button(const TextureManager& textureManager, const sf::Font& font, const std::string& text, ButtonPreset preset)
+	: Button(textureManager.get(TextureID::NormalButton), textureManager.get(TextureID::PressedButton), font, text, preset)
+{}
+
+GUI::Button::Button(const TextureManager& textureManager, const FontManager& fontManager, const std::string& text, ButtonPreset preset)
+	: Button(textureManager, fontManager.get(FontID::PixelOp), text, preset)
+{}
 
 void GUI::Button::applyPreset(ButtonPreset preset)
 {
@@ -38,14 +46,6 @@ void GUI::Button::applyPreset(ButtonPreset preset)
 		break;
 	}
 }
-
-GUI::Button::Button(const TextureManager& textureManager, const sf::Font& font, const std::string& string, ButtonPreset preset)
-	: Button(textureManager.get(TextureID::NormalButton), textureManager.get(TextureID::PressedButton), font, string, preset)
-{}
-
-GUI::Button::Button(const TextureManager& textureManager, const FontManager& fontManager, const std::string& string, ButtonPreset preset)
-	: Button(textureManager, fontManager.get(FontID::PixelOp), string, preset)
-{}
 
 bool GUI::Button::isSelectable() const
 {
@@ -177,7 +177,7 @@ sf::Vector2f GUI::Button::getSpriteScale() const
 void GUI::Button::update(sf::Time)
 {}
 
-void GUI::Button::processEvents(const std::optional<sf::Event> event)
+void GUI::Button::processEvents(const sf::Event& event)
 {}
 
 void GUI::Button::draw(sf::RenderTarget& target, sf::RenderStates states) const

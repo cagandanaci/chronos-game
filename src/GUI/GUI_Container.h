@@ -8,7 +8,7 @@ namespace GUI
 	class Container : public Component
 	{
 	public:
-		Container() = default;
+		Container(const std::string name = "default");
 		virtual ~Container() = default;
 
 		virtual bool isSelectable() const override;
@@ -30,7 +30,7 @@ namespace GUI
 		// Updates the selection according to where the cursor is hovering.
 		void updateHover(const sf::Vector2i& mousePosition);
 
-		virtual void processEvents(const std::optional<sf::Event> event) override;
+		virtual void processEvents(const sf::Event& event) override;
 		void update(sf::Time dt) override;
 		virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 

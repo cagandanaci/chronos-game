@@ -3,12 +3,6 @@
 Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, sf::Time hitstunDuration, float maxHealth, const std::string& name)
 	: Entity(texture, frameSize, hitbox, name), mMaxHealth(maxHealth), mHealth(maxHealth), hitstunDuration(hitstunDuration)
 {
-	collisionGroup = CollisionGroup::Player;
-}
-
-bool Pawn::isPawn() const
-{
-	return true;
 }
 
 std::optional<Pawn::ActionID> Pawn::getExecutedAction() const
@@ -33,6 +27,17 @@ sf::FloatRect Pawn::getDamagebox() const
 	return transform.transformRect(mDamagebox);
 }
 
+float Pawn::getResistance() const
+{
+	return mResistance;
+}
+
+void Pawn::setResistance(float resistance)
+{
+	assert(resistance && "Resistance can't be zero.");
+	mResistance = resistance;
+}
+
 void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 {
 	if (!invincible)
@@ -40,14 +45,18 @@ void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 		if(knockbackVelocity != sf::Vector2f())
 			velocity = knockbackVelocity;
 
-		state = State::Hurt;
-
+		actionState = ActionState::Hurt;
 		mActionTimer = hitstunDuration;
 	
+		// Divide damage by resistance.
+		damage /= mResistance;
+
+		// Reduce health by damage, while not letting it go negative.
 		mHealth -= (damage < mHealth) ? damage : mHealth;
 
+		// Check if dead.
 		if (mHealth <= 0)
-			state = State::Dead;
+			actionState = ActionState::Dead;
 	}
 }
 
@@ -57,7 +66,7 @@ void Pawn::executeAction(ActionID id)
 	assert(found != mActions.end() && "No action with corresponding ID.");
 
 	// Can be removed in release.
-	if (mActionTimer > sf::Time::Zero && state == State::Hurt)
+	if (mActionTimer > sf::Time::Zero && actionState == ActionState::Hurt)
 	{
 		if(!mExecuteActionMessagePrinted)
 		{
@@ -72,32 +81,32 @@ void Pawn::executeAction(ActionID id)
 	found->second();
 }
 
-Pawn::StateExitCondition Pawn::getExitCondition(State state)
+Pawn::StateExitCondition Pawn::getExitCondition(ActionState actionState)
 {
-	switch (state)
+	switch (actionState)
 	{
-	case State::Idle:
+	case ActionState::Idle:
 		return StateExitCondition::Null;
 		break;
-	case State::Moving:
+	case ActionState::Moving:
 		return StateExitCondition::WhenActionStops;
 		break;
-	case State::Rolling:
+	case ActionState::Rolling:
 		return StateExitCondition::WhenAnimationStops;
 		break;
-	case State::Jumping:
+	case ActionState::Jumping:
 		return StateExitCondition::Conditional;
 		break;
-	case State::Falling:
+	case ActionState::Falling:
 		return StateExitCondition::Conditional;
 		break;
-	case State::Attacking:
+	case ActionState::Attacking:
 		return StateExitCondition::WhenAnimationStops;
 		break;
-	case State::Hurt:
+	case ActionState::Hurt:
 		return StateExitCondition::WhenCounterStops;
 		break;
-	case State::Dead:
+	case ActionState::Dead:
 		return StateExitCondition::Null;
 		break;
 	}
@@ -121,6 +130,9 @@ void Pawn::updateCurrent(sf::Time dt)
 	}
 
 	Entity::updateCurrent(dt);
+
+	if (isAnimationFinished())
+		mHitListPerSwing.clear();
 }
 
 void Pawn::addAction(ActionID id, Action action)
@@ -137,6 +149,8 @@ void Pawn::addAction(ActionID id, Action action)
 TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox)
 	: Pawn(texture, frameSize, hitbox)
 {
+	mCollisionGroup = CollisionGroup::Player;
+
 	addAnimationClip(TestAnimID::Idle, AnimationClip(0, 8, sf::seconds(0.15f)), true);
 	addAnimationClip(TestAnimID::Running, AnimationClip(1, 8, sf::seconds(0.1f)));
 	addAnimationClip(TestAnimID::Attack1, AnimationClip(8, 7, sf::seconds(0.065f), false));
@@ -147,24 +161,24 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 		{
 			acceleration.x = -4000.f;
 			setFacingDirection(-1);
-			state = State::Moving;
+			actionState = ActionState::Moving;
 		}
 	);
 	addAction(ActionID::MoveRight, [this]() 
 		{
 			acceleration.x = 4000.f;
 			setFacingDirection(1);
-			state = State::Moving;
+			actionState = ActionState::Moving;
 		}
 	);
 	addAction(ActionID::Jump, [this]() {
 			velocity.y = -properties.jumpingSpeed;
-			state = State::Moving;
+			actionState = ActionState::Moving;
 		}
 	);
 	addAction(ActionID::Attack, [this]() {
 			acceleration.x = 0;
-			state = State::Attacking;
+			actionState = ActionState::Attacking;
 		}
 	);
 }
@@ -176,13 +190,13 @@ void TestEntity::updateCurrent(sf::Time dt)
 
 	Pawn::updateCurrent(dt);
 
-	if (!getExecutedAction() && getExitCondition(state) == StateExitCondition::WhenActionStops)
+	if (!getExecutedAction() && getExitCondition(actionState) == StateExitCondition::WhenActionStops)
 	{
-		state = State::Idle;
+		actionState = ActionState::Idle;
 	}
-	else if (isAnimationFinished() && getExitCondition(state) == StateExitCondition::WhenAnimationStops)
+	else if (isAnimationFinished() && getExitCondition(actionState) == StateExitCondition::WhenAnimationStops)
 	{
-		state = State::Idle;
+		actionState = ActionState::Idle;
 	}
 }
 
@@ -198,7 +212,7 @@ void TestEntity::handleActions()
 	{
 		executeAction(ActionID::Attack);
 	}
-	if (isGrounded() && state != State::Attacking)
+	if (isGrounded() && actionState != ActionState::Attacking)
 	{
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
 		{
@@ -214,17 +228,17 @@ void TestEntity::handleActions()
 void TestEntity::updateAnimations()
 {
 	// Looping animations
-	if (state == State::Moving)
+	if (actionState == ActionState::Moving)
 	{
 		playAnimation(TestAnimID::Running);
 	}
-	else if (state == State::Idle)
+	else if (actionState == ActionState::Idle)
 	{
 		playAnimation(TestAnimID::Idle);
 	}
 
 	// Non-Looping animations
-	if (state == State::Attacking)
+	if (actionState == ActionState::Attacking)
 	{
 		if ((getAnimationClip<TestAnimID>() == TestAnimID::Attack3 && isAnimationFinished())|| isAnimationLooping())
 			playAnimation(TestAnimID::Attack1, true);

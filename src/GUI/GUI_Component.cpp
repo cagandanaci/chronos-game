@@ -1,5 +1,21 @@
 #include "GUI_Component.h"
 
+namespace
+{
+	unsigned int GUI_ComponentCounter = 0;
+}
+
+GUI::Component::Component(const std::string& name)
+	: name(name), mID(GUI_ComponentCounter)
+{
+	++GUI_ComponentCounter;
+}
+
+unsigned int GUI::Component::getID() const
+{
+	return mID;
+}
+
 bool GUI::Component::isSelected() const
 {
 	return mIsSelected;

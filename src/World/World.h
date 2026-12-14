@@ -18,7 +18,7 @@ public:
 	World(const World&) = delete;
 	World& operator=(const World&) = delete;
 
-	void processEvents(const std::optional<sf::Event> event);
+	void processEvents(const sf::Event& event);
 	void update(sf::Time dt);
 	void render();
 

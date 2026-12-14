@@ -20,18 +20,19 @@ GameState::GameState(StateStack& stack, Context context)
 	mGUI_Container.addToChildren(debugText);
 }
 
-bool GameState::processEvents(const std::optional<sf::Event> event)
+bool GameState::processEvents(const sf::Event& event)
 {
-	if (event->is<sf::Event::Closed>())
-		getContext().window->close();
+	if (event.is<sf::Event::FocusLost>())
+		requestStackPush(StateID::Pause);
 
-	if (const auto keyPressed = event->getIf<sf::Event::KeyPressed>())
+	else if (const auto keyPressed = event.getIf<sf::Event::KeyPressed>())
 	{
 		if (keyPressed->scancode == sf::Keyboard::Scan::Escape)
 		{
 			requestStackPush(StateID::Pause);
 		}
 	}
+
 
 	mWorld.processEvents(event);
 	return false;

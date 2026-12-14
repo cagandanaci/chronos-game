@@ -41,7 +41,7 @@ public:
 	State(StateStack& stack, Context context);
 	virtual ~State() = default;
 
-	virtual bool processEvents(const std::optional<sf::Event> event) = 0;
+	virtual bool processEvents(const sf::Event& event) = 0;
 	virtual bool update(sf::Time dt) = 0;
 	virtual void draw() = 0;
 

@@ -7,7 +7,7 @@ namespace GUI
 	public:
 		using Ptr = std::shared_ptr<Component>;
 
-		Component() = default;
+		Component(const std::string& name);
 		virtual ~Component() = default;
 		
 		// GUI::Components can't be copied.
@@ -19,6 +19,8 @@ namespace GUI
 		// Returns the collision bounds used to check whether the mouse is hovering over the component, or std::nullopt.
 		virtual std::optional<sf::FloatRect> getCollisionBounds() const = 0;
 
+		unsigned int getID() const;
+
 		bool isSelected() const;
 		virtual void select();
 		virtual void deselect();
@@ -27,11 +29,14 @@ namespace GUI
 		virtual void activate();
 		virtual void deactivate();
 
-		virtual void processEvents(const std::optional<sf::Event> event) = 0;
+		virtual void processEvents(const sf::Event& event) = 0;
 		virtual void update(sf::Time dt) = 0;
 		virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
+		std::string name;
 	private:
+		const unsigned int mID;
+
 		bool mIsSelected = false;
 		bool mIsActive = false;
 	};

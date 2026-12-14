@@ -4,6 +4,7 @@
 #include "SpriteNode.h"
 #include "Pawn.h"
 
+
 /*
 *===============================================================
 *						ROOM DATA STRUCT
@@ -51,7 +52,7 @@ public:
 	const sf::FloatRect& getBounds() const;
 	sf::Vector2f getPlayerSpawn() const;
 
-	void processEvents(const std::optional<sf::Event> event);
+	void processEvents(const sf::Event& event);
 	void update(sf::Time dt);
 	void draw();
 

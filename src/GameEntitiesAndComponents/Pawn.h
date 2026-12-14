@@ -9,8 +9,6 @@
 *===============================================================
 */
 
-
-
 class Pawn : public Entity
 {
 public:
@@ -35,7 +33,7 @@ public:
 		Attack
 	};
 
-	enum class State;
+	enum class ActionState;
 
 	enum class StateExitCondition;
 
@@ -49,9 +47,6 @@ public:
 	);
 
 	virtual ~Pawn() = default;
-	
-	// Returns true if the node is a pawn.
-	virtual bool isPawn() const override;
 
 	// Returns the ID of the executed action in this game tick. Returns std::nullopt if no action was executed.
 	std::optional<ActionID> getExecutedAction() const;
@@ -62,7 +57,14 @@ public:
 	// Returns true if the entity is alive.
 	bool isAlive() const;
 
+	// Returns the damagebox of the pawn.
 	sf::FloatRect getDamagebox() const;
+
+	// Returns the pawn's resistance to damage.
+	float getResistance() const;
+
+	// Sets the pawn's resistance to damage.
+	void setResistance(float resistance);
 
 	// Handles how actions will be applied. Is called inside the Pawn::updateCurrent.
 	virtual void handleActions() = 0;
@@ -74,7 +76,7 @@ public:
 	void executeAction(ActionID id);
 
 	// Returns the state's exit condition.
-	StateExitCondition getExitCondition(State state);
+	StateExitCondition getExitCondition(ActionState state);
 
 	// Updates the entity. Call Pawn::updateCurrent in derived classes.
 	virtual void updateCurrent(sf::Time dt) override;
@@ -84,27 +86,13 @@ protected:
 	// Adds the action to the map and makes the ID its key.
 	void addAction(ActionID id, Action action);
 
-
-	/*=======================================
-	*			PAWN PROPERTIES
-	=======================================*/
-
-public:
-
-	// Disables entity from taking damage.
-	bool invincible = false;
-	// The time takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
-	sf::Time hitstunDuration = sf::Time::Zero;
-	// The pawn's damage.
-	float damage = 20.f;
-
 	/*===========================================
 	*				PAWN STATES
 	===========================================*/
 
 public:
 
-	enum class State
+	enum class ActionState
 	{
 		Idle,
 		Moving,
@@ -125,19 +113,38 @@ public:
 		Conditional			// For Jumping, Falling, and use with another condition, like mGrounded.
 	};
 
-	State state = State::Idle;
+	ActionState actionState = ActionState::Idle;
 
-private:
 /*==================================================================
 *							MEMBER DATA
 *=================================================================*/
 
+public:
+
+	// Disables entity from taking damage.
+	bool invincible = false;
+	// The time takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
+	sf::Time hitstunDuration = sf::Time::Zero;
+	// The pawn's damage.
+	float damage = 20.f;
+
+protected:
+	// Stores the ID's of every pawn hit in an attack animation.
+	// Used in order to assure every pawn is only hit once by an animation, 
+	// and not hit multiple times if the animation has multiple frames where 
+	// the damage box is active.
+	// It is cleared automatically by pawn when an animation is finished.
+	std::vector<unsigned int> mHitListPerSwing;
+
+private:
 	// Stores the executed action in the last game tick.
 	std::optional<ActionID> mExecutedAction = std::nullopt;
 	// The pawn's maximum health.
 	float mMaxHealth;
 	// The pawn's health.
 	float mHealth;
+	// The pawn's resistance to damage. Damage is divided by it in takeDamage.
+	float mResistance = 1;
 	// The timer that counts down hitstun.
 	sf::Time mActionTimer = sf::Time::Zero;
 	// The damage box causes the pawn it collides with to take damage.
@@ -145,7 +152,7 @@ private:
 	sf::FloatRect mDamagebox;
 	// The list of the frames it is active.
 	// Should be updated in updateAnimations.
-
+	std::vector<int> mDamageFrames;
 
 	// Map that stores every action while assigning a key to it.
 	std::unordered_map<ActionID, Action> mActions;

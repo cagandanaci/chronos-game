@@ -41,7 +41,7 @@ namespace GUI
 		float getOutlineThickness() const;
 
 		void centerOrigin();
-		virtual void processEvents(const std::optional<sf::Event> event) override;
+		virtual void processEvents(const sf::Event& event) override;
 
 		// Handles updating blinking text, does nothing if text isn't blinking.
 		void update(sf::Time dt) override;

@@ -125,8 +125,6 @@ public:
 *							MEMBER DATA
 *=================================================================*/
 
-	// Name of the entity.
-	std::string name;
 	// Velocity of the entity.
 	sf::Vector2f velocity;
 	// Acceleration of the entity.
