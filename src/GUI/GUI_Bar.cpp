@@ -26,7 +26,7 @@ void GUI::Bar::setInsideOffset(sf::Vector2f offset)
 	mInsideSprite.setPosition(mFrameSprite.getPosition() + offset);
 }
 
-void GUI::Bar::processEvents(const std::optional<sf::Event> event)
+void GUI::Bar::processEvents(const sf::Event& event)
 {
 }
 

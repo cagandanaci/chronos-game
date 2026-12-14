@@ -14,9 +14,9 @@ namespace GUI
 	class Button : public Component
 	{
 	public:
-		Button(const sf::Texture& normalTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& string = "default", ButtonPreset preset = ButtonPreset::Default);
-		Button(const TextureManager& textureManager, const sf::Font& font, const std::string& string = "default", ButtonPreset preset = ButtonPreset::Default);
-		Button(const TextureManager& textureManager, const FontManager& fontManager, const std::string& string = "default", ButtonPreset preset = ButtonPreset::Default);
+		Button(const sf::Texture& normalTexture, const sf::Texture& pressedTexture, const sf::Font& font, const std::string& text = "default", ButtonPreset preset = ButtonPreset::Default);
+		Button(const TextureManager& textureManager, const sf::Font& font, const std::string& text = "default", ButtonPreset preset = ButtonPreset::Default);
+		Button(const TextureManager& textureManager, const FontManager& fontManager, const std::string& text = "default", ButtonPreset preset = ButtonPreset::Default);
 		virtual ~Button() = default;
 
 		void applyPreset(ButtonPreset preset);
@@ -50,12 +50,10 @@ namespace GUI
 		sf::Vector2f getTextOffset() const;
 		sf::Vector2f getSpriteScale() const;
 
-		virtual void processEvents(const std::optional<sf::Event> event) override;
+		virtual void processEvents(const sf::Event& event) override;
 		void update(sf::Time dt) override;
 		virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
-		// The name of a button.
-		std::string name;
 		// Decides if the sprite of the button is visible
 		bool mIsSpriteVisible = true;
 		// Decides if a button is a toggle.

@@ -18,10 +18,10 @@ class SpriteNode : public SceneNode
 {
 public:
 	// Uses the whole texture.
-	explicit SpriteNode(const sf::Texture& texture, bool collisionEnabled = false);
+	explicit SpriteNode(const sf::Texture& texture, bool collisionEnabled = false, const std::string & name = "default");
 	
 	// Uses only the selected rectangle of the texture (e.g. one frame of a sprite sheet).
-	SpriteNode(const sf::Texture& texture, const sf::IntRect& textureRect, bool collisionEnabled = false);
+	SpriteNode(const sf::Texture& texture, const sf::IntRect& textureRect, bool collisionEnabled = false, const std::string& name = "default");
 	
 	// Changes the displayed texture rectangle; animation frame rectangles can be passed here.
 	void setTextureRect(const sf::IntRect& textureRect);

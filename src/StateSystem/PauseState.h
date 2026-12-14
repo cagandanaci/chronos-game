@@ -8,7 +8,7 @@ class PauseState : public State
 public:
 	PauseState(StateStack& stack, Context context);
 
-	virtual bool processEvents(const std::optional<sf::Event> event) override;
+	virtual bool processEvents(const sf::Event& event) override;
 	virtual bool update(sf::Time dt) override;
 	virtual void draw() override;
 

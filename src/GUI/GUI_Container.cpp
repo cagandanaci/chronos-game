@@ -1,6 +1,11 @@
 #include "GUI_Container.h"
 #include "GUI_Button.h"
 
+GUI::Container::Container(const std::string name)
+	: Component(name)
+{
+}
+
 bool GUI::Container::isSelectable() const
 {
 	return false;
@@ -110,12 +115,9 @@ void GUI::Container::updateHover(const sf::Vector2i& mousePosition)
 	}
 }
 
-void GUI::Container::processEvents(const std::optional<sf::Event> event)
+void GUI::Container::processEvents(const sf::Event& event)
 {
-	if (!event)
-		return;
-
-	if (const auto mouseMove = event->getIf<sf::Event::MouseMoved>())
+	if (const auto mouseMove = event.getIf<sf::Event::MouseMoved>())
 	{
 		sf::Vector2i pos = mouseMove->position;
 		pos = sf::Vector2i(getInverseTransform().transformPoint(sf::Vector2f(pos)));
@@ -123,7 +125,7 @@ void GUI::Container::processEvents(const std::optional<sf::Event> event)
 		updateHover(pos);
 	}
 
-	if (const auto mouseButtonReleased = event->getIf<sf::Event::MouseButtonReleased>())
+	if (const auto mouseButtonReleased = event.getIf<sf::Event::MouseButtonReleased>())
 	{
 		if (mouseButtonReleased->button != sf::Mouse::Button::Left)
 			return;

@@ -31,11 +31,8 @@ MenuState::MenuState(StateStack& stack, Context context)
 	mGUIContainer.addToChildren(titleLabel);
 }
 
-bool MenuState::processEvents(const std::optional<sf::Event> event)
+bool MenuState::processEvents(const sf::Event& event)
 {
-	if (event->is<sf::Event::Closed>())
-		getContext().window->close();
-
 	mGUIContainer.processEvents(event);
 	return false;
 }

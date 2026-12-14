@@ -1,7 +1,7 @@
 #include "Entity.h"
 
 Entity::Entity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, const std::string& name)
-	: name(name), 
+	: SceneNode(name), 
 	mSprite(texture),
 	mHitbox(hitbox),
 	mAnimationComp(frameSize)
@@ -32,20 +32,20 @@ void Entity::onCollision(const SceneNode& other, CollisionSide side)
 
 		case CollisionSide::Bottom:
 			move({ 0, -overlap->size.y });
-			if(velocity.y = 0)
+			if(velocity.y > 0)
 				velocity.y = 0;
 			mGrounded = true;
 			break;
 
 		case CollisionSide::Left:
 			move({ overlap->size.x, 0 });
-			if (velocity.x = 0)
+			if (velocity.x < 0)
 				velocity.x = 0;
 			break;
 
 		case CollisionSide::Right:
 			move({ -overlap->size.x, 0 });
-			if (velocity.x = 0)
+			if (velocity.x > 0)
 				velocity.x = 0;
 			break;
 		}

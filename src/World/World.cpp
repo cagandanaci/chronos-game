@@ -37,7 +37,7 @@ World::World(sf::RenderWindow& window, const TextureManager& textureManager)
 {
 }
 
-void World::processEvents(const std::optional<sf::Event> event)
+void World::processEvents(const sf::Event& event)
 {
 	mRoom.processEvents(event);
 }

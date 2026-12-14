@@ -22,11 +22,9 @@ TitleState::TitleState(StateStack& stack, Context context)
 	mGUIContainer.addToChildren(promptLabel);
 }
 
-bool TitleState::processEvents(const std::optional<sf::Event> event)
+bool TitleState::processEvents(const sf::Event& event)
 {
-	if (event->is<sf::Event::Closed>())
-		getContext().window->close();
-	else if (event->is<sf::Event::KeyPressed>() || event->is<sf::Event::MouseButtonReleased>())
+	if (event.is<sf::Event::KeyPressed>() || event.is<sf::Event::MouseButtonReleased>())
 	{
 		requestStackPop();
 		requestStackPush(StateID::MainMenu);

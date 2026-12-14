@@ -37,11 +37,9 @@ PauseState::PauseState(StateStack& stack, Context context)
 	mBackground.setSize(sf::Vector2f(getContext().window->getSize()));
 }
 
-bool PauseState::processEvents(const std::optional<sf::Event> event)
+bool PauseState::processEvents(const sf::Event& event)
 {
-	if (event->is<sf::Event::Closed>())
-		getContext().window->close();
-	else if (const auto keyPressed = event->getIf<sf::Event::KeyPressed>())
+	if (const auto keyPressed = event.getIf<sf::Event::KeyPressed>())
 	{
 		if (keyPressed->scancode == sf::Keyboard::Scan::Escape)
 		{

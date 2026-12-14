@@ -9,7 +9,7 @@ namespace
 }
 
 GUI::Label::Label(const sf::Font& font, const std::string& text, LabelPreset preset)
-	: name(text), mText(font, text)
+	: Component(name), mText(font, text)
 {
 	applyPreset(preset);
 }
@@ -130,7 +130,7 @@ void GUI::Label::update(sf::Time dt)
 	mText.setOutlineColor(outline);
 }
 
-void GUI::Label::processEvents(const std::optional<sf::Event> event)
+void GUI::Label::processEvents(const sf::Event& event)
 {}
 
 void GUI::Label::draw(sf::RenderTarget& target, sf::RenderStates states) const

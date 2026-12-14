@@ -14,7 +14,7 @@ namespace
 			: mBounds(bounds)
 		{
 			// Entities only get pushed out of the nodes that are blocks.
-			collisionGroup = CollisionGroup::WorldStatic;
+			mCollisionGroup = CollisionGroup::WorldStatic;
 		}
 
 		virtual sf::FloatRect getCollisionBounds() const override
@@ -97,7 +97,7 @@ sf::Vector2f Room::getPlayerSpawn() const
 	return mPlayerSpawn;
 }
 
-void Room::processEvents(const std::optional<sf::Event> event)
+void Room::processEvents(const sf::Event& event)
 {
 }
 

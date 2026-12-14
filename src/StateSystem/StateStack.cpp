@@ -4,7 +4,7 @@ StateStack::StateStack(State::Context context)
 	: mContext(context)
 {}
 
-void StateStack::processEvents(const std::optional<sf::Event> event)
+void StateStack::processEvents(const sf::Event& event)
 {
 	for (auto it = mStack.rbegin(); it != mStack.rend(); ++it)
 	{

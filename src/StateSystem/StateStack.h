@@ -20,7 +20,7 @@ public:
 	template <typename T>
 	void registerState(StateID stateID);
 
-	void processEvents(const std::optional<sf::Event> event);
+	void processEvents(const sf::Event& event);
 	void update(sf::Time dt);
 	void draw();
 
