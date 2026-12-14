@@ -180,12 +180,6 @@ public:
 	sf::Time hitstunDuration = sf::Time::Zero;
 	// The pawn's damage.
 	float damage = 20.f;
-	// The pawn's maximum health.
-	float maxHealth;
-	// The velocity that the pawn sets other pawns' velocity as on hit.
-	sf::Vector2f knockbackVelocity = {};
-	// Disables entity from taking damage.
-	bool invincible = false;
 
 protected:
 	// The damage box causes the pawn it collides with to take damage.
