@@ -4,6 +4,15 @@
 #include "SpriteNode.h"
 #include "Pawn.h"
 
+// TODO(Bedirhan): Add collision detection for pawn's damageboxes.
+
+// 1. If a Player type (see Pawn::getType) Pawn's damagebox collides
+//	with an Enemy type Pawn's hitbox during Player Pawn's active frames 
+//	(see Pawn::getDamageFrames), call onHit for Player Pawn.
+
+// 2. If an Enemy type Pawn's own hitbox or its damagebox on its own active
+//	frames collides with a Player type Pawn's, call onHit for Enemy Pawn.
+
 
 /*
 *===============================================================

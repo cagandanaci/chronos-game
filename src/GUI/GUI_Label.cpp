@@ -9,7 +9,7 @@ namespace
 }
 
 GUI::Label::Label(const sf::Font& font, const std::string& text, LabelPreset preset)
-	: Component(name), mText(font, text)
+	: Component(text), mText(font, text)
 {
 	applyPreset(preset);
 }

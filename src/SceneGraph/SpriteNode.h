@@ -2,6 +2,10 @@
 
 #include "SceneNode.h"
 
+// TODO(Bedirhan): Derive an AnimatedSpriteNode class.
+// It will have an animation component, which will be public.
+// It will have its collision group assigned to Animation.
+
 /*
 *===============================================================
 *					SPRITE NODE CLASS

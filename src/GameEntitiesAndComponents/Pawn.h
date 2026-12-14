@@ -9,16 +9,60 @@
 *===============================================================
 */
 
+// TODO(Moustafa): Implement the Player class derived from the Pawn.
+// Override all pure virtual functions of its abstract base classes (Pawn and Entity).
+// Use all available ActionIDs to add actions.
+//
+// It is going to handle input directly, which will be fine for a project of our scale.
+//
+//	Controls:
+// 
+// A-D: Left-Right Movement if grounded, by setting acceleration.x to the player's 
+//		acceleration. Create a default value for it and for the max speed and then
+//		add it to Constants.h, you can use the current entity defaults as I have been 
+//		testing them with Player in mind.
+// 
+// Space: Jump if grounded, by setting velocity.y to the player's jump velocity. Also create 
+//		a default. Jumping should start the jump animation, and when that animation ends the 
+//		falling animation should start and it should loop while the player is in air.
+//
+// Control: Slide if grounded and moving, by setting the velocity to max velocity 
+//		and disabling deceleration during the slide. Enable invincible during it as well.
+//		When slide action starts, the start slide animation should play. When that animation 
+//		ends, slide animations should play. When slide is over, slide end animation plays.
+//		After that the player goes on as usual. Invincibility can be disabled either before 
+//		the slide end animation starts or after it ends.
+//
+// LMB: Attack if grounded on press, not held (unlike what test entity is currently doing).
+//		Attack should set acceleration to 0 and disable all other actions including attack 
+//		again while animation is continuing. When Attack1 animation ends, it keeps the last 
+//		frame on for 1 second (add this as a constant too) and then switches to idle, during 
+//		that last frame player will be able to execute new actions. If player attacks again, 
+//		this time Attack2 animation plays. Same rules for it, after its animation ends the
+//		sequence will now play Attack3, after that it's Attack1 again.
+//
+//		Every animation has its own damage (10, 15 and 20 in that order, set the existing damage 
+//		variable), mDamagebox (see sheet notes) and mDamageFrames, the frames where the damagebox 
+//		is active (also sheet notes). If an enemy is hit during an animation by the damagebox, 
+//		Pawn::onHit will be called.
+//
+// Check the Pawn class, test the Player's physics and inputs after creating it with detailed test 
+// cases. You can add temporary test platforms for it if necessary.
+//
+// Especially ActionStates and StateExitConditions should be checked. Give feedback if a mistake is caught.
+
 class Pawn : public Entity
 {
 public:
 
-	// Every class derived from Pawn directly should have a value added here.
 	enum class Type
 	{
 		Player,
 		Enemy,
 	};
+
+	// Returns the type of the pawn, it must be overridden for every derived class.
+	virtual Type getType() const = 0;
 
 	// Action holds a function that gets called inside the execute action.
 	// This function describes the behaviour of the pawn when that action is executed.
@@ -59,6 +103,9 @@ public:
 
 	// Returns the damagebox of the pawn.
 	sf::FloatRect getDamagebox() const;
+	
+	// Returns the active frames of the damagebox if attacking.
+	const std::vector<int>& getDamageFrames() const;
 
 	// Returns the pawn's resistance to damage.
 	float getResistance() const;
@@ -71,6 +118,9 @@ public:
 
 	// Makes pawn take damage. Knocks back the pawn by replacing its speed with knockbackVelocity if it isn't a zero vector.
 	virtual void takeDamage(float damage, sf::Vector2f knockbackVelocity = sf::Vector2f());
+
+	// Called when the pawn's damagebox collides with a pawn of different type.
+	void onHit(Pawn& other);
 
 	// Executes the action of the corresponding action ID.
 	void executeAction(ActionID id);
@@ -120,16 +170,23 @@ public:
 *=================================================================*/
 
 public:
-
-	// Disables entity from taking damage.
-	bool invincible = false;
-	// The time takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
+	// The time it takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
 	sf::Time hitstunDuration = sf::Time::Zero;
 	// The pawn's damage.
 	float damage = 20.f;
+	// The velocity that the pawn sets other pawns' velocity as on hit.
+	sf::Vector2f knockbackVelocity = {};
+	// Disables entity from taking damage.
+	bool invincible = false;
 
 protected:
-	// Stores the ID's of every pawn hit in an attack animation.
+	// The damage box causes the pawn it collides with to take damage.
+	// It should only be active in fitting frames, not the whole animation.
+	sf::FloatRect mDamagebox;
+	// The list of the frames it is active.
+	// Should be updated in updateAnimations.
+	std::vector<int> mDamageFrames;
+	// Stores the IDs of every pawn hit in an attack animation.
 	// Used in order to assure every pawn is only hit once by an animation, 
 	// and not hit multiple times if the animation has multiple frames where 
 	// the damage box is active.
@@ -147,12 +204,6 @@ private:
 	float mResistance = 1;
 	// The timer that counts down hitstun.
 	sf::Time mActionTimer = sf::Time::Zero;
-	// The damage box causes the pawn it collides with to take damage.
-	// It should only be active in fitting frames, not the whole animation.
-	sf::FloatRect mDamagebox;
-	// The list of the frames it is active.
-	// Should be updated in updateAnimations.
-	std::vector<int> mDamageFrames;
 
 	// Map that stores every action while assigning a key to it.
 	std::unordered_map<ActionID, Action> mActions;
@@ -161,11 +212,13 @@ private:
 	bool mExecuteActionMessagePrinted = false;
 };
 
-// AnimID's that can be used are: Idle, Running, Attack1, Attack2, Attack3
+// AnimIDs that can be used are: Idle, Running, Attack1, Attack2, Attack3
 class TestEntity : public Pawn
 {
 public:
 	TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox);
+
+	virtual Type getType() const override;
 
 	virtual void updateCurrent(sf::Time dt) override;
 

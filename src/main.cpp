@@ -10,5 +10,5 @@ int main()
 	catch (std::exception& e)
 	{
 		std::cerr << "EXCEPTION: " << e.what();
-	}
+	}	
 }
