@@ -56,6 +56,8 @@ void Pawn::setResistance(float resistance)
 
 void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 {
+	assert(damage > 0 && "Damage must be positive");
+
 	if (!invincible)
 	{
 		if(knockbackVelocity != sf::Vector2f())

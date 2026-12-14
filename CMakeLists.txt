@@ -25,8 +25,17 @@ set(SOURCES
     src/Application/Application.cpp
     
     src/GameEntitiesAndComponents/AnimationComponent.cpp
+    src/GameEntitiesAndComponents/Enemy.cpp
     src/GameEntitiesAndComponents/Entity.cpp
     src/GameEntitiesAndComponents/Pawn.cpp
+    src/GameEntitiesAndComponents/Projectile.cpp
+    src/GameEntitiesAndComponents/ProjectileComponent.cpp
+
+    src/GUI/GUI_Bar.cpp
+    src/GUI/GUI_Button.cpp
+    src/GUI/GUI_Component.cpp
+    src/GUI/GUI_Container.cpp
+    src/GUI/GUI_Label.cpp
 
     src/SceneGraph/SceneNode.cpp
     src/SceneGraph/SpriteNode.cpp
@@ -38,19 +47,8 @@ set(SOURCES
     src/StateSystem/StateStack.cpp
     src/StateSystem/TitleState.cpp
 
-    src/World/World.cpp
     src/World/Room.cpp
-
-    src/GUI/GUI_Bar.cpp
-    src/GUI/GUI_Button.cpp
-    src/GUI/GUI_Component.cpp
-    src/GUI/GUI_Container.cpp
-    src/GUI/GUI_Label.cpp
-    src/GameEntitiesAndComponents/AnimationComponent.cpp
-    src/GameEntitiesAndComponents/Entity.cpp
-    src/GameEntitiesAndComponents/Pawn.cpp
-    src/GameEntitiesAndComponents/Projectile.cpp
-    src/GameEntitiesAndComponents/ProjectileComponent.cpp
+    src/World/World.cpp
 )
 add_executable(main ${SOURCES})
 
