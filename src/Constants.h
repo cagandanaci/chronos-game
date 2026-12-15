@@ -1,8 +1,7 @@
 #pragma once
 
-#include <string_view>
-
 inline constexpr std::string_view DEFAULT_STRING = "default";
+
 /* ---------------------
 		 Math
   ---------------------- */
@@ -67,6 +66,8 @@ inline constexpr sf::Vector2f ROOM_1_PLAYER_SPAWN{ 200.f, 900.f };
 inline constexpr sf::Vector2i PLAYER_FRAME_SIZE{ 96, 64 };
 // Size of the player hitbox.
 inline constexpr sf::FloatRect PLAYER_HITBOX{ { 46.f, 27.f }, { 6.f, 37.f } };
+// Player maximum health.
+inline constexpr float PLAYER_MAX_HEALTH = 100.f;
 
 /* ---------------------
 		  Enemy
@@ -81,11 +82,13 @@ inline constexpr sf::Time DEFAULT_ENEMY_ATTACK_COOLDOWN = sf::seconds(1.f);
 // Default enemy patrol radius
 inline constexpr float DEFAULT_ENEMY_PATROL_RADIUS = 150.f;
 // Default detection zone.
-inline constexpr sf::FloatRect DEFAULT_ENEMY_DETECTION_ZONE{ { 0, 0 }, { 250.f, 150.f } };
+inline constexpr sf::FloatRect DEFAULT_ENEMY_DETECTION_ZONE{ { 0, 0 }, { 300.f, 150.f } };
 // Default pursuit zone.
 inline constexpr sf::FloatRect DEFAULT_ENEMY_PURSUIT_ZONE{ { 0, 0 }, { 550.f, 150.f } };
 // Default attack zone.
 inline constexpr sf::FloatRect DEFAULT_ENEMY_ATTACK_ZONE{ { 0, 0 }, { 125, 150.f } };
+// Default enemy knockback velocity, given for a right-facing enemy.
+inline constexpr sf::Vector2f DEFAULT_ENEMY_KNOCKBACK_VELOCITY{ 800.f, -400.f };
 
 /* ---------------------
 		  Knight
@@ -97,6 +100,10 @@ inline constexpr sf::Vector2i KNIGHT_FRAME_SIZE{ 128, 128 };
 inline constexpr sf::FloatRect KNIGHT_HITBOX{ { 15.f, 65.f },{ 26.f, 63.f } };
 // Knight zone origin, at zone center.
 inline constexpr sf::Vector2f KNIGHT_ZONE_ORIGIN{ 28.f, 68.f };
+// Knight damage box, active on attack frame 4.
+inline constexpr sf::FloatRect KNIGHT_DAMAGEBOX{ { 26.f, 48.f }, { 86.f, 80.f } };
+// Knight maximum health.
+inline constexpr float KNIGHT_MAX_HEALTH = 100.f;
 
 /* ---------------------
 		Projectile

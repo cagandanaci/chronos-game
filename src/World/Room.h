@@ -5,6 +5,18 @@
 #include "Pawn.h"
 #include "Knight.h"
 
+// TODO(Bedirhan): Hit detection in Room.cpp works, but a few things need changing:
+// - checkPawnHits decides who hits whom with dynamic_cast and Pawn::Type, and assumes the pair is
+//   exactly one Player and one Enemy. Use the collision groups (getCollisionTypeWith) instead, so it
+//   still works when new pawn types are added.
+// - damageboxHits checks the damage frames, but Pawn::onHit already checks them. Remove it from damageboxHits.
+//
+// What I changed in it:
+// - actionState is protected now, so it uses getActionState().
+// - Removed the isAnimationFinished check, Attacking already ends when the animation finishes.
+// - Contact damage has its own onHit call now, with isDamageboxHit set to false.
+// - An enemy killed by the player's hit can't hit back in the same frame.
+
 /*
 *===============================================================
 *						ROOM DATA STRUCT

@@ -25,6 +25,7 @@ Enemy::Enemy(
 	hitstunDuration = DEFAULT_ENEMY_HITSTUN_DURATION;
 	attackCooldown = DEFAULT_ENEMY_ATTACK_COOLDOWN;
 	properties.maxMovementSpeed = DEFAULT_ENEMY_MOVEMENT_SPEED;
+	knockbackVelocity = DEFAULT_ENEMY_KNOCKBACK_VELOCITY;
 
 	addAction(ActionID::MoveLeft, [this]() {
 			mActionState = ActionState::Moving;
@@ -63,6 +64,11 @@ void Enemy::onCollision(const SceneNode& other, CollisionSide side)
 	{
 		flipFacing();
 	}
+}
+
+Enemy::BehaviorState Enemy::getBehavior() const
+{
+	return mBehaviorState;
 }
 
 bool Enemy::isInPatrolZone() const
@@ -127,7 +133,7 @@ bool Enemy::isPlayerInSight(sf::FloatRect zone) const
 
 bool Enemy::isPlayerInZone(sf::FloatRect zone) const
 {
-	return mPlayer->getCollisionBounds().findIntersection(getZoneInWorld(zone)) != std::nullopt;
+	return mPlayer->getCollisionBounds().findIntersection(getZoneInWorld(zone)).has_value();
 }
 
 void Enemy::updateCurrent(sf::Time dt)
@@ -157,10 +163,15 @@ void Enemy::updateBehavior()
 			if (isPlayerInSight(mDetectionZone))
 				mBehaviorState = BehaviorState::Aggro;
 
+			if (isPlayerInZone(mAttackZone))
+				mBehaviorState = BehaviorState::Attack;
 			break;
 		case BehaviorState::Return:
 			if (isInPatrolZone())
 				mBehaviorState = BehaviorState::Patrol;
+
+			if (isPlayerInZone(mAttackZone))
+				mBehaviorState = BehaviorState::Attack;
 
 			break;
 		case BehaviorState::Aggro:
@@ -172,12 +183,11 @@ void Enemy::updateBehavior()
 					mBehaviorState = BehaviorState::Return;
 			}
 
-			if (isPlayerInSight(mAttackZone))
+			if (isPlayerInZone(mAttackZone))
 				mBehaviorState = BehaviorState::Attack;
-
 			break;
 		case BehaviorState::Attack:
-			if (!isPlayerInSight(mAttackZone) && mActionState == ActionState::Attacking)
+			if (!isPlayerInZone(mAttackZone) && mActionState != ActionState::Attacking)
 			{
 				if (isPlayerInSight(mPursuitZone))
 					mBehaviorState = BehaviorState::Aggro;
@@ -192,9 +202,6 @@ void Enemy::updateBehavior()
 			// TBD
 			break;
 		}
-
-		if (isPlayerInZone(mAttackZone))
-			mBehaviorState = BehaviorState::Attack;
 	}
 }
 

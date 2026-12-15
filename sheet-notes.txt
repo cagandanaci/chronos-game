@@ -30,10 +30,10 @@ FOR THE DAMAGEBOX:
 attack 1 : pos = 53,33; size = 48,20
 active frames (index-0 based) : 3,4,5
 
-attack 2 : pos = 41,16; size = 46,48
+attack 2 : pos = 41,8; size = 46,56
 active frames (index-0 based) : 3,4
 
-attack 3 : pos = 25,7; size = 62,49
+attack 3 : pos = 25,7; size = 72,49
 active frames (index-0 based) : 3,4,5
 
 Sprite and its animation created by : MonoPixelArt

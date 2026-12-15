@@ -52,7 +52,7 @@ namespace
 
 	bool damageboxHits(const Pawn& attacker, const sf::FloatRect& target)
 	{
-		if (attacker.actionState != Pawn::ActionState::Attacking || attacker.isAnimationFinished())
+		if (attacker.getActionState() != Pawn::ActionState::Attacking)
 			return false;
 
 		const auto& frames = attacker.getDamageFrames();
@@ -74,14 +74,17 @@ namespace
 		const auto enemyBounds = enemy.getCollisionBounds();
 
 		// Both attacks can land on the same frame. onHit changes the target's state.
-		const bool playerHits = damageboxHits(player, enemyBounds);
-		const bool enemyHits = enemyBounds.findIntersection(playerBounds).has_value()
-			|| damageboxHits(enemy, playerBounds);
+		const bool playerDamageboxHits = damageboxHits(player, enemyBounds);
+		const bool enemyDamageboxHits = damageboxHits(enemy, playerBounds);
+		const bool enemyHits = enemyBounds.findIntersection(playerBounds).has_value();
 
-		if (playerHits)
+		if (playerDamageboxHits)
 			player.onHit(enemy);
-		if (enemyHits)
+		// Contact damage only counts if the damagebox didn't hit, so the player isn't hit twice in a frame.
+		if (enemy.isAlive() && enemyDamageboxHits)
 			enemy.onHit(player);
+		else if (enemy.isAlive() && enemyHits)
+			enemy.onHit(player, false);
 	}
 
 	// Calls onCollision for both of the colliding nodes, with the side of each node that was hit.
@@ -205,7 +208,7 @@ void Room::buildScene(RoomData& data)
 	}
 
 	// Test entity
-	auto testEntity = std::make_unique<TestEntity>(mTextureManager.get(TextureID::Player), PLAYER_FRAME_SIZE, PLAYER_HITBOX);
+	auto testEntity = std::make_unique<TestEntity>(mTextureManager.get(TextureID::Player));
 	testEntity->setPosition(mPlayerSpawn);
 	testEntity->setScale({ 4.f, 4.f });
 	mTestEntity = testEntity.get();
@@ -213,15 +216,9 @@ void Room::buildScene(RoomData& data)
 	mSceneLayers[Player]->attachChild(std::move(testEntity));
 
 	// Test enemy
-<<<<<<< HEAD
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mTestEntity);
-	testEnemy->setPosition({1400.f, 1000.f});
-	testEnemy->setScale({ 3.f, 3.f });
-=======
-	auto testEnemy = std::make_unique<TestEnemy>(mTextureManager.get(TextureID::Knight), mTestEntity);
 	testEnemy->setPosition({ 1400.f, 200.f });
-	testEnemy->setScale({ 2.5f, 2.5f });
->>>>>>> a71488284b9a41def421777989223b1d324335f8
+	testEnemy->setScale({ 3.f, 3.f });
 	mEntities.push_back(testEnemy.get());
 	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
 

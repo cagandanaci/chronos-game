@@ -108,7 +108,7 @@ public:
 	const std::vector<int>& getDamageFrames() const;
 
 	// Called when the pawn's damagebox collides with a pawn of different type.
-	void onHit(Pawn& other);
+	void onHit(Pawn& other, bool isDamageboxHit = true);
 
 	// Makes pawn take damage. Knocks back the pawn by replacing its speed with knockbackVelocity if it isn't a zero vector.
 	virtual void takeDamage(float damage, sf::Vector2f knockbackVelocity = sf::Vector2f());
@@ -183,7 +183,8 @@ public:
 	float damage = 20.f;
 	// The pawn's maximum health.
 	float maxHealth;
-	// The velocity that the pawn sets other pawns' velocity as on hit.
+	// The velocity that the pawn sets other pawns' velocity as on hit, given for a right-facing pawn.
+	// Its x is flipped automatically when the pawn faces left.
 	sf::Vector2f knockbackVelocity = {};
 	// Disables entity from taking damage.
 	bool invincible = false;
@@ -226,7 +227,7 @@ private:
 class TestEntity : public Pawn
 {
 public:
-	TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox);
+	explicit TestEntity(const sf::Texture& texture);
 
 	virtual Type getType() const override;
 

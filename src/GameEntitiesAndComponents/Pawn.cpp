@@ -78,7 +78,7 @@ void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 	{
 		if (knockbackVelocity != sf::Vector2f())
 			velocity = knockbackVelocity;
-
+		
 		mActionState = ActionState::Hurt;
 		mActionTimer = hitstunDuration;
 
@@ -94,17 +94,21 @@ void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 	}
 }
 
-void Pawn::onHit(Pawn& other)
+void Pawn::onHit(Pawn& other, bool isDamageboxHit)
 {
-	auto foundInDamageFrames = std::find(mDamageFrames.begin(), mDamageFrames.end(), getCurrentFrameIndex());
-	if (foundInDamageFrames == mDamageFrames.end())
-		return;
+	if (isDamageboxHit)
+	{
+		auto foundInDamageFrames = std::find(mDamageFrames.begin(), mDamageFrames.end(), getCurrentFrameIndex());
+		if (foundInDamageFrames == mDamageFrames.end())
+			return;
 
-	auto foundInHitList = std::find(mHitListPerSwing.begin(), mHitListPerSwing.end(), other.getID());
-	if (foundInHitList != mHitListPerSwing.end())
-		return;
+		auto foundInHitList = std::find(mHitListPerSwing.begin(), mHitListPerSwing.end(), other.getID());
+		if (foundInHitList != mHitListPerSwing.end())
+			return;
+	}
 
-	other.takeDamage(damage, knockbackVelocity);
+	// knockbackVelocity is set for a right-facing pawn, so its x is flipped when facing left.
+	other.takeDamage(damage, { knockbackVelocity.x * getFacingDirection(), knockbackVelocity.y });
 	mHitListPerSwing.push_back(other.getID());
 }
 
@@ -132,23 +136,17 @@ void Pawn::executeAction(ActionID id)
 void Pawn::updateCurrent(sf::Time dt)
 {
 	mExecutedAction = std::nullopt;
-<<<<<<< HEAD
-	
-	// Action handling is disabled if the timer isn't zero.
-	if (mActionTimer <= sf::Time::Zero)
-		handleActions();
-=======
 
+	// Action handling is disabled if the timer isn't zero.
 	if (mActionTimer <= sf::Time::Zero)
 	{
 		if (isAlive())
 			handleActions();
 	}
->>>>>>> a71488284b9a41def421777989223b1d324335f8
 	else
 		mActionTimer -= (dt < mActionTimer) ? dt : mActionTimer;
 	
-	// Horizantal acceleration is set to zero in air when there is no move input
+	// Horizontal acceleration is set to zero in air when there is no move input
 	if (!isGrounded() && mExecutedAction != ActionID::MoveLeft && mExecutedAction != ActionID::MoveRight)
 			acceleration.x = 0.f;
 
@@ -178,7 +176,7 @@ void Pawn::updateActionState()
 	switch (mActionState)
 	{
 	case ActionState::Moving:
-		if (mExecutedAction == std::nullopt)
+		if (!mExecutedAction.has_value())
 			mActionState = ActionState::Idle;
 
 		break;
@@ -213,12 +211,8 @@ void Pawn::updateActionState()
 
 // TEST ENTITY FUNCTIONS
 
-TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox)
-<<<<<<< HEAD
-	: Pawn(texture, frameSize, hitbox, 0, DEFAULT_STRING.data())
-=======
-	: Pawn(texture, frameSize, hitbox, sf::Time::Zero, 100.f, DEFAULT_STRING.data())
->>>>>>> a71488284b9a41def421777989223b1d324335f8
+TestEntity::TestEntity(const sf::Texture& texture)
+	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, DEFAULT_STRING.data())
 {
 	collisionGroup = CollisionGroup::Player;
 
@@ -243,7 +237,6 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 		}
 	);
 	addAction(ActionID::Jump, [this]() {
-<<<<<<< HEAD
 			velocity.y = -properties.jumpingSpeed;
 			mActionState = ActionState::Moving;
 		}
@@ -251,15 +244,6 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 	addAction(ActionID::Attack, [this]() {
 			acceleration.x = 0;
 			mActionState = ActionState::Attacking;
-=======
-		velocity.y = -properties.jumpingSpeed;
-		actionState = ActionState::Moving;
-		}
-	);
-	addAction(ActionID::Attack, [this]() {
-		acceleration.x = 0;
-		actionState = ActionState::Attacking;
->>>>>>> a71488284b9a41def421777989223b1d324335f8
 		}
 	);
 }
@@ -327,14 +311,14 @@ void TestEntity::updateAnimations()
 		if (getAnimationClip<TestAnimID>() == TestAnimID::Attack1 && isAnimationFinished())
 		{
 			playAnimation(TestAnimID::Attack2, true);
-			mDamagebox = { { 41.f, 16.f },{ 46.f, 48.f } };
+			mDamagebox = { { 41.f, 8.f },{ 46.f, 56.f } };
 			mDamageFrames = { 3, 4 };
 		}
 
 		if (getAnimationClip<TestAnimID>() == TestAnimID::Attack2 && isAnimationFinished())
 		{
 			playAnimation(TestAnimID::Attack3, true);
-			mDamagebox = { { 25.f, 7.f },{ 62.f, 49.f } };
+			mDamagebox = { { 25.f, 7.f },{ 72.f, 49.f } };
 			mDamageFrames = { 3, 4, 5 };
 		}
 	}
