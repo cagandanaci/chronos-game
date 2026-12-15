@@ -1,3 +1,4 @@
+PLAYER:
 Start X Pos for all of them 	  : 0.f
 Start Y Pos for Animation Index-I : Frame Height x I
 
@@ -32,3 +33,15 @@ active frames (index-0 based) : 3,4,5
 
 Sprite and its animation created by : MonoPixelArt
 https://monopixelart.itch.io/
+
+KNIGHT ENEMY:
+Frame = 128x128
+Hitbox: pos = 20x65, size = 30x63
+Zone Origin = 25,68
+
+damagebox: pos = 26x48, size = 86x80, active frame = 4 (0-based)
+
+clip 1: walk, 8 frames
+clip 2: attack, 5 frames
+clip 3: hurt, 2 frames
+clip 4: dead, 6 frames

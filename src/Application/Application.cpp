@@ -21,16 +21,17 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::Empty, "assets/textures/empty-texture.png");
 	mTextureManager.load(TextureID::BlackTexture, "assets/textures/black-texture.png");
 
-	mTextureManager.load(TextureID::Player, "assets/textures/character-sheet.png");
+	mTextureManager.load(TextureID::Player, "assets/textures/sheets/player-sheet.png");
+	mTextureManager.load(TextureID::Knight, "assets/textures/sheets/knight-sheet.png");
 
-	mTextureManager.load(TextureID::NormalButton, "assets/textures/normal-button.png");
-	mTextureManager.load(TextureID::PressedButton, "assets/textures/pressed-button.png");
+	mTextureManager.load(TextureID::NormalButton, "assets/textures/gui/normal-button.png");
+	mTextureManager.load(TextureID::PressedButton, "assets/textures/gui/pressed-button.png");
 
-	mTextureManager.load(TextureID::HealthBarFrame, "assets/textures/health-bar-frame.png");
-	mTextureManager.load(TextureID::HealthBarInside, "assets/textures/health-bar-inside.png");
+	mTextureManager.load(TextureID::HealthBarFrame, "assets/textures/gui/health-bar-frame.png");
+	mTextureManager.load(TextureID::HealthBarInside, "assets/textures/gui/health-bar-inside.png");
 
-	mTextureManager.load(TextureID::Background, "assets/textures/room1.png");
-	mTextureManager.load(TextureID::BackgroundFiller, "assets/textures/filler-background.png");
+	mTextureManager.load(TextureID::Background, "assets/textures/background/room1.png");
+	mTextureManager.load(TextureID::BackgroundFiller, "assets/textures/background/filler-background.png");
 	mTextureManager.get(TextureID::BackgroundFiller).setRepeated(true);
 
 	// Textures loaded after this comment are temporary and will be changed.
@@ -39,7 +40,6 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::MenuBackground, "assets/textures/temp/menu-background.png");
 
 }
-
 void Application::loadFonts()
 {
 	mFontManager.load(FontID::PixelOp, "assets/fonts/pixel-operator.ttf");

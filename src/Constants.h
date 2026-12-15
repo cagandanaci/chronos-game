@@ -56,6 +56,8 @@ inline constexpr sf::Color BUTTON_TEXT_SELECTION_COLOR = sf::Color(120, 120, 120
 		  World
   ---------------------- */
 
+inline constexpr sf::Vector2f ROOM_1_PLAYER_SPAWN{ 200.f, 700.f };
+
 /* ---------------------
 		  Player
  ---------------------- */
@@ -70,18 +72,18 @@ inline constexpr sf::FloatRect PLAYER_HITBOX{ { 46.f, 27.f }, { 6.f, 37.f } };
  ---------------------- */
 
 // Default enemy movement speed.
-inline constexpr float DEFAULT_ENEMY_MOVEMENT_SPEED = 750.f;
+inline constexpr float DEFAULT_ENEMY_MOVEMENT_SPEED = 300.f;
 
 // Default enemy hitstun duration
 inline constexpr sf::Time DEFAULT_ENEMY_HITSTUN_DURATION = sf::seconds(0.1f);
 // Default enemy patrol radius
-inline constexpr float DEFAULT_ENEMY_PATROL_RADIUS = 100.f;
+inline constexpr float DEFAULT_ENEMY_PATROL_RADIUS = 200.f;
 // Default detection zone.
-inline constexpr sf::FloatRect DEFAULT_ENEMY_DETECTION_ZONE{ { 0, 0 }, { 200, 200 } };
+inline constexpr sf::FloatRect DEFAULT_ENEMY_DETECTION_ZONE{ { 0, 0 }, { 400, 400 } };
 // Default pursuit zone.
-inline constexpr sf::FloatRect DEFAULT_ENEMY_PURSUIT_ZONE{ { 0, 0 }, { 300, 300 } };
+inline constexpr sf::FloatRect DEFAULT_ENEMY_PURSUIT_ZONE{ { 0, 0 }, { 600, 600 } };
 // Default attack zone.
-inline constexpr sf::FloatRect DEFAULT_ENEMY_ATTACK_ZONE{ { 0, 0 }, { 50, 50 } };
+inline constexpr sf::FloatRect DEFAULT_ENEMY_ATTACK_ZONE{ { 0, 0 }, { 150, 150 } };
 
 /* ---------------------
 		Projectile

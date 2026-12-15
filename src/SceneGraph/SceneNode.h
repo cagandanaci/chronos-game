@@ -66,17 +66,21 @@ public:
 	// e.g.: If A hits B with its left side, A.onCollision(...) receives left.
 	virtual void onCollision(const SceneNode& other, CollisionSide side);
 
+	void beginPlay();
+
 	void update(sf::Time dt);							
 
 private:
-
-	virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override final;
-	// For derived classes to override if they will be drawn.
-	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const;
+	virtual void beginPlayCurrent();
+	virtual void beginPlayChildren();
 
 	// Should be overridden for individual updates in derived classes; invoke it through update().
 	virtual void updateCurrent(sf::Time dt);
 	void updateChildren(sf::Time dt);
+
+	virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override final;
+	// For derived classes to override if they will be drawn.
+	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const;
 
 
 /*==================================================================

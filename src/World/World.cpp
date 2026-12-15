@@ -10,7 +10,7 @@ namespace
 		// The room is the size of the 2x scaled room background.
 		const sf::Vector2f backgroundSize = sf::Vector2f(textureManager.get(TextureID::Background).getSize()) * 2.f;
 		data.bounds = sf::FloatRect({ 0.f, 0.f }, backgroundSize);
-		data.playerSpawn = { 100.f, 300.f };
+		data.playerSpawn = ROOM_1_PLAYER_SPAWN;
 
 		// Transparent collidable platforms.
 		auto addPlatform = [&](sf::Vector2f position, sf::Vector2f scale)
@@ -49,7 +49,7 @@ void World::update(sf::Time dt)
 
 void World::render()
 {
-	sf::Vector2f viewCenter = mRoom.getPlayerCenter() + sf::Vector2f(0.f, -50.f);
+	sf::Vector2f viewCenter = mRoom.getPlayerCenter() + sf::Vector2f(0.f, -150.f);
 	mWorldView.setCenter(viewCenter);
 
 	mWindow.setView(mWorldView);

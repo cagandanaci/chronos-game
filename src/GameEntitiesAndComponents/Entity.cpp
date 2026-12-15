@@ -6,7 +6,10 @@ Entity::Entity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect
 	mHitbox(hitbox),
 	mAnimationComp(frameSize)
 {
-	mSprite.setOrigin(sf::Vector2f(frameSize) / 2.f);
+	mSprite.setOrigin({
+		hitbox.position.x + hitbox.size.x / 2.f,
+		hitbox.position.y + hitbox.size.y / 2.f
+	});
 }
 
 sf::FloatRect Entity::getCollisionBounds() const
@@ -14,6 +17,11 @@ sf::FloatRect Entity::getCollisionBounds() const
 	 sf::Transform transform = getWorldTransform();
 	 transform *= mSprite.getTransform();
 	 return transform.transformRect(mHitbox);
+}
+
+sf::FloatRect Entity::getHitbox() const
+{
+	return mHitbox;
 }
 
 void Entity::onCollision(const SceneNode& other, CollisionSide side)

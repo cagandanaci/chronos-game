@@ -3,6 +3,7 @@
 #include "ResourceManager.h"
 #include "SpriteNode.h"
 #include "Pawn.h"
+#include "Enemy.h"
 
 // TODO(Bedirhan): Add collision detection for pawn's damageboxes.
 
@@ -62,6 +63,7 @@ public:
 	sf::Vector2f getPlayerSpawn() const;
 
 	void processEvents(const sf::Event& event);
+	void beginPlay();
 	void update(sf::Time dt);
 	void draw();
 
@@ -71,6 +73,7 @@ private:
 		Background,
 		Platforms,
 		Objects,
+		Player,
 		Projectiles,
 		LayerCount
 	};

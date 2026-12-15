@@ -28,7 +28,9 @@ enum class TextureID
 	MenuBackground,
 	Background,
 	BackgroundFiller,
+	
 	Player,
+	Knight,
 
 	// Buttons
 	NormalButton,

@@ -24,6 +24,9 @@ public:
 	// Returns this entity's bounding box in world coordinates.	
 	virtual sf::FloatRect getCollisionBounds() const override;
 
+	// Returns entity's hitbox in local coordinates.
+	sf::FloatRect getHitbox() const;
+
 	// Function called when scene node collides with another collidable node. 
 	// "side" is the side of this node that was hit.
 	// e.g.: If A hits B with its left side, A.onCollision(...) receives left.
@@ -128,7 +131,7 @@ public:
 	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 /*==================================================================
-*							MEMBER data\
+*							MEMBER DATA
 *=================================================================*/
 
 	// Velocity of the entity.

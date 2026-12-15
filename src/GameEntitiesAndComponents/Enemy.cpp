@@ -11,8 +11,8 @@ namespace
 
 Enemy::Enemy(
 	const sf::Texture& texture, 
-	sf::Vector2i frameSize,
 	const Player* player,
+	sf::Vector2i frameSize,
 	sf::FloatRect hitbox,
 	sf::Vector2f zoneOrigin,
 	sf::Time hitstunDuration, 
@@ -20,9 +20,9 @@ Enemy::Enemy(
 	const std::string& name
 )
 	: Pawn(texture, frameSize, hitbox, hitstunDuration, maxHealth, name),
-	mPlayer(player), patrolCenter(getPosition().x), mZoneOrigin(zoneOrigin)
+	mPlayer(player), mZoneOrigin(zoneOrigin)
 {
-	setZoneOrigin(mZoneOrigin);
+	collisionGroup = CollisionGroup::Enemy;
 
 	properties.maxMovementSpeed = DEFAULT_ENEMY_MOVEMENT_SPEED;
 
@@ -43,9 +43,26 @@ Enemy::Enemy(
 	);
 }
 
+void Enemy::beginPlayCurrent()
+{
+	patrolCenter = getPosition().x;
+	setZoneOrigin(mZoneOrigin);
+}
+
 Pawn::Type Enemy::getType() const
 {
 	return Type::Enemy;
+}
+
+void Enemy::onCollision(const SceneNode& other, CollisionSide side)
+{
+	Pawn::onCollision(other, side);
+
+	if (getCollisionTypeWith(other) == CollisionType::Block &&
+		(side == CollisionSide::Left || side == CollisionSide::Right))
+	{
+		flipFacing();
+	}
 }
 
 bool Enemy::isInPatrolZone() const
@@ -80,6 +97,13 @@ void Enemy::setAttackZoneSize(sf::Vector2f size)
 	centerRectOn(mAttackZone, mZoneOrigin);
 }
 
+sf::FloatRect Enemy::getZoneInWorld(sf::FloatRect zone) const
+{
+	sf::Transform transform = getWorldTransform();
+	transform *= getSpriteTransform();
+	return transform.transformRect(zone);
+}
+
 sf::FloatRect Enemy::getDetectionZone() const
 {
 	return mDetectionZone;
@@ -95,61 +119,68 @@ sf::FloatRect Enemy::getAttackZone() const
 	return mAttackZone;
 }
 
-bool Enemy::isPlayerInZone(sf::FloatRect zone)
+bool Enemy::isPlayerInZone(sf::FloatRect zone) const
 {
-	return mPlayer->getCollisionBounds().findIntersection(zone) != std::nullopt;
+	return mPlayer->getCollisionBounds().findIntersection(getZoneInWorld(zone)) != std::nullopt;
 }
 
-void Enemy::updateBehaviour()
+void Enemy::updateCurrent(sf::Time dt)
+{
+	updateBehavior();
+
+	Pawn::updateCurrent(dt);
+}
+
+void Enemy::updateBehavior()
 {
 	if (mPlayer->actionState == ActionState::Dead)
 	{
 		mPlayer = nullptr;
 		if (isInPatrolZone())
-			behaviourState = BehaviourState::Patrol;
+			mBehaviorState = BehaviorState::Patrol;
 		else
-			behaviourState = BehaviourState::Return;
+			mBehaviorState = BehaviorState::Return;
 	}
 	else
 	{
-		switch (behaviourState)
+		switch (mBehaviorState)
 		{
-		case BehaviourState::Patrol:
+		case BehaviorState::Patrol:
 			if (isPlayerInZone(mDetectionZone))
-				behaviourState = BehaviourState::Aggro;
+				mBehaviorState = BehaviorState::Aggro;
 
 			break;
-		case BehaviourState::Return:
+		case BehaviorState::Return:
 			if (isInPatrolZone())
-				behaviourState = BehaviourState::Patrol;
+				mBehaviorState = BehaviorState::Patrol;
 
 			break;
-		case BehaviourState::Aggro:
+		case BehaviorState::Aggro:
 			if (!isPlayerInZone(mPursuitZone))
 			{
 				if(isInPatrolZone())
-					behaviourState = BehaviourState::Patrol;
+					mBehaviorState = BehaviorState::Patrol;
 				else
-					behaviourState = BehaviourState::Return;
+					mBehaviorState = BehaviorState::Return;
 			}
 
 			if (isPlayerInZone(mAttackZone))
-				behaviourState = BehaviourState::Attack;
+				mBehaviorState = BehaviorState::Attack;
 
 			break;
-		case BehaviourState::Attack:
+		case BehaviorState::Attack:
 			if (!isPlayerInZone(mAttackZone) && isAnimationFinished())
 			{
 				if (isPlayerInZone(mPursuitZone))
-					behaviourState = BehaviourState::Aggro;
+					mBehaviorState = BehaviorState::Aggro;
 				else if (isInPatrolZone())
-					behaviourState = BehaviourState::Patrol;
+					mBehaviorState = BehaviorState::Patrol;
 				else
-					behaviourState = BehaviourState::Return;
+					mBehaviorState = BehaviorState::Return;
 			}
 
 			break;
-		case BehaviourState::RangedAttack:
+		case BehaviorState::RangedAttack:
 			// TBD
 			break;
 		}
@@ -158,12 +189,61 @@ void Enemy::updateBehaviour()
 
 void Enemy::handleActions()
 {
-	// IS NOT FINISHED
+	switch (mBehaviorState)
+	{
+	case BehaviorState::Patrol:
+		if (!isInPatrolZone())
+			flipFacing();
+
+		executeAction((getFacingDirection() == 1.f) ? ActionID::MoveRight : ActionID::MoveLeft);
+
+		break;
+	case BehaviorState::Return:
+		setFacingDirection(patrolCenter - getPosition().x);
+		executeAction((getFacingDirection() == 1.f) ? ActionID::MoveRight : ActionID::MoveLeft);
+
+		std::cout << "Returning\n";
+		break;
+	case BehaviorState::Aggro:
+		setFacingDirection(mPlayer->getPosition().x - getPosition().x);
+		executeAction((getFacingDirection() == 1.f) ? ActionID::MoveRight : ActionID::MoveLeft);
+
+		std::cout << "Aggroing\n";
+		break;
+	case BehaviorState::Attack:
+		setFacingDirection(mPlayer->getPosition().x - getPosition().x);
+		executeAction(ActionID::Attack);
+
+		std::cout << "Attacking\n";
+		break;
+	case BehaviorState::RangedAttack:
+		// TBD
+		break;
+	}
 }
 
-void Enemy::updateCurrent(sf::Time dt)
+TestEnemy::TestEnemy(
+	const sf::Texture& texture,
+	const Player* player, 
+	sf::Vector2i frameSize, 
+	sf::FloatRect hitbox, 
+	sf::Vector2f zoneOrigin,
+	sf::Time hitstunDuration, 
+	float maxHealth,
+	const std::string& name)
+	: Enemy(texture, player, frameSize, hitbox, zoneOrigin, hitstunDuration, maxHealth, name)
 {
-	Pawn::updateCurrent(dt);
+	addAnimationClip(AnimID::Walk, AnimationClip(0, 8, sf::seconds(0.15f)), true);
+	addAnimationClip(AnimID::Attack, AnimationClip(1, 5, sf::seconds(0.1f), false));
+}
 
-	updateBehaviour();
+void TestEnemy::updateAnimations()
+{
+	if (actionState == ActionState::Moving)
+		playAnimation(AnimID::Walk);
+
+	if (actionState == ActionState::Attacking)
+	{
+		playAnimation(AnimID::Attack);
+	}
 }

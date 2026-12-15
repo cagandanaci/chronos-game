@@ -101,6 +101,11 @@ void Room::processEvents(const sf::Event& event)
 {
 }
 
+void Room::beginPlay()
+{
+	mSceneGraph.beginPlay();
+}
+
 void Room::update(sf::Time dt)
 {
 	mSceneGraph.update(dt);
@@ -165,13 +170,22 @@ void Room::buildScene(RoomData& data)
 
 	// Test entity
 	auto testEntity = std::make_unique<TestEntity>(mTextureManager.get(TextureID::Player), PLAYER_FRAME_SIZE, PLAYER_HITBOX);
-	testEntity->properties.gravityEnabled = true;
 	testEntity->setPosition(mPlayerSpawn);
 	testEntity->setScale({ 3.f, 3.f });
 
 	mTestEntity = testEntity.get();
 	mEntities.push_back(testEntity.get());
-	mSceneLayers[Objects]->attachChild(std::move(testEntity));
+	mSceneLayers[Player]->attachChild(std::move(testEntity));
+
+	// Test enemy
+	auto testEnemy = std::make_unique<TestEnemy>(mTextureManager.get(TextureID::Knight), mTestEntity);
+	testEnemy->setPosition({1400.f, 200.f});
+	testEnemy->setScale({ 2.5f, 2.5f });
+	mEntities.push_back(testEnemy.get());
+	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+
+	// Begin Play
+	beginPlay();
 }
 
 void Room::checkCollisions()

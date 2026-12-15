@@ -105,20 +105,20 @@ void SceneNode::onCollision(const SceneNode& other, CollisionSide side)
 {
 }
 
-// Draw functions
-
-void SceneNode::draw(sf::RenderTarget& target, sf::RenderStates states) const
+void SceneNode::beginPlay()
 {
-	states.transform *= getTransform();
-
-	drawCurrent(target, states);
-
-	for (const Ptr& child : mChildren)    
-		child->draw(target, states);
+	beginPlayCurrent();
+	beginPlayChildren();
 }
 
-void SceneNode::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
+void SceneNode::beginPlayCurrent()
 {
+}
+
+void SceneNode::beginPlayChildren()
+{
+	for (const Ptr& child : mChildren)
+		child->beginPlay();
 }
 
 // Update functions
@@ -131,10 +131,27 @@ void SceneNode::update(sf::Time dt)
 }
 
 void SceneNode::updateCurrent(sf::Time dt)
-{}
+{
+}
 
 void SceneNode::updateChildren(sf::Time dt)
 {
 	for (const Ptr& child : mChildren)
 		child->update(dt);
+}
+
+// Draw functions
+
+void SceneNode::draw(sf::RenderTarget& target, sf::RenderStates states) const
+{
+	states.transform *= getTransform();
+
+	drawCurrent(target, states);
+
+	for (const Ptr& child : mChildren)
+		child->draw(target, states);
+}
+
+void SceneNode::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
+{
 }

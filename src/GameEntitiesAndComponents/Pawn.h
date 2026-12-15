@@ -81,6 +81,7 @@ public:
 	// Returns the type of the pawn, it must be overridden for every derived class.
 	virtual Type getType() const = 0;
 
+	// Constructs the pawn, and sets the origin on the hitbox's center.
 	Pawn(
 		const sf::Texture& texture, 
 		sf::Vector2i frameSize, 
@@ -177,6 +178,8 @@ public:
 public:
 	// The time it takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
 	sf::Time hitstunDuration = sf::Time::Zero;
+	// The time it must pass before the pawn can attack again.
+	sf::Time attackCooldown = sf::Time::Zero;
 	// The pawn's damage.
 	float damage = 20.f;
 	// The pawn's maximum health.
