@@ -10,7 +10,7 @@ namespace
 }
 
 Enemy::Enemy(
-	const sf::Texture& texture, 
+	const sf::Texture& texture,
 	const Player* player,
 	sf::Vector2i frameSize,
 	sf::FloatRect hitbox,
@@ -73,7 +73,7 @@ bool Enemy::isInPatrolZone() const
 void Enemy::setZoneOrigin(sf::Vector2f origin)
 {
 	mZoneOrigin = origin;
-	
+
 	centerRectOn(mDetectionZone, mZoneOrigin);
 	centerRectOn(mPursuitZone, mZoneOrigin);
 	centerRectOn(mAttackZone, mZoneOrigin);
@@ -144,7 +144,6 @@ void Enemy::updateBehavior()
 
 	if (mPlayer->getActionState() == ActionState::Dead)
 	{
-		mPlayer = nullptr;
 		if (isInPatrolZone())
 			mBehaviorState = BehaviorState::Patrol;
 		else
@@ -167,7 +166,7 @@ void Enemy::updateBehavior()
 		case BehaviorState::Aggro:
 			if (!isPlayerInSight(mPursuitZone))
 			{
-				if(isInPatrolZone())
+				if (isInPatrolZone())
 					mBehaviorState = BehaviorState::Patrol;
 				else
 					mBehaviorState = BehaviorState::Return;

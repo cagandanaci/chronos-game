@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Constants.h"
 #include "SceneNode.h"
 #include "AnimationComponent.h"
 

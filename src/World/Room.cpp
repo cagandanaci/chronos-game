@@ -1,5 +1,7 @@
 #include "Room.h"
 
+#include <algorithm>
+
 namespace
 {
 	// The room bounds are checked as four walls placed right outside of the room,
@@ -48,6 +50,40 @@ namespace
 		return (center.y < otherCenter.y) ? CollisionSide::Bottom : CollisionSide::Top;
 	}
 
+	bool damageboxHits(const Pawn& attacker, const sf::FloatRect& target)
+	{
+		if (attacker.actionState != Pawn::ActionState::Attacking || attacker.isAnimationFinished())
+			return false;
+
+		const auto& frames = attacker.getDamageFrames();
+		return std::find(frames.begin(), frames.end(), attacker.getCurrentFrameIndex()) != frames.end()
+			&& attacker.getDamagebox().findIntersection(target).has_value();
+	}
+
+	void checkPawnHits(Entity& a, Entity& b)
+	{
+		auto* first = dynamic_cast<Pawn*>(&a);
+		auto* second = dynamic_cast<Pawn*>(&b);
+		if (!first || !second || first->getType() == second->getType()
+			|| !first->isAlive() || !second->isAlive())
+			return;
+
+		Pawn& player = first->getType() == Pawn::Type::Player ? *first : *second;
+		Pawn& enemy = first->getType() == Pawn::Type::Enemy ? *first : *second;
+		const auto playerBounds = player.getCollisionBounds();
+		const auto enemyBounds = enemy.getCollisionBounds();
+
+		// Both attacks can land on the same frame. onHit changes the target's state.
+		const bool playerHits = damageboxHits(player, enemyBounds);
+		const bool enemyHits = enemyBounds.findIntersection(playerBounds).has_value()
+			|| damageboxHits(enemy, playerBounds);
+
+		if (playerHits)
+			player.onHit(enemy);
+		if (enemyHits)
+			enemy.onHit(player);
+	}
+
 	// Calls onCollision for both of the colliding nodes, with the side of each node that was hit.
 	//
 	// Resolving a collision in Entity::onCollision moves the node, and it expects the two nodes to still overlap when it is called.
@@ -64,7 +100,7 @@ namespace
 
 		CollisionSide sideB;
 
-		if(*sideA == CollisionSide::Left || *sideA == CollisionSide::Right)
+		if (*sideA == CollisionSide::Left || *sideA == CollisionSide::Right)
 			sideB = (*sideA == CollisionSide::Left) ? CollisionSide::Right : CollisionSide::Left;
 		else
 			sideB = (*sideA == CollisionSide::Top) ? CollisionSide::Bottom : CollisionSide::Top;
@@ -177,9 +213,15 @@ void Room::buildScene(RoomData& data)
 	mSceneLayers[Player]->attachChild(std::move(testEntity));
 
 	// Test enemy
+<<<<<<< HEAD
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mTestEntity);
 	testEnemy->setPosition({1400.f, 1000.f});
 	testEnemy->setScale({ 3.f, 3.f });
+=======
+	auto testEnemy = std::make_unique<TestEnemy>(mTextureManager.get(TextureID::Knight), mTestEntity);
+	testEnemy->setPosition({ 1400.f, 200.f });
+	testEnemy->setScale({ 2.5f, 2.5f });
+>>>>>>> a71488284b9a41def421777989223b1d324335f8
 	mEntities.push_back(testEnemy.get());
 	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
 
@@ -204,6 +246,10 @@ void Room::checkCollisions()
 
 		// Other entities
 		for (std::size_t j = i + 1; j < mEntities.size(); ++j)
-			notifyCollision(entity, *mEntities[j]);
+		{
+			Entity& other = *mEntities[j];
+			checkPawnHits(entity, other);
+			notifyCollision(entity, other);
+		}
 	}
 }

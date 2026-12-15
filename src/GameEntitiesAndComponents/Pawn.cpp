@@ -1,4 +1,5 @@
 #include "Pawn.h"
+#include "Constants.h"
 
 Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, float maxHealth, const std::string& name)
 	: Entity(texture, frameSize, hitbox, name), maxHealth(maxHealth), mHealth(maxHealth)
@@ -75,12 +76,12 @@ void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 
 	if (!invincible)
 	{
-		if(knockbackVelocity != sf::Vector2f())
+		if (knockbackVelocity != sf::Vector2f())
 			velocity = knockbackVelocity;
 
 		mActionState = ActionState::Hurt;
 		mActionTimer = hitstunDuration;
-	
+
 		// Divide damage by resistance.
 		damage /= mResistance;
 
@@ -115,7 +116,7 @@ void Pawn::executeAction(ActionID id)
 	// Can be removed in release.
 	if (mActionTimer > sf::Time::Zero && mActionState == ActionState::Hurt)
 	{
-		if(!mExecuteActionMessagePrinted)
+		if (!mExecuteActionMessagePrinted)
 		{
 			std::cout << "Pawn named " << name << " is hitstun.\nCouldn't execute action.\n";
 			mExecuteActionMessagePrinted = true;
@@ -131,10 +132,19 @@ void Pawn::executeAction(ActionID id)
 void Pawn::updateCurrent(sf::Time dt)
 {
 	mExecutedAction = std::nullopt;
+<<<<<<< HEAD
 	
 	// Action handling is disabled if the timer isn't zero.
 	if (mActionTimer <= sf::Time::Zero)
 		handleActions();
+=======
+
+	if (mActionTimer <= sf::Time::Zero)
+	{
+		if (isAlive())
+			handleActions();
+	}
+>>>>>>> a71488284b9a41def421777989223b1d324335f8
 	else
 		mActionTimer -= (dt < mActionTimer) ? dt : mActionTimer;
 	
@@ -204,7 +214,11 @@ void Pawn::updateActionState()
 // TEST ENTITY FUNCTIONS
 
 TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox)
+<<<<<<< HEAD
 	: Pawn(texture, frameSize, hitbox, 0, DEFAULT_STRING.data())
+=======
+	: Pawn(texture, frameSize, hitbox, sf::Time::Zero, 100.f, DEFAULT_STRING.data())
+>>>>>>> a71488284b9a41def421777989223b1d324335f8
 {
 	collisionGroup = CollisionGroup::Player;
 
@@ -221,7 +235,7 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 			mActionState = ActionState::Moving;
 		}
 	);
-	addAction(ActionID::MoveRight, [this]() 
+	addAction(ActionID::MoveRight, [this]()
 		{
 			acceleration.x = 4000.f;
 			setFacingDirection(1);
@@ -229,6 +243,7 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 		}
 	);
 	addAction(ActionID::Jump, [this]() {
+<<<<<<< HEAD
 			velocity.y = -properties.jumpingSpeed;
 			mActionState = ActionState::Moving;
 		}
@@ -236,6 +251,15 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 	addAction(ActionID::Attack, [this]() {
 			acceleration.x = 0;
 			mActionState = ActionState::Attacking;
+=======
+		velocity.y = -properties.jumpingSpeed;
+		actionState = ActionState::Moving;
+		}
+	);
+	addAction(ActionID::Attack, [this]() {
+		acceleration.x = 0;
+		actionState = ActionState::Attacking;
+>>>>>>> a71488284b9a41def421777989223b1d324335f8
 		}
 	);
 }
@@ -247,7 +271,7 @@ Pawn::Type TestEntity::getType() const
 
 void TestEntity::updateCurrent(sf::Time dt)
 {
-	if(isGrounded())
+	if (isGrounded())
 		acceleration.x = 0.f;
 
 	Pawn::updateCurrent(dt);
@@ -293,13 +317,25 @@ void TestEntity::updateAnimations()
 	// Non-Looping animations
 	if (mActionState == ActionState::Attacking)
 	{
-		if ((getAnimationClip<TestAnimID>() == TestAnimID::Attack3 && isAnimationFinished())|| isAnimationLooping())
+		if ((getAnimationClip<TestAnimID>() == TestAnimID::Attack3 && isAnimationFinished()) || isAnimationLooping())
+		{
 			playAnimation(TestAnimID::Attack1, true);
+			mDamagebox = { { 53.f, 33.f },{ 48.f, 20.f } };
+			mDamageFrames = { 3, 4, 5 };
+		}
 
 		if (getAnimationClip<TestAnimID>() == TestAnimID::Attack1 && isAnimationFinished())
+		{
 			playAnimation(TestAnimID::Attack2, true);
+			mDamagebox = { { 41.f, 16.f },{ 46.f, 48.f } };
+			mDamageFrames = { 3, 4 };
+		}
 
 		if (getAnimationClip<TestAnimID>() == TestAnimID::Attack2 && isAnimationFinished())
+		{
 			playAnimation(TestAnimID::Attack3, true);
+			mDamagebox = { { 25.f, 7.f },{ 62.f, 49.f } };
+			mDamageFrames = { 3, 4, 5 };
+		}
 	}
 }
