@@ -147,8 +147,8 @@ void Room::buildScene(RoomData& data)
 
 	// Filler
 	auto filler = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::BackgroundFiller));
-	filler->setPosition({ -400, -400 });
-	filler->setScale({ 2.f, 2.f });
+	filler->setPosition({ -600, -600 });
+	filler->setScale({ 2.5f, 2.5f });
 	filler->setTextureRect({ { 0, 0 },{ 1600, 1600 } });
 	filler->setColor(sf::Color(40, 40, 40));
 	mSceneLayers[Background]->attachChild(std::move(filler));
@@ -171,16 +171,15 @@ void Room::buildScene(RoomData& data)
 	// Test entity
 	auto testEntity = std::make_unique<TestEntity>(mTextureManager.get(TextureID::Player), PLAYER_FRAME_SIZE, PLAYER_HITBOX);
 	testEntity->setPosition(mPlayerSpawn);
-	testEntity->setScale({ 3.f, 3.f });
-
+	testEntity->setScale({ 4.f, 4.f });
 	mTestEntity = testEntity.get();
 	mEntities.push_back(testEntity.get());
 	mSceneLayers[Player]->attachChild(std::move(testEntity));
 
 	// Test enemy
-	auto testEnemy = std::make_unique<TestEnemy>(mTextureManager.get(TextureID::Knight), mTestEntity);
-	testEnemy->setPosition({1400.f, 200.f});
-	testEnemy->setScale({ 2.5f, 2.5f });
+	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mTestEntity);
+	testEnemy->setPosition({1400.f, 1000.f});
+	testEnemy->setScale({ 3.f, 3.f });
 	mEntities.push_back(testEnemy.get());
 	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
 

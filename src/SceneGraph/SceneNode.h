@@ -72,7 +72,7 @@ public:
 
 private:
 	virtual void beginPlayCurrent();
-	virtual void beginPlayChildren();
+	void beginPlayChildren();
 
 	// Should be overridden for individual updates in derived classes; invoke it through update().
 	virtual void updateCurrent(sf::Time dt);
@@ -93,7 +93,6 @@ public:
 
 	// Every node belongs to a collision group, every group has a collision type.
 	CollisionGroup collisionGroup = CollisionGroup::DefaultNode;
-
 
 private:
 	const unsigned int mID;

@@ -35,6 +35,7 @@ World::World(sf::RenderWindow& window, const TextureManager& textureManager)
 	mTextureManager(textureManager),
 	mRoom(window, textureManager, makeTestRoomData(textureManager))
 {
+	mWorldView.zoom(1.75f);
 }
 
 void World::processEvents(const sf::Event& event)
@@ -49,7 +50,7 @@ void World::update(sf::Time dt)
 
 void World::render()
 {
-	sf::Vector2f viewCenter = mRoom.getPlayerCenter() + sf::Vector2f(0.f, -150.f);
+	sf::Vector2f viewCenter = mRoom.getPlayerCenter() + sf::Vector2f(0.f, -250.f);
 	mWorldView.setCenter(viewCenter);
 
 	mWindow.setView(mWorldView);

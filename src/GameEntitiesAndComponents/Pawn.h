@@ -61,23 +61,6 @@ public:
 		Enemy,
 	};
 
-	// Action holds a function that gets called inside the execute action.
-	// This function describes the behaviour of the pawn when that action is executed.
-	using Action = std::function<void()>;
-
-	enum class ActionID
-	{
-		MoveLeft,
-		MoveRight,
-		Jump,
-		Slide,
-		Attack
-	};
-
-	enum class ActionState;
-
-	enum class StateExitCondition;
-
 	// Returns the type of the pawn, it must be overridden for every derived class.
 	virtual Type getType() const = 0;
 
@@ -86,15 +69,15 @@ public:
 		const sf::Texture& texture, 
 		sf::Vector2i frameSize, 
 		sf::FloatRect hitbox, 
-		sf::Time hitstunDuration, 
 		float maxHealth,  
 		const std::string& name
 	);
 
 	virtual ~Pawn() = default;
 
-	// Returns the ID of the executed action in this game tick. Returns std::nullopt if no action was executed.
-	std::optional<ActionID> getExecutedAction() const;
+	/*===========================================
+	*			HEALTH AND RESISTANCE
+	===========================================*/
 
 	// Returns the pawn's health.
 	float getHealth() const;
@@ -108,29 +91,70 @@ public:
 	// It increases health by heal amount, it reduces it if healAmount is negative, it enforces the 0 <= health <= max health rule.
 	void heal(float healAmount);
 
-	// Returns the damagebox of the pawn.
-	sf::FloatRect getDamagebox() const;
-	
-	// Returns the active frames of the damagebox if attacking.
-	const std::vector<int>& getDamageFrames() const;
-
 	// Returns the pawn's resistance to damage.
 	float getResistance() const;
 
 	// Sets the pawn's resistance to damage.
 	void setResistance(float resistance);
 
-	// Makes pawn take damage. Knocks back the pawn by replacing its speed with knockbackVelocity if it isn't a zero vector.
-	virtual void takeDamage(float damage, sf::Vector2f knockbackVelocity = sf::Vector2f());
+	/*===========================================
+	*				 ATTACKING
+	===========================================*/
+
+	// Returns the damagebox of the pawn.
+	sf::FloatRect getDamagebox() const;
+	
+	// Returns the active frames of the damagebox if attacking.
+	const std::vector<int>& getDamageFrames() const;
 
 	// Called when the pawn's damagebox collides with a pawn of different type.
 	void onHit(Pawn& other);
 
+	// Makes pawn take damage. Knocks back the pawn by replacing its speed with knockbackVelocity if it isn't a zero vector.
+	virtual void takeDamage(float damage, sf::Vector2f knockbackVelocity = sf::Vector2f());
+
+	// Returns true if attack cooldown is zero.
+	bool canAttack() const;
+
+	// Sets cooldown timer to cooldown duration.
+	void resetCooldown();
+
+	/*===========================================
+	*			   ACTION STATES
+	===========================================*/
+	
+	// Action holds a function that gets called inside the execute action.
+	// This function describes the behaviour of the pawn when that action is executed.
+	using Action = std::function<void()>;
+
+	enum class ActionID
+	{
+		MoveLeft,
+		MoveRight,
+		Jump,
+		Slide,
+		Attack
+	};
+
+	enum class ActionState
+	{
+		Idle,
+		Moving,
+		Sliding,
+		Jumping,
+		Falling,
+		Attacking,
+		Hurt,
+		Dead
+	};
+
+	ActionState getActionState() const;
+
+	// Returns the ID of the executed action in this game tick. Returns std::nullopt if no action was executed.
+	std::optional<ActionID> getExecutedAction() const;
+
 	// Executes the action of the corresponding action ID.
 	void executeAction(ActionID id);
-
-	// Returns the state's exit condition.
-	StateExitCondition getExitCondition(ActionState state);
 
 	// Updates the entity. Call Pawn::updateCurrent in derived classes if overridden.
 	virtual void updateCurrent(sf::Time dt) override;
@@ -142,34 +166,9 @@ protected:
 	// Adds the action to the map and makes the ID its key.
 	void addAction(ActionID id, Action action);
 
-	/*===========================================
-	*				PAWN STATES
-	===========================================*/
-
-public:
-
-	enum class ActionState
-	{
-		Idle,
-		Moving,
-		Rolling,
-		Jumping,
-		Falling,
-		Attacking,
-		Hurt,
-		Dead
-	};
-
-	enum class StateExitCondition
-	{
-		Null,				// For Idle
-		WhenActionStops,	// For Moving
-		WhenCounterStops,	// For Hurt
-		WhenAnimationStops, // For Rolling, Attacking
-		Conditional			// For Jumping, Falling, and use with another condition, like mGrounded.
-	};
-
-	ActionState actionState = ActionState::Idle;
+private:
+	// Updates the action state.
+	void updateActionState();
 
 /*==================================================================
 *							MEMBER DATA
@@ -190,6 +189,8 @@ public:
 	bool invincible = false;
 
 protected:
+	// Action State defines what action is being taken
+	ActionState mActionState = ActionState::Idle;
 	// The damage box causes the pawn it collides with to take damage.
 	// It should only be active in fitting frames, not the whole animation.
 	sf::FloatRect mDamagebox;
@@ -212,7 +213,8 @@ private:
 	float mResistance = 1;
 	// The timer that counts down hitstun.
 	sf::Time mActionTimer = sf::Time::Zero;
-
+	// The timer that counts down attack cooldown.
+	sf::Time mCooldownTimer = sf::Time::Zero;
 	// Map that stores every action while assigning a key to it.
 	std::unordered_map<ActionID, Action> mActions;
 

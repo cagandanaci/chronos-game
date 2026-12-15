@@ -25,11 +25,12 @@ set(SOURCES
     src/Application/Application.cpp
     
     src/GameEntitiesAndComponents/AnimationComponent.cpp
-    src/GameEntitiesAndComponents/Enemy.cpp
     src/GameEntitiesAndComponents/Entity.cpp
     src/GameEntitiesAndComponents/Pawn.cpp
     src/GameEntitiesAndComponents/Projectile.cpp
     src/GameEntitiesAndComponents/ProjectileComponent.cpp
+    src/GameEntitiesAndComponents/Enemies/Enemy.cpp
+    src/GameEntitiesAndComponents/Enemies/Knight.cpp
 
     src/GUI/GUI_Bar.cpp
     src/GUI/GUI_Button.cpp
@@ -57,6 +58,7 @@ target_include_directories(main PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/src/Application
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GameEntitiesAndComponents
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/GameEntitiesAndComponents/Enemies
     ${CMAKE_CURRENT_SOURCE_DIR}/src/GUI
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ResourceManagement
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SceneGraph

@@ -52,7 +52,10 @@ public:
 	bool isGrounded() const;
 	// Returns true if entity is moving.
 	bool isMoving() const;
-	
+
+	float getAirAccelerationFactor() const;
+	void setAirAccelerationFactor(float factor);
+
 private:
 
 	// Updates the physics of entities at every game tick.
@@ -170,6 +173,9 @@ private:
 	sf::FloatRect mHitbox;
 	// Animation component that allows the animations for entities.
 	AnimationComponent mAnimationComp;
+
+	// Acceleration is multiplied by this value while entity is in air.
+	float mAirAccelerationFactor = 0.6f;
 
 	// Set this value for every derived class. Entity is not responsible for setting it.
 	// This value can only be either 1.f or -1.f.

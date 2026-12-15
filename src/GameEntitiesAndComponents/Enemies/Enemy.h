@@ -22,7 +22,6 @@ public:
 		sf::Vector2i frameSize,
 		sf::FloatRect hitbox,
 		sf::Vector2f zoneOrigin,
-		sf::Time hitstunDuration = DEFAULT_ENEMY_HITSTUN_DURATION,
 		float maxHealth = 100.f,
 		const std::string& name = DEFAULT_STRING.data()
 	);
@@ -40,7 +39,7 @@ public:
 	BehaviorState getBehavior() const;
 
 	// Returns true if enemy is in patrol zone.
-	bool isInPatrolZone() const;;
+	bool isInPatrolZone() const;
 
 	// Sets the zone origin, moves all the zones accordingly with that origin as their center.
 	void setZoneOrigin(sf::Vector2f origin);
@@ -63,19 +62,23 @@ public:
 	// either Aggro or Patrol depending on if it's in Pursuit Zone or not.
 	sf::FloatRect getAttackZone() const;
 
-	// Returns true if player is in the zone.
-	bool isPlayerInZone(sf::FloatRect zone) const;
+	// Returns true if player in the direction enemy is facing towards and if player is in the zone.
+	bool isPlayerInSight(sf::FloatRect zone) const;
 
 	// Updates the entity. Call Pawn::updateCurrent in derived classes if overridden.
 	virtual void updateCurrent(sf::Time dt) override;
 
 private:
-	void beginPlayCurrent() override;
+
+	// Returns true if player is in the zone.
+	bool isPlayerInZone(sf::FloatRect zone) const;
+
+	virtual void beginPlayCurrent() override;
 
 	// Updates the behavior of the enemy.
 	void updateBehavior();
 
-	void handleActions();
+	virtual void handleActions() override;
 
 /*==================================================================
 *							MEMBER DATA
@@ -108,31 +111,4 @@ private:
 	sf::FloatRect mAttackZone = DEFAULT_ENEMY_ATTACK_ZONE;
 
 	const Player* mPlayer;
-};
-
-class TestEnemy : public Enemy
-{
-public:
-	TestEnemy(
-		const sf::Texture& texture,
-		const Player* player,
-		sf::Vector2i frameSize = { 128, 128 },
-		sf::FloatRect hitbox = { { 20.f, 65.f }, { 30.f, 63.f } },
-		sf::Vector2f zoneOrigin = { 25.f, 68.f },
-		sf::Time hitstunDuration = DEFAULT_ENEMY_HITSTUN_DURATION,
-		float maxHealth = 100.f,
-		const std::string& name = DEFAULT_STRING.data()
-	);
-	virtual ~TestEnemy() = default;
-
-	enum class AnimID
-	{
-		Walk,
-		Attack,
-		Hurt,
-		Dead
-	};
-
-private:
-	virtual void updateAnimations() override;
 };

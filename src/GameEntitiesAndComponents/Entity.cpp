@@ -89,7 +89,7 @@ void Entity::updatePhysics(sf::Time dt)
 {
 	float deltaTime = dt.asSeconds();
 
-	velocity += acceleration * deltaTime;
+	velocity += acceleration * deltaTime * (isGrounded() ? 1.f : mAirAccelerationFactor);
 
 	if (properties.gravityEnabled && !mGrounded)
 		velocity.y += GRAVITY * deltaTime;
@@ -142,6 +142,17 @@ void Entity::limitPhysics()
 			0.f,
 			properties.maxTerminalSpeed
 		);
+}
+
+float Entity::getAirAccelerationFactor() const
+{
+	return mAirAccelerationFactor;
+}
+
+void Entity::setAirAccelerationFactor(float factor)
+{
+	assert(factor > 0.f && "Air Acceleration Factor must be positive.");
+	mAirAccelerationFactor = factor;
 }
 
 void Entity::pauseAnimation()

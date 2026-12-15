@@ -3,7 +3,7 @@
 #include "ResourceManager.h"
 #include "SpriteNode.h"
 #include "Pawn.h"
-#include "Enemy.h"
+#include "Knight.h"
 
 // TODO(Bedirhan): Add collision detection for pawn's damageboxes.
 
