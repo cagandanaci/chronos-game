@@ -1,4 +1,5 @@
 #include "Pawn.h"
+#include "Constants.h"
 
 Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, sf::Time hitstunDuration, float maxHealth, const std::string& name)
 	: Entity(texture, frameSize, hitbox, name), hitstunDuration(hitstunDuration), maxHealth(maxHealth), mHealth(maxHealth)
@@ -60,12 +61,12 @@ void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 
 	if (!invincible)
 	{
-		if(knockbackVelocity != sf::Vector2f())
+		if (knockbackVelocity != sf::Vector2f())
 			velocity = knockbackVelocity;
 
 		actionState = ActionState::Hurt;
 		mActionTimer = hitstunDuration;
-	
+
 		// Divide damage by resistance.
 		damage /= mResistance;
 
@@ -96,7 +97,7 @@ void Pawn::executeAction(ActionID id)
 	// Can be removed in release.
 	if (mActionTimer > sf::Time::Zero && actionState == ActionState::Hurt)
 	{
-		if(!mExecuteActionMessagePrinted)
+		if (!mExecuteActionMessagePrinted)
 		{
 			std::cout << "Pawn named " << name << " is hitstun.\nCouldn't execute action.\n";
 			mExecuteActionMessagePrinted = true;
@@ -147,10 +148,11 @@ Pawn::StateExitCondition Pawn::getExitCondition(ActionState state)
 void Pawn::updateCurrent(sf::Time dt)
 {
 	mExecutedAction = std::nullopt;
-	
+
 	if (mActionTimer <= sf::Time::Zero)
 	{
-		handleActions();
+		if (isAlive())
+			handleActions();
 	}
 	else
 	{
@@ -175,7 +177,7 @@ void Pawn::addAction(ActionID id, Action action)
 // TEST ENTITY FUNCTIONS
 
 TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox)
-	: Pawn(texture, frameSize, hitbox, sf::Time::Zero, 0, DEFAULT_STRING.data())
+	: Pawn(texture, frameSize, hitbox, sf::Time::Zero, 100.f, DEFAULT_STRING.data())
 {
 	collisionGroup = CollisionGroup::Player;
 
@@ -192,7 +194,7 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 			actionState = ActionState::Moving;
 		}
 	);
-	addAction(ActionID::MoveRight, [this]() 
+	addAction(ActionID::MoveRight, [this]()
 		{
 			acceleration.x = 4000.f;
 			setFacingDirection(1);
@@ -200,13 +202,13 @@ TestEntity::TestEntity(const sf::Texture& texture, sf::Vector2i frameSize, sf::F
 		}
 	);
 	addAction(ActionID::Jump, [this]() {
-			velocity.y = -properties.jumpingSpeed;
-			actionState = ActionState::Moving;
+		velocity.y = -properties.jumpingSpeed;
+		actionState = ActionState::Moving;
 		}
 	);
 	addAction(ActionID::Attack, [this]() {
-			acceleration.x = 0;
-			actionState = ActionState::Attacking;
+		acceleration.x = 0;
+		actionState = ActionState::Attacking;
 		}
 	);
 }
@@ -218,7 +220,7 @@ Pawn::Type TestEntity::getType() const
 
 void TestEntity::updateCurrent(sf::Time dt)
 {
-	if(isGrounded())
+	if (isGrounded())
 		acceleration.x = 0.f;
 
 	Pawn::updateCurrent(dt);
@@ -273,13 +275,25 @@ void TestEntity::updateAnimations()
 	// Non-Looping animations
 	if (actionState == ActionState::Attacking)
 	{
-		if ((getAnimationClip<TestAnimID>() == TestAnimID::Attack3 && isAnimationFinished())|| isAnimationLooping())
+		if ((getAnimationClip<TestAnimID>() == TestAnimID::Attack3 && isAnimationFinished()) || isAnimationLooping())
+		{
 			playAnimation(TestAnimID::Attack1, true);
+			mDamagebox = { { 53.f, 33.f },{ 48.f, 20.f } };
+			mDamageFrames = { 3, 4, 5 };
+		}
 
 		if (getAnimationClip<TestAnimID>() == TestAnimID::Attack1 && isAnimationFinished())
+		{
 			playAnimation(TestAnimID::Attack2, true);
+			mDamagebox = { { 41.f, 16.f },{ 46.f, 48.f } };
+			mDamageFrames = { 3, 4 };
+		}
 
 		if (getAnimationClip<TestAnimID>() == TestAnimID::Attack2 && isAnimationFinished())
+		{
 			playAnimation(TestAnimID::Attack3, true);
+			mDamagebox = { { 25.f, 7.f },{ 62.f, 49.f } };
+			mDamageFrames = { 3, 4, 5 };
+		}
 	}
 }

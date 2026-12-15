@@ -10,13 +10,13 @@ namespace
 }
 
 Enemy::Enemy(
-	const sf::Texture& texture, 
+	const sf::Texture& texture,
 	const Player* player,
 	sf::Vector2i frameSize,
 	sf::FloatRect hitbox,
 	sf::Vector2f zoneOrigin,
-	sf::Time hitstunDuration, 
-	float maxHealth, 
+	sf::Time hitstunDuration,
+	float maxHealth,
 	const std::string& name
 )
 	: Pawn(texture, frameSize, hitbox, hitstunDuration, maxHealth, name),
@@ -27,18 +27,18 @@ Enemy::Enemy(
 	properties.maxMovementSpeed = DEFAULT_ENEMY_MOVEMENT_SPEED;
 
 	addAction(ActionID::MoveLeft, [this]() {
-			actionState = ActionState::Moving;
-			velocity.x = -properties.maxMovementSpeed;
+		actionState = ActionState::Moving;
+		velocity.x = -properties.maxMovementSpeed;
 		}
 	);
 	addAction(ActionID::MoveRight, [this]() {
-			actionState = ActionState::Moving;
-			velocity.x = properties.maxMovementSpeed;
+		actionState = ActionState::Moving;
+		velocity.x = properties.maxMovementSpeed;
 		}
 	);
 	addAction(ActionID::Attack, [this]() {
-			actionState = ActionState::Attacking;
-			velocity.x = 0;
+		actionState = ActionState::Attacking;
+		velocity.x = 0;
 		}
 	);
 }
@@ -73,7 +73,7 @@ bool Enemy::isInPatrolZone() const
 void Enemy::setZoneOrigin(sf::Vector2f origin)
 {
 	mZoneOrigin = origin;
-	
+
 	centerRectOn(mDetectionZone, mZoneOrigin);
 	centerRectOn(mPursuitZone, mZoneOrigin);
 	centerRectOn(mAttackZone, mZoneOrigin);
@@ -135,7 +135,6 @@ void Enemy::updateBehavior()
 {
 	if (mPlayer->actionState == ActionState::Dead)
 	{
-		mPlayer = nullptr;
 		if (isInPatrolZone())
 			mBehaviorState = BehaviorState::Patrol;
 		else
@@ -158,7 +157,7 @@ void Enemy::updateBehavior()
 		case BehaviorState::Aggro:
 			if (!isPlayerInZone(mPursuitZone))
 			{
-				if(isInPatrolZone())
+				if (isInPatrolZone())
 					mBehaviorState = BehaviorState::Patrol;
 				else
 					mBehaviorState = BehaviorState::Return;
@@ -224,15 +223,18 @@ void Enemy::handleActions()
 
 TestEnemy::TestEnemy(
 	const sf::Texture& texture,
-	const Player* player, 
-	sf::Vector2i frameSize, 
-	sf::FloatRect hitbox, 
+	const Player* player,
+	sf::Vector2i frameSize,
+	sf::FloatRect hitbox,
 	sf::Vector2f zoneOrigin,
-	sf::Time hitstunDuration, 
+	sf::Time hitstunDuration,
 	float maxHealth,
 	const std::string& name)
 	: Enemy(texture, player, frameSize, hitbox, zoneOrigin, hitstunDuration, maxHealth, name)
 {
+	mDamagebox = { { 26.f, 48.f },{ 86.f, 80.f } };
+	mDamageFrames = { 4 };
+
 	addAnimationClip(AnimID::Walk, AnimationClip(0, 8, sf::seconds(0.15f)), true);
 	addAnimationClip(AnimID::Attack, AnimationClip(1, 5, sf::seconds(0.1f), false));
 }
@@ -244,6 +246,6 @@ void TestEnemy::updateAnimations()
 
 	if (actionState == ActionState::Attacking)
 	{
-		playAnimation(AnimID::Attack);
+		playAnimation(AnimID::Attack, isAnimationFinished());
 	}
 }
