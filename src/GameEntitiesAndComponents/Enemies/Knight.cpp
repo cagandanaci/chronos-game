@@ -25,5 +25,5 @@ void Knight::updateAnimations()
 		playAnimation(AnimID::Attack);
 
 	if (getAnimationClip<AnimID>() == AnimID::Attack && isAnimationFinished())
-		resetCooldown();
+		resetAttackCooldown();
 }

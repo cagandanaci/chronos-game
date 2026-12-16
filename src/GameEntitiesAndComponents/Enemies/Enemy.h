@@ -44,23 +44,35 @@ public:
 	// Sets the zone origin, moves all the zones accordingly with that origin as their center.
 	void setZoneOrigin(sf::Vector2f origin);
 
+	// Sets the size of the detection zone. Code is asserted so that it will follow the rule:
+	// Attack Zone <= Detection Zone <= Ranged Zone < EngageZone
 	void setDetectionZoneSize(sf::Vector2f size);
-	void setPursuitZoneSize(sf::Vector2f size);
+	// Sets the size of the engage zone. Code is asserted so that it will follow the rule:
+	// Attack Zone <= Detection Zone <= Ranged Zone < EngageZone
+	void setEngagetZoneSize(sf::Vector2f size);
+	// Sets the size of the attack zone. Code is asserted so that it will follow the rule:
+	// Attack Zone <= Detection Zone <= Ranged Zone < EngageZone
 	void setAttackZoneSize(sf::Vector2f size);
+	// Sets the size of the ranged zone. Code is asserted so that it will follow the rule:
+	// Attack Zone <= Detection Zone <= Ranged Zone < EngageZone
+	void setRangedZoneSize(sf::Vector2f size);
+
+	// Returns the detection zone.
+	// If player is found in this zone while BehaviorState is Patrol, it becomes Engage.
+	sf::FloatRect getDetectionZone() const;
+	// Returns the pursuit zone.
+	// If player can't be found in this zone while enemy's BehaviorState is Engage, it becomes Patrol.
+	sf::FloatRect getEngagetZone() const;
+	// Returns the attack zone.
+	// When player enters this zone it enters Attack state, and enters 
+	// either Engage or Patrol depending on if it's in Engage Zone or not.
+	sf::FloatRect getAttackZone() const;
+	// Returns the ranged zone.
+	// While player is in this zone, if rangedEnabled is true, enemy attacks player with projectiles.
+	sf::FloatRect getRangedZone() const;
 
 	// Returns the zone entered in the argument transformed with Enemy's world transform.
 	sf::FloatRect getZoneInWorld(sf::FloatRect zone) const;
-
-	// Returns the detection zone.
-	// If player is found in this zone while BehaviorState is Patrol, it becomes Aggro.
-	sf::FloatRect getDetectionZone() const;
-	// Returns the pursuit zone.
-	// If player can't be found in this zone while enemy's BehaviorState is Aggro, it becomes Patrol.
-	sf::FloatRect getPursuitZone() const;
-	// Returns the attack zone.
-	// When player enters this zone it enters Attack state, and enters 
-	// either Aggro or Patrol depending on if it's in Pursuit Zone or not.
-	sf::FloatRect getAttackZone() const;
 
 	// Returns true if player in the direction enemy is facing towards and if player is in the zone.
 	bool isPlayerInSight(sf::FloatRect zone) const;
@@ -69,6 +81,9 @@ public:
 	virtual void updateCurrent(sf::Time dt) override;
 
 private:
+	// Asserts the zone rule on both axes: Attack Zone <= Detection Zone <= Ranged Zone < Engage Zone.
+	// Called in beginPlayCurrent and in every zone size setter.
+	void assertZoneRule() const;
 
 	// Returns true if player is in the zone.
 	bool isPlayerInZone(sf::FloatRect zone) const;
@@ -87,8 +102,12 @@ private:
 public:
 	// Enum class that defines the behavior states.
 	// (RangedAttack is only for some enemies and its relation to other states is TBD)
-	enum class BehaviorState { Patrol, Return, Aggro, Attack, RangedAttack };
+	enum class BehaviorState { Patrol, Engage, Attack, RangedAttack };
 
+	// Allows the enemy to attack at close range if the player is in attack zone.
+	bool meleeEnabled = true;
+	// Allows the enemy to shoot projectiles if player is in sight and in ranged zone.
+	bool rangedEnabled = false;
 	// The position of enemy patrol zone's center. It's initialized to enemy's spawn position.
 	float patrolCenter;
 	// The radius of enemy patrol zone.
@@ -101,14 +120,18 @@ private:
 	// The center of all zones enemy uses for its AI. It uses local coordinates.
 	sf::Vector2f mZoneOrigin;
 
-	// If player is found in this zone while BehaviorState is Patrol, it becomes Aggro.
+	// If player is found in this zone while BehaviorState is Patrol, it becomes Engage.
 	sf::FloatRect mDetectionZone = DEFAULT_ENEMY_DETECTION_ZONE;
-	// If player can't be found in this zone while enemy's BehaviorState is Aggro, 
+	// If player can't be found in this zone while enemy's BehaviorState is Engage, 
 	// it becomes Patrol if Enemy is in Patrol Area, and Return otherwise.
-	sf::FloatRect mPursuitZone = DEFAULT_ENEMY_PURSUIT_ZONE;
+	sf::FloatRect mEngageZone = DEFAULT_ENEMY_ENGAGE_ZONE;
 	// When player enters this zone it enters Attack state, and enters 
-	// either Aggro or Patrol depending on if it's in Pursuit Zone or not.
+	// either Engage or Patrol depending on if it's in Engage Zone or not.
 	sf::FloatRect mAttackZone = DEFAULT_ENEMY_ATTACK_ZONE;
+	// While player is in this zone, if enemy's rangedEnabled is true, 
+	// enemy attacks player with projectiles.
+	sf::FloatRect mRangedZone = DEFAULT_ENEMY_RANGED_ZONE;
 
+	// The pointer to the player for enemy to track its movement.
 	const Player* mPlayer;
 };

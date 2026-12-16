@@ -42,7 +42,7 @@ bool Pawn::canAttack() const
 	return mCooldownTimer == sf::Time::Zero;
 }
 
-void Pawn::resetCooldown()
+void Pawn::resetAttackCooldown()
 {
 	mCooldownTimer = attackCooldown;
 }
@@ -106,6 +106,13 @@ void Pawn::onHit(Pawn& other, bool isDamageboxHit)
 		if (foundInHitList != mHitListPerSwing.end())
 			return;
 	}
+	else
+	{
+		if (mCooldownTimer != sf::Time::Zero)
+			return;
+
+		mCooldownTimer = mContactCooldown;
+	}
 
 	// knockbackVelocity is set for a right-facing pawn, so its x is flipped when facing left.
 	other.takeDamage(damage, { knockbackVelocity.x * getFacingDirection(), knockbackVelocity.y });
@@ -117,17 +124,15 @@ void Pawn::executeAction(ActionID id)
 	auto found = mActions.find(id);
 	assert(found != mActions.end() && "No action with corresponding ID.");
 
-	// Can be removed in release.
+#ifndef _DEBUG
+
 	if (mActionTimer > sf::Time::Zero && mActionState == ActionState::Hurt)
 	{
-		if (!mExecuteActionMessagePrinted)
-		{
-			std::cout << "Pawn named " << name << " is hitstun.\nCouldn't execute action.\n";
-			mExecuteActionMessagePrinted = true;
-		}
-		return;
+		setColor(sf::Color::Green);
+		DEBUG_LOG_ONCE("Pawn named " << name << " is hitstun.\nCouldn't execute action.\n")
 	}
-	mExecuteActionMessagePrinted = false;
+
+#endif // !_DEBUG
 
 	mExecutedAction = id;
 	found->second();
@@ -200,6 +205,11 @@ void Pawn::updateActionState()
 			mActionState = ActionState::Idle;
 
 		break;
+	case ActionState::Firing:
+		if (isAnimationFinished())
+			mActionState = ActionState::Idle;
+
+		break;
 	case ActionState::Hurt:
 		if (mActionTimer == sf::Time::Zero)
 			mActionState = ActionState::Idle;
@@ -221,6 +231,7 @@ TestEntity::TestEntity(const sf::Texture& texture)
 	addAnimationClip(TestAnimID::Attack1, AnimationClip(8, 7, sf::seconds(0.065f), false));
 	addAnimationClip(TestAnimID::Attack2, AnimationClip(9, 8, sf::seconds(0.065f), false));
 	addAnimationClip(TestAnimID::Attack3, AnimationClip(10, 9, sf::seconds(0.065f), false));
+	addAnimationClip(TestAnimID::Dead, AnimationClip(12, 13, sf::seconds(0.1f), false));
 
 	addAction(ActionID::MoveLeft, [this]()
 		{
@@ -322,4 +333,6 @@ void TestEntity::updateAnimations()
 			mDamageFrames = { 3, 4, 5 };
 		}
 	}
+	if (mActionState == ActionState::Dead)
+		playAnimation(TestAnimID::Dead);
 }

@@ -30,9 +30,10 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::HealthBarFrame, "assets/textures/gui/health-bar-frame.png");
 	mTextureManager.load(TextureID::HealthBarInside, "assets/textures/gui/health-bar-inside.png");
 
-	mTextureManager.load(TextureID::Background, "assets/textures/background/room1.png");
-	mTextureManager.load(TextureID::BackgroundFiller, "assets/textures/background/filler-background.png");
-	mTextureManager.get(TextureID::BackgroundFiller).setRepeated(true);
+	mTextureManager.load(TextureID::Room1Background, "assets/textures/background/room1.png");
+	mTextureManager.get(TextureID::Room1Background).setRepeated(true);
+	mTextureManager.load(TextureID::BackgroundFiller1, "assets/textures/background/filler-background1.png");
+	mTextureManager.get(TextureID::BackgroundFiller1).setRepeated(true);
 
 	// Textures loaded after this comment are temporary and will be changed.
 

@@ -71,6 +71,9 @@ private:
 
 public:
 
+	// Sets the color of the entity sprite.
+	void setColor(sf::Color color);
+
 	// Returns the facing direction. +1 is right, -1 is left.
 	float getFacingDirection() const;
 

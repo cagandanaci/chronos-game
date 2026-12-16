@@ -17,6 +17,13 @@
 // - Contact damage has its own onHit call now, with isDamageboxHit set to false.
 // - An enemy killed by the player's hit can't hit back in the same frame.
 
+// NEW: Rooms are now decided to have one background texture, whose bottom-left corner will be always positioned at 0,0.
+// And the four walls surrounding it won't be inside the room bounds.
+// For reference, the top-left corner of the floor should also be at 0,0.
+
+// Room 1 background texture is repeated now. Scale its bounds size horizontally by a factor of four to make the room larger.
+// Add two platforms to experiment with jumping.
+
 /*
 *===============================================================
 *						ROOM DATA STRUCT

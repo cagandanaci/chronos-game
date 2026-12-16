@@ -26,8 +26,8 @@ enum class TextureID
 	BlackTexture,
 
 	MenuBackground,
-	Background,
-	BackgroundFiller,
+	Room1Background,
+	BackgroundFiller1,
 	
 	Player,
 	Knight,

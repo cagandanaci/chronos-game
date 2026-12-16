@@ -25,4 +25,5 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/System.hpp>
 
+#include "Debug.h"
 #include "Constants.h"

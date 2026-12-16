@@ -49,6 +49,7 @@ void Enemy::beginPlayCurrent()
 {
 	patrolCenter = getPosition().x;
 	setZoneOrigin(mZoneOrigin);
+	assertZoneRule();
 }
 
 Pawn::Type Enemy::getType() const
@@ -81,26 +82,37 @@ void Enemy::setZoneOrigin(sf::Vector2f origin)
 	mZoneOrigin = origin;
 
 	centerRectOn(mDetectionZone, mZoneOrigin);
-	centerRectOn(mPursuitZone, mZoneOrigin);
+	centerRectOn(mEngageZone, mZoneOrigin);
 	centerRectOn(mAttackZone, mZoneOrigin);
+	centerRectOn(mRangedZone, mZoneOrigin);
 }
 
 void Enemy::setDetectionZoneSize(sf::Vector2f size)
 {
 	mDetectionZone.size = size;
 	centerRectOn(mDetectionZone, mZoneOrigin);
+	assertZoneRule();
 }
 
-void Enemy::setPursuitZoneSize(sf::Vector2f size)
+void Enemy::setEngagetZoneSize(sf::Vector2f size)
 {
-	mPursuitZone.size = size;
-	centerRectOn(mPursuitZone, mZoneOrigin);
+	mEngageZone.size = size;
+	centerRectOn(mEngageZone, mZoneOrigin);
+	assertZoneRule();
 }
 
 void Enemy::setAttackZoneSize(sf::Vector2f size)
 {
 	mAttackZone.size = size;
 	centerRectOn(mAttackZone, mZoneOrigin);
+	assertZoneRule();
+}
+
+void Enemy::setRangedZoneSize(sf::Vector2f size)
+{
+	mRangedZone.size = size;
+	centerRectOn(mRangedZone, mZoneOrigin);
+	assertZoneRule();
 }
 
 sf::FloatRect Enemy::getZoneInWorld(sf::FloatRect zone) const
@@ -115,14 +127,19 @@ sf::FloatRect Enemy::getDetectionZone() const
 	return mDetectionZone;
 }
 
-sf::FloatRect Enemy::getPursuitZone() const
+sf::FloatRect Enemy::getEngagetZone() const
 {
-	return mPursuitZone;
+	return mEngageZone;
 }
 
 sf::FloatRect Enemy::getAttackZone() const
 {
 	return mAttackZone;
+}
+
+sf::FloatRect Enemy::getRangedZone() const
+{
+	return mRangedZone;
 }
 
 bool Enemy::isPlayerInSight(sf::FloatRect zone) const
@@ -138,70 +155,85 @@ bool Enemy::isPlayerInZone(sf::FloatRect zone) const
 
 void Enemy::updateCurrent(sf::Time dt)
 {
-	updateBehavior();
+	if (isAlive())
+		updateBehavior();
 
 	Pawn::updateCurrent(dt);
+		
+#ifdef _DEBUG
+
+	if (!meleeEnabled && !rangedEnabled)
+	{
+		setColor(sf::Color::Green);
+		DEBUG_LOG_ONCE("Enemy can't attack melee or ranged!");
+	}
+
+#endif // _DEBUG
+
 }
 
 void Enemy::updateBehavior()
 {
-	if (!mPlayer)
+	if (!mPlayer || mPlayer->getActionState() == ActionState::Dead)
+	{
+		mBehaviorState = BehaviorState::Patrol;
 		return;
-
-	if (mPlayer->getActionState() == ActionState::Dead)
-	{
-		if (isInPatrolZone())
-			mBehaviorState = BehaviorState::Patrol;
-		else
-			mBehaviorState = BehaviorState::Return;
 	}
-	else
+
+	switch (mBehaviorState)
 	{
-		switch (mBehaviorState)
+	case BehaviorState::Patrol:
+		if (isPlayerInZone(mAttackZone) && meleeEnabled)
+			mBehaviorState = BehaviorState::Attack;
+
+		else if (isPlayerInSight(mDetectionZone))
 		{
-		case BehaviorState::Patrol:
-			if (isPlayerInSight(mDetectionZone))
-				mBehaviorState = BehaviorState::Aggro;
-
-			if (isPlayerInZone(mAttackZone))
-				mBehaviorState = BehaviorState::Attack;
-			break;
-		case BehaviorState::Return:
-			if (isInPatrolZone())
-				mBehaviorState = BehaviorState::Patrol;
-
-			if (isPlayerInZone(mAttackZone))
-				mBehaviorState = BehaviorState::Attack;
-
-			break;
-		case BehaviorState::Aggro:
-			if (!isPlayerInSight(mPursuitZone))
-			{
-				if (isInPatrolZone())
-					mBehaviorState = BehaviorState::Patrol;
-				else
-					mBehaviorState = BehaviorState::Return;
-			}
-
-			if (isPlayerInZone(mAttackZone))
-				mBehaviorState = BehaviorState::Attack;
-			break;
-		case BehaviorState::Attack:
-			if (!isPlayerInZone(mAttackZone) && mActionState != ActionState::Attacking)
-			{
-				if (isPlayerInSight(mPursuitZone))
-					mBehaviorState = BehaviorState::Aggro;
-				else if (isInPatrolZone())
-					mBehaviorState = BehaviorState::Patrol;
-				else
-					mBehaviorState = BehaviorState::Return;
-			}
-
-			break;
-		case BehaviorState::RangedAttack:
-			// TBD
-			break;
+			if (rangedEnabled)
+				mBehaviorState = BehaviorState::RangedAttack;
+			else
+				mBehaviorState = BehaviorState::Engage;
 		}
+
+		break;
+	case BehaviorState::Engage:
+		if (!isPlayerInZone(mEngageZone))
+			mBehaviorState = BehaviorState::Patrol;
+
+		else if (isPlayerInZone(mAttackZone) && meleeEnabled)
+			mBehaviorState = BehaviorState::Attack;
+
+		else if (isPlayerInSight(mRangedZone) && rangedEnabled)
+			mBehaviorState = BehaviorState::RangedAttack;
+
+		break;
+	case BehaviorState::Attack:
+		if (!isPlayerInZone(mAttackZone) && mActionState != ActionState::Attacking)
+		{
+			if (isPlayerInZone(mEngageZone))
+			{
+				if (isPlayerInSight(mRangedZone) && rangedEnabled)
+					mBehaviorState = BehaviorState::RangedAttack;
+				else
+					mBehaviorState = BehaviorState::Engage;
+			}
+			else
+				mBehaviorState = BehaviorState::Patrol;
+		}
+
+		break;
+	case BehaviorState::RangedAttack:
+		if (isPlayerInZone(mAttackZone) && meleeEnabled)
+			mBehaviorState = BehaviorState::Attack;
+
+		else if (!isPlayerInZone(mRangedZone) && mActionState != ActionState::Firing)
+		{
+			if (isPlayerInZone(mEngageZone))
+				mBehaviorState = BehaviorState::Engage;
+			else
+				mBehaviorState = BehaviorState::Patrol;
+		}
+
+		break;
 	}
 }
 
@@ -210,18 +242,14 @@ void Enemy::handleActions()
 	switch (mBehaviorState)
 	{
 	case BehaviorState::Patrol:
-		if (!isInPatrolZone())
-			flipFacing();
+	{	const float distance = patrolCenter - getPosition().x;
+		if (!isInPatrolZone() && getFacingDirection() * distance < 0)
+			flipFacing(); }
 
 		executeAction((getFacingDirection() == 1.f) ? ActionID::MoveRight : ActionID::MoveLeft);
 
 		break;
-	case BehaviorState::Return:
-		setFacingDirection(patrolCenter - getPosition().x);
-		executeAction((getFacingDirection() == 1.f) ? ActionID::MoveRight : ActionID::MoveLeft);
-
-		break;
-	case BehaviorState::Aggro:
+	case BehaviorState::Engage:
 		setFacingDirection(mPlayer->getPosition().x - getPosition().x);
 		executeAction((getFacingDirection() == 1.f) ? ActionID::MoveRight : ActionID::MoveLeft);
 
@@ -235,7 +263,20 @@ void Enemy::handleActions()
 
 		break;
 	case BehaviorState::RangedAttack:
-		// TBD
+		// TBD until projectile's and its component's fixes are commited.
 		break;
 	}
+}
+
+void Enemy::assertZoneRule() const
+{
+	assert((mAttackZone.size.x <= mDetectionZone.size.x &&
+		mDetectionZone.size.x <= mRangedZone.size.x &&
+		mRangedZone.size.x < mEngageZone.size.x) &&
+		"Enemy behavior zones' relations aren't consistent in horizontal axis with the rule: Attack Zone <= Detection Zone <= Ranged Zone < EngageZone");
+
+	assert((mAttackZone.size.y <= mDetectionZone.size.y &&
+		mDetectionZone.size.y <= mRangedZone.size.y &&
+		mRangedZone.size.y < mEngageZone.size.y) &&
+		"Enemy behavior zones' relations aren't consistent vertical axis with the rule: Attack Zone <= Detection Zone <= Ranged Zone < EngageZone");
 }

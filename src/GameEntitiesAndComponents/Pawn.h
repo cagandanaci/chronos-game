@@ -117,12 +117,13 @@ public:
 	bool canAttack() const;
 
 	// Sets cooldown timer to cooldown duration.
-	void resetCooldown();
+	void resetAttackCooldown();
 
 	/*===========================================
 	*			   ACTION STATES
 	===========================================*/
 	
+public:
 	// Action holds a function that gets called inside the execute action.
 	// This function describes the behaviour of the pawn when that action is executed.
 	using Action = std::function<void()>;
@@ -133,7 +134,8 @@ public:
 		MoveRight,
 		Jump,
 		Slide,
-		Attack
+		Attack,
+		Fire,
 	};
 
 	enum class ActionState
@@ -144,8 +146,9 @@ public:
 		Jumping,
 		Falling,
 		Attacking,
+		Firing,
 		Hurt,
-		Dead
+		Dead,
 	};
 
 	ActionState getActionState() const;
@@ -212,15 +215,14 @@ private:
 	float mHealth;
 	// The pawn's resistance to damage. Damage is divided by it in takeDamage.
 	float mResistance = 1;
+	// Contact damage cooldown.
+	sf::Time mContactCooldown = sf::seconds(1.f);
 	// The timer that counts down hitstun.
 	sf::Time mActionTimer = sf::Time::Zero;
 	// The timer that counts down attack cooldown.
 	sf::Time mCooldownTimer = sf::Time::Zero;
 	// Map that stores every action while assigning a key to it.
 	std::unordered_map<ActionID, Action> mActions;
-
-	// For debug
-	bool mExecuteActionMessagePrinted = false;
 };
 
 // AnimIDs that can be used are: Idle, Running, Attack1, Attack2, Attack3
@@ -245,6 +247,7 @@ enum class TestAnimID
 	Running,
 	Attack1,
 	Attack2,
-	Attack3
+	Attack3,
+	Dead
 };
 

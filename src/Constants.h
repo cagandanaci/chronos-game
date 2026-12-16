@@ -56,7 +56,7 @@ inline constexpr sf::Color BUTTON_TEXT_SELECTION_COLOR = sf::Color(120, 120, 120
 		  World
   ---------------------- */
 
-inline constexpr sf::Vector2f ROOM_1_PLAYER_SPAWN{ 200.f, 900.f };
+inline constexpr sf::Vector2f ROOM_1_PLAYER_SPAWN{ 300.f, -200.f };
 
 /* ---------------------
 		  Player
@@ -84,11 +84,13 @@ inline constexpr float DEFAULT_ENEMY_PATROL_RADIUS = 150.f;
 // Default detection zone.
 inline constexpr sf::FloatRect DEFAULT_ENEMY_DETECTION_ZONE{ { 0, 0 }, { 300.f, 150.f } };
 // Default pursuit zone.
-inline constexpr sf::FloatRect DEFAULT_ENEMY_PURSUIT_ZONE{ { 0, 0 }, { 550.f, 150.f } };
+inline constexpr sf::FloatRect DEFAULT_ENEMY_ENGAGE_ZONE{ { 0, 0 }, { 550.f, 200.f } };
 // Default attack zone.
 inline constexpr sf::FloatRect DEFAULT_ENEMY_ATTACK_ZONE{ { 0, 0 }, { 125, 150.f } };
+// Default ranged zone.
+inline constexpr sf::FloatRect DEFAULT_ENEMY_RANGED_ZONE{ { 0, 0 }, { 425, 150.f } };
 // Default enemy knockback velocity, given for a right-facing enemy.
-inline constexpr sf::Vector2f DEFAULT_ENEMY_KNOCKBACK_VELOCITY{ 800.f, -400.f };
+inline constexpr sf::Vector2f DEFAULT_ENEMY_KNOCKBACK_VELOCITY{ 1000.f, -500.f };
 
 /* ---------------------
 		  Knight

@@ -70,6 +70,11 @@ sf::Transform Entity::getSpriteTransform() const
 	return mSprite.getTransform();
 }
 
+void Entity::setColor(sf::Color color)
+{
+	mSprite.setColor(color);
+}
+
 float Entity::getFacingDirection() const
 {
 	return mFacingDirection;

@@ -8,8 +8,8 @@ namespace
 		RoomData data;
 
 		// The room is the size of the 2x scaled room background.
-		const sf::Vector2f backgroundSize = sf::Vector2f(textureManager.get(TextureID::Background).getSize()) * 2.f;
-		data.bounds = sf::FloatRect({ 0.f, 0.f }, backgroundSize);
+		const sf::Vector2f backgroundSize = sf::Vector2f(textureManager.get(TextureID::Room1Background).getSize()) * 2.f;
+		data.bounds = sf::FloatRect({ 0.f, -backgroundSize.y }, backgroundSize);
 		data.playerSpawn = ROOM_1_PLAYER_SPAWN;
 
 		// Transparent collidable platforms.
