@@ -6,26 +6,29 @@ Projectile::Projectile(
 	sf::Vector2i frameSize,
 	sf::FloatRect hitbox,
 	const AnimationClip& flyClip,
-	const Pawn* owner,
-	float damage,
+	OwnerType ownerType,
+	float direction,
 	float speed,
+	float damage,
 	const std::string& name)
 	: Entity(texture, frameSize, hitbox, name)
-	, mOwner(owner)
+	, mOwnerType(ownerType)
 	, mSpeed(speed)
 	, mDamage(damage)
 {
-	assert(owner != nullptr && "Projectile owner cannot be null.");
+	collisionGroup = CollisionGroup::Projectile;
 
 	properties.gravityEnabled = false;
 	properties.runningEnabled = false;
+	properties.groundDeceleration = 0.f;
+	properties.airDeceleration = 0.f;
 	properties.maxMovementSpeed = mSpeed;
 
-	float direction = mOwner->getFacingDirection();
 	setFacingDirection(direction);
+	float normalizedDir = getFacingDirection();
 
-	acceleration = sf::Vector2f();
-	velocity = sf::Vector2f(direction * mSpeed, 0.f);
+	acceleration = sf::Vector2f(0.f, 0.f);
+	velocity = sf::Vector2f(normalizedDir * mSpeed, 0.f);
 
 	addAnimationClip(AnimID::Fly, flyClip, true);
 }
@@ -34,8 +37,25 @@ void Projectile::onCollision(const SceneNode& other, CollisionSide side)
 {
 	Entity::onCollision(other, side);
 
-	if (&other == mOwner)
+	// Ignore non-physical trigger zones and other projectiles
+	if (other.collisionGroup == CollisionGroup::DetectionZone ||
+		other.collisionGroup == CollisionGroup::Projectile ||
+		other.collisionGroup == CollisionGroup::DefaultNode ||
+		other.collisionGroup == CollisionGroup::Animation)
+	{
 		return;
+	}
+
+	// Ignore collision with pawns of the same faction as the shooter
+	if (const auto* pawn = dynamic_cast<const Pawn*>(&other))
+	{
+		bool sameFaction =
+			(mOwnerType == OwnerType::Player && pawn->getType() == Pawn::Type::Player) ||
+			(mOwnerType == OwnerType::Enemy && pawn->getType() == Pawn::Type::Enemy);
+
+		if (sameFaction)
+			return;
+	}
 
 	mMarkedForRemoval = true;
 }
@@ -45,19 +65,14 @@ bool Projectile::isMarkedForRemoval() const
 	return mMarkedForRemoval;
 }
 
-void Projectile::markForRemoval()
-{
-	mMarkedForRemoval = true;
-}
-
 float Projectile::getDamage() const
 {
 	return mDamage;
 }
 
-const Pawn* Projectile::getOwner() const
+Projectile::OwnerType Projectile::getOwnerType() const
 {
-	return mOwner;
+	return mOwnerType;
 }
 
 void Projectile::updateAnimations()
