@@ -208,6 +208,23 @@ void Pawn::updateCurrent(sf::Time dt)
 	}
 }
 
+void Pawn::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
+{
+	if (drawDamagebox)
+	{
+		sf::RectangleShape damageboxShape(mDamagebox.size);
+		damageboxShape.setPosition(mDamagebox.position);
+		damageboxShape.setFillColor(sf::Color(255, 0, 0, 120));
+
+		// The damagebox is in the sprite's local space.
+		sf::RenderStates boxStates = states;
+		boxStates.transform *= getSpriteTransform();
+		target.draw(damageboxShape, boxStates);
+	}
+
+	Entity::drawCurrent(target, states);
+}
+
 void Pawn::addAction(ActionID id, Action action)
 {
 	auto found = mActions.find(id);

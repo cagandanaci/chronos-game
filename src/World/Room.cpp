@@ -214,10 +214,12 @@ void Room::buildScene(RoomData& data)
 	// Test entity
 	auto testEntity = std::make_unique<TestEntity>(mTextureManager.get(TextureID::Player));
 	testEntity->setPosition(mPlayerSpawn);
-	testEntity->setScale({ 4.f, 4.f });
+	testEntity->setScale({ 4.5f, 4.5f });
 	mTestEntity = testEntity.get();
+	mTestEntity->drawHitbox = false;
 	mEntities.push_back(testEntity.get());
 	mSceneLayers[Player]->attachChild(std::move(testEntity));
+	
 
 	// Test enemy
 	/*
@@ -230,7 +232,7 @@ void Room::buildScene(RoomData& data)
 
 	ProjectileData robotBullet{
 		&mTextureManager.get(TextureID::RobotBullet),
-		{ { 0, 0 }, { 3, 3 } },
+		{ { -1, -1 }, { 6, 6 } },
 		{ 4, 4 },
 		{ 4.f, 4.f },
 	};

@@ -8,7 +8,7 @@ Start Y Pos for Animation Index-I : Frame Height x I
 Frame Width  : 96.f
 Frame Height : 64.f
 
-Hitbox: pos = 46,27; size = 6,37
+Hitbox: pos = 46,22; size = 6,42
 
 Index-0  : Idle,		8 frames
 Index-1  : Running,		8 frames

@@ -237,6 +237,18 @@ void Entity::updateCurrent(sf::Time dt)
 
 void Entity::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
 {
+	if (drawHitbox)
+	{
+		sf::RectangleShape hitboxShape(mHitbox.size);
+		hitboxShape.setPosition(mHitbox.position);
+		hitboxShape.setFillColor(sf::Color(0, 255, 0, 120));
+
+		// The hitbox is in the sprite's local space.
+		sf::RenderStates boxStates = states;
+		boxStates.transform *= mSprite.getTransform();
+		target.draw(hitboxShape, boxStates);
+	}
+
 	target.draw(mSprite, states);
 }
 

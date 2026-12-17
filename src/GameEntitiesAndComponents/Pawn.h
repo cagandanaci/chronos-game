@@ -173,6 +173,9 @@ public:
 	// Updates the entity. Call Pawn::updateCurrent in derived classes if overridden.
 	virtual void updateCurrent(sf::Time dt) override;
 
+	// Draws the damagebox behind the entity if drawDamagebox is true, then draws the entity.
+	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const override;
+
 protected:
 	// Handles how actions will be applied. Is called inside the Pawn::updateCurrent.
 	virtual void handleActions() = 0;
@@ -206,6 +209,8 @@ public:
 	int attackVariation = 1;
 	// Number of types of firing pawn can fire.
 	int fireVariation = 1;
+	// Draws the damagebox in red behind the hitbox and sprite. For debugging.
+	bool drawDamagebox = false;
 
 	// The projectile component allows the pawn to shoot projectiles.
 	ProjectileComponent projectileComp;

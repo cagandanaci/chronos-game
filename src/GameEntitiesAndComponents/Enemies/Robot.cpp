@@ -28,7 +28,7 @@ void Robot::onFireStart()
 	{
 	case 0:
 		mFireFrame = 3;
-		mFireOffset = { 0.f, -52.f };
+		mFireOffset = { 0.f, -55.f };
 
 		break;
 	case 1:

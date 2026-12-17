@@ -180,6 +180,9 @@ public:
 
 	Properties properties;
 
+	// Draws the hitbox in green behind the sprite. For debugging.
+	bool drawHitbox = false;
+
 private:
 	// Sprite of the entity
 	sf::Sprite mSprite;

@@ -82,7 +82,7 @@ inline constexpr sf::Vector2f DEFAULT_PROJECTILE_OFFSET{ 20.f, 0.f };
 // The frame size for player sprite sheet.
 inline constexpr sf::Vector2i PLAYER_FRAME_SIZE{ 96, 64 };
 // Size of the player hitbox.
-inline constexpr sf::FloatRect PLAYER_HITBOX{ { 46.f, 27.f }, { 6.f, 37.f } };
+inline constexpr sf::FloatRect PLAYER_HITBOX{ { 46.f, 22.f }, { 6.f, 42.f } };
 // Player maximum health.
 inline constexpr float PLAYER_MAX_HEALTH = 100.f;
 // Player knockback.
