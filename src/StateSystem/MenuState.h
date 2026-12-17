@@ -2,6 +2,8 @@
 
 #include "BaseState.h"
 
+#include <SFML/Graphics.hpp>
+
 class MenuState : public State
 {
 public:

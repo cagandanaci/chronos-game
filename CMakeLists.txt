@@ -22,6 +22,8 @@ endif()
 # Add all the files you added in SOURCES.
 set(SOURCES
     src/main.cpp
+    src/Random.cpp
+
     src/Application/Application.cpp
     
     src/GameEntitiesAndComponents/AnimationComponent.cpp
@@ -31,6 +33,7 @@ set(SOURCES
     src/GameEntitiesAndComponents/ProjectileComponent.cpp
     src/GameEntitiesAndComponents/Enemies/Enemy.cpp
     src/GameEntitiesAndComponents/Enemies/Knight.cpp
+    src/GameEntitiesAndComponents/Enemies/Robot.cpp
 
     src/GUI/GUI_Bar.cpp
     src/GUI/GUI_Button.cpp

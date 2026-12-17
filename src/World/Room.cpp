@@ -1,6 +1,9 @@
 #include "Room.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <optional>
+#include <utility>
 
 namespace
 {
@@ -216,9 +219,23 @@ void Room::buildScene(RoomData& data)
 	mSceneLayers[Player]->attachChild(std::move(testEntity));
 
 	// Test enemy
+	/*
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mTestEntity);
-	testEnemy->setPosition({ 1400.f, -32.f });
+	testEnemy->setPosition({ 500.f, -32.f });
 	testEnemy->setScale({ 3.f, 3.f });
+	mEntities.push_back(testEnemy.get());
+	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+	*/
+
+	ProjectileData robotBullet{
+		&mTextureManager.get(TextureID::RobotBullet),
+		{ { 0, 0 }, { 3, 3 } },
+		{ 4, 4 },
+	};
+
+	auto testEnemy = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mTestEntity, robotBullet);
+	testEnemy->setPosition({ 700.f, -32.f });
+	testEnemy->setScale({ 4.f, 4.f });
 	mEntities.push_back(testEnemy.get());
 	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
 

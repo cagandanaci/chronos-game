@@ -1,6 +1,11 @@
 #pragma once
 
 #include "Pawn.h"
+#include "Constants.h"
+
+#include <string>
+
+#include <SFML/Graphics.hpp>
 
 /*
 *===============================================================
@@ -22,7 +27,7 @@ public:
 		sf::Vector2i frameSize,
 		sf::FloatRect hitbox,
 		sf::Vector2f zoneOrigin,
-		float maxHealth = DEFAULT_ENEMY_MAX_HEALTH,
+		float maxHealth,
 		ProjectileData projectileData = {},
 		const std::string& name = DEFAULT_STRING.data()
 	);

@@ -1,5 +1,8 @@
 #include "GUI_Button.h"
 
+#include <cassert>
+#include <cmath>
+
 namespace
 {
 	sf::Vector2f snapToPixel(const sf::Vector2f& position)

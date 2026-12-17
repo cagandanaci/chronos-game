@@ -1,5 +1,7 @@
 #include "PauseState.h"
 
+#include <memory>
+
 PauseState::PauseState(StateStack& stack, Context context)
 	: State(stack, context)
 {

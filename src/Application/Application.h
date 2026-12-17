@@ -1,6 +1,8 @@
 #pragma once
 #include "StateStack.h"
 
+#include <SFML/Graphics.hpp>
+
 /*
 *=============================================================== 
 *						APPLICATION CLASS

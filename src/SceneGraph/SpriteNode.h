@@ -1,6 +1,11 @@
 #pragma once
 
 #include "SceneNode.h"
+#include "Constants.h"
+
+#include <string>
+
+#include <SFML/Graphics.hpp>
 
 // TODO(Bedirhan): Derive an AnimatedSpriteNode class.
 // It will have an animation component, which will be public.

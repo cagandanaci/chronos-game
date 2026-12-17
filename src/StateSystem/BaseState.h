@@ -6,6 +6,10 @@
 #include "GUI_Container.h"
 #include "GUI_Label.h"
 
+#include <memory>
+
+#include <SFML/Graphics.hpp>
+
 class StateStack;
 
 enum class StackAction

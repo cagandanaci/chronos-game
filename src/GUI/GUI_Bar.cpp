@@ -1,5 +1,7 @@
 #include "GUI_Bar.h"
 
+#include <algorithm>
+
 bool GUI::Bar::isSelectable() const
 {
 	return false;

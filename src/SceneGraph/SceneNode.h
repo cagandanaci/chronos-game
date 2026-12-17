@@ -2,6 +2,12 @@
 
 #include "Constants.h"
 
+#include <memory>
+#include <string>
+#include <vector>
+
+#include <SFML/Graphics.hpp>
+
 /*
 *===============================================================
 *					SCENE NODE CLASS 

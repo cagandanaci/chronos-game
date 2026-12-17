@@ -3,7 +3,13 @@
 #include "ResourceManager.h"
 #include "SpriteNode.h"
 #include "Pawn.h"
-#include "Knight.h"
+#include "Robot.h"
+
+#include <array>
+#include <memory>
+#include <vector>
+
+#include <SFML/Graphics.hpp>
 
 // TODO(Bedirhan): Hit detection in Room.cpp works, but a few things need changing:
 // - checkPawnHits decides who hits whom with dynamic_cast and Entity::PawnType, and assumes the pair is

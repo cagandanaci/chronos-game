@@ -1,6 +1,17 @@
 #pragma once
 
 #include "Enemy.h"
+#include "Constants.h"
+
+#include <string>
+
+#include <SFML/Graphics.hpp>
+
+/*
+*===============================================================
+*						KNIGHT CLASS
+*===============================================================
+*/
 
 class Knight : public Enemy
 {
@@ -22,5 +33,7 @@ public:
 	};
 
 private:
+	virtual void onAttackStart() override;
+
 	virtual void updateAnimations() override;
 };

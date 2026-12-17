@@ -2,6 +2,15 @@
 
 #include "GUI_Component.h"
 #include "ResourceManager.h"
+#include "Constants.h"
+
+#include <cassert>
+#include <functional>
+#include <optional>
+#include <string>
+#include <type_traits>
+
+#include <SFML/Graphics.hpp>
 
 /*
 *===============================================================

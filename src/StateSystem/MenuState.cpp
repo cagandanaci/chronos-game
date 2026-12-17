@@ -2,6 +2,8 @@
 #include "GUI_Button.h"
 #include "GUI_Label.h"
 
+#include <memory>
+
 MenuState::MenuState(StateStack& stack, Context context)
 	: State(stack, context),
 	mBackground(getContext().textureManager->get(TextureID::MenuBackground))

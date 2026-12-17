@@ -2,6 +2,14 @@
 
 #include "BaseState.h"
 
+#include <cassert>
+#include <functional>
+#include <memory>
+#include <unordered_map>
+#include <vector>
+
+#include <SFML/Graphics.hpp>
+
 /*
 *===============================================================
 *						STATE STACK CLASS

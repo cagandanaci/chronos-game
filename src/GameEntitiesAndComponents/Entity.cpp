@@ -1,5 +1,10 @@
 #include "Entity.h"
 
+#include <algorithm>
+#include <cassert>
+#include <cmath>
+#include <optional>
+
 Entity::Entity(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, const std::string& name)
 	: SceneNode(name), 
 	mSprite(texture),
@@ -94,7 +99,19 @@ void Entity::updatePhysics(sf::Time dt)
 {
 	float deltaTime = dt.asSeconds();
 
-	velocity += acceleration * deltaTime * (isGrounded() ? 1.f : mAirAccelerationFactor);
+	sf::Vector2f deltaVelByAcc = acceleration * deltaTime * (isGrounded() ? 1.f : mAirAccelerationFactor);
+
+	if (velocity.x * deltaVelByAcc.x >= 0)
+	{
+		float limitX = properties.runningEnabled ? properties.maxRunningSpeed : properties.maxMovementSpeed;
+	
+		float maxDelta = limitX - std::abs(velocity.x);
+		maxDelta = maxDelta < 0 ? 0 : maxDelta;
+
+		deltaVelByAcc.x = (maxDelta < std::abs(deltaVelByAcc.x)) ? std::copysign(maxDelta, velocity.x) : deltaVelByAcc.x;
+	}
+
+	velocity += deltaVelByAcc;
 
 	if (properties.gravityEnabled && !mGrounded)
 		velocity.y += GRAVITY * deltaTime;
@@ -104,17 +121,17 @@ void Entity::updatePhysics(sf::Time dt)
 	// Friction applies only when nothing pushes in the movement direction.
 	if (velocity.x * acceleration.x <= 0)
 	{ 
-		float deltaV;
+		float deltaVelByDec;
 
 		if (mGrounded)
-			deltaV = properties.groundDeceleration * deltaTime;
+			deltaVelByDec = properties.groundDeceleration * deltaTime;
 		else
-			deltaV = properties.airDeceleration * deltaTime;
+			deltaVelByDec = properties.airDeceleration * deltaTime;
 
-		deltaV = std::copysign(deltaV, velocity.x);
+		deltaVelByDec = std::copysign(deltaVelByDec, velocity.x);
 
 		// The ternary operator ensures that mVelocity.x doesn't change direction due to friction.
-		velocity.x -= std::abs(velocity.x) > std::abs(deltaV) ? deltaV : velocity.x;
+		velocity.x -= std::abs(velocity.x) > std::abs(deltaVelByDec) ? deltaVelByDec : velocity.x;
 	}
 
 	mGrounded = false;
@@ -134,12 +151,6 @@ void Entity::limitPhysics()
 
 	if (!properties.gravityEnabled && velY < MIN_VELOCITY.y)
 		velocity.y = 0;
-	
-	velocity.x = std::clamp(
-		velocity.x,
-		-properties.maxMovementSpeed,
-		properties.maxMovementSpeed
-	);
 
 	if(velocity.y >= 0)
 		velocity.y = std::clamp(

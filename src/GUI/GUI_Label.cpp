@@ -1,5 +1,8 @@
 #include "GUI_Label.h"
 
+#include <cmath>
+#include <cstdint>
+
 namespace
 {
 	sf::Vector2f snapToPixel(const sf::Vector2f& position)

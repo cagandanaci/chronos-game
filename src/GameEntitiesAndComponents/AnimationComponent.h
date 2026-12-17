@@ -1,5 +1,11 @@
 #pragma once
 
+#include <cassert>
+#include <type_traits>
+#include <unordered_map>
+
+#include <SFML/Graphics.hpp>
+
 /*
 *===============================================================
 *					ANIMATION COMPONENT CLASS

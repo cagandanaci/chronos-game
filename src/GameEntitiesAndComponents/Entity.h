@@ -4,6 +4,10 @@
 #include "SceneNode.h"
 #include "AnimationComponent.h"
 
+#include <string>
+
+#include <SFML/Graphics.hpp>
+
 /*
 *===============================================================
 *					ENTITY ABSTRACT CLASS
@@ -171,7 +175,7 @@ public:
 		// The friction that affects grounded entities' velocity on the horizontal axis, when friction is enabled.
 		float groundDeceleration = 4800.f;
 		// The friction that affects airborne entities' velocity on the horizontal axis, when friction is enabled.
-		float airDeceleration = 2400.f;
+		float airDeceleration = 1200.f;
 	};
 
 	Properties properties;

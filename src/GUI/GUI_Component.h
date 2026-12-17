@@ -1,5 +1,11 @@
 #pragma once
 
+#include <memory>
+#include <optional>
+#include <string>
+
+#include <SFML/Graphics.hpp>
+
 namespace GUI
 {
 	class Component : public sf::Drawable, public sf::Transformable

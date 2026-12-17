@@ -1,5 +1,9 @@
 #include "SceneNode.h"
 
+#include <algorithm>
+#include <cassert>
+#include <utility>
+
 namespace
 {
 	unsigned int nodeCounter = 0;

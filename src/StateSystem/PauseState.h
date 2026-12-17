@@ -3,6 +3,8 @@
 #include "BaseState.h"
 #include "GUI_Container.h"
 
+#include <SFML/Graphics.hpp>
+
 class PauseState : public State
 {
 public:

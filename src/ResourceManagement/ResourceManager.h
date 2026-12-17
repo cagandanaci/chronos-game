@@ -1,5 +1,14 @@
 #pragma once
 
+#include <cassert>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <utility>
+
+#include <SFML/Audio.hpp>
+#include <SFML/Graphics.hpp>
+
 /*
 *===============================================================
 *				RESOURCE MANAGER TEMPLATE CLASS
@@ -31,6 +40,9 @@ enum class TextureID
 	
 	Player,
 	Knight,
+	Robot,
+
+	RobotBullet,
 
 	// Buttons
 	NormalButton,

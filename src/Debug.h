@@ -1,5 +1,7 @@
 #pragma once
 
+#include <iostream>
+
 #define DEBUG_LOG_ONCE(text)\
 do{\
 	static bool printed = false;\

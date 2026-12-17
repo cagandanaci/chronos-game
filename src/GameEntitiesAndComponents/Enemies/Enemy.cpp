@@ -1,4 +1,8 @@
 #include "Enemy.h"
+#include "Debug.h"
+
+#include <cassert>
+#include <cmath>
 
 namespace
 {
@@ -28,25 +32,29 @@ Enemy::Enemy(
 	knockbackVelocity = DEFAULT_ENEMY_KNOCKBACK_VELOCITY;
 
 	addAction(ActionID::MoveLeft, [this]() {
+			if (!isGrounded())
+				return;
 			mActionState = ActionState::Moving;
 			velocity.x = -properties.maxMovementSpeed;
 		}
 	);
 	addAction(ActionID::MoveRight, [this]() {
+			if (!isGrounded())
+				return;
 			mActionState = ActionState::Moving;
 			velocity.x = properties.maxMovementSpeed;
 		}
 	);
 	addAction(ActionID::Attack, [this]() {
 			mActionState = ActionState::Attacking;
-			mDamageFrames = { 4 };
+			onAttackStart();
 			velocity.x = 0;
 		}
 	);
 	addAction(ActionID::Fire, [this]() {
-			if (projectileComp.canFire())
-				mActionState = ActionState::Firing;
-			projectileComp.fire();
+			mActionState = ActionState::Firing;
+			onFireStart();
+			velocity.x = 0;
 		}
 	);
 }
@@ -269,7 +277,11 @@ void Enemy::handleActions()
 
 		break;
 	case BehaviorState::RangedAttack:
-		// TBD until projectile's and its component's fixes are commited.
+		setFacingDirection(mPlayer->getPosition().x - getPosition().x);
+
+		if (projectileComp.canFire() && mActionState != ActionState::Firing)
+			executeAction(ActionID::Fire);
+
 		break;
 	}
 }

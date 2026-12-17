@@ -2,6 +2,13 @@
 
 #include "GUI_Component.h"
 #include "ResourceManager.h"
+#include "Constants.h"
+
+#include <optional>
+#include <string>
+#include <vector>
+
+#include <SFML/Graphics.hpp>
 
 namespace GUI
 {

@@ -1,5 +1,10 @@
 #include "Pawn.h"
 #include "Constants.h"
+#include "Debug.h"
+#include "Random.h"
+
+#include <algorithm>
+#include <cassert>
 
 Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, float maxHealth, ProjectileData projectileData, const std::string& name)
 	: Entity(texture, frameSize, hitbox, name),
@@ -48,6 +53,26 @@ bool Pawn::canAttack() const
 void Pawn::resetAttackCooldown()
 {
 	mCooldownTimer = attackCooldown;
+}
+
+void Pawn::onAttackStart()
+{
+	mCurrentAttackVariant = randomInt(0, attackVariation - 1);
+}
+
+int Pawn::getAttackVariant() const
+{
+	return mCurrentAttackVariant;
+}
+
+void Pawn::onFireStart()
+{
+	mCurrentFireVariant = randomInt(0, fireVariation - 1);
+}
+
+int Pawn::getFireVariant() const
+{
+	return mCurrentFireVariant;
 }
 
 sf::FloatRect Pawn::getDamagebox() const
@@ -127,15 +152,15 @@ void Pawn::executeAction(ActionID id)
 	auto found = mActions.find(id);
 	assert(found != mActions.end() && "No action with corresponding ID.");
 
-#ifndef _DEBUG
+#ifdef _DEBUG
 
 	if (mActionTimer > sf::Time::Zero && mActionState == ActionState::Hurt)
 	{
 		setColor(sf::Color::Green);
-		DEBUG_LOG_ONCE("Pawn named " << name << " is hitstun.\nCouldn't execute action.\n")
+		DEBUG_LOG_ONCE("Pawn named " << name << " is hitstun.\nCouldn't execute action.\n");
 	}
 
-#endif // !_DEBUG
+#endif // _DEBUG
 
 	mExecutedAction = id;
 	found->second();
@@ -164,13 +189,23 @@ void Pawn::updateCurrent(sf::Time dt)
 
 	Entity::updateCurrent(dt);
 
+	if (mActionState == ActionState::Firing && getCurrentFrameIndex() == mFireFrame && !mFiredInThisClip)
+	{
+		projectileComp.fire();
+		mFiredInThisClip = true;
+	}
+
 	projectileComp.update(dt);
 
 	updateActionState();
 
-	// If an animation is finished, clear the hit list.
+	// If an animation is finished:
 	if (isAnimationFinished())
+	{
+		mFireFrame = -1;
 		mHitListPerSwing.clear();
+		mFiredInThisClip = false;
+	}
 }
 
 void Pawn::addAction(ActionID id, Action action)
@@ -230,6 +265,8 @@ TestEntity::TestEntity(const sf::Texture& texture)
 	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, {}, DEFAULT_STRING.data())
 {
 	collisionGroup = CollisionGroup::Player;
+
+	knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY;
 
 	addAnimationClip(TestAnimID::Idle, AnimationClip(0, 8, sf::seconds(0.15f)), true);
 	addAnimationClip(TestAnimID::Running, AnimationClip(1, 8, sf::seconds(0.1f)));

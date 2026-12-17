@@ -3,6 +3,8 @@
 #include "BaseState.h"
 #include "World.h"
 
+#include <SFML/Graphics.hpp>
+
 class GameState : public State
 {
 public:

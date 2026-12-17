@@ -2,6 +2,8 @@
 
 #include "BaseState.h"
 
+#include <SFML/Graphics.hpp>
+
 class TitleState : public State
 {
 public:

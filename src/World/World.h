@@ -3,6 +3,8 @@
 #include "ResourceManager.h"
 #include "Room.h"
 
+#include <SFML/Graphics.hpp>
+
 /*
 *===============================================================
 *						WORLD CLASS

@@ -1,6 +1,9 @@
 #pragma once
 
 #include "Projectile.h"
+#include "Constants.h"
+
+#include <SFML/Graphics.hpp>
 
 class Pawn;
 class SceneNode;
@@ -8,13 +11,24 @@ class SceneNode;
 // Default constructed data (ProjectileData{}) has no texture, so the pawn can't fire.
 struct ProjectileData
 {
+	ProjectileData(
+		const sf::Texture* texture = nullptr,
+		sf::FloatRect hitbox = { {}, {} },
+		sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE,
+		sf::Time fireCooldown = sf::seconds(2.f),
+		float speed = DEFAULT_PROJECTILE_SPEED,
+		float damage = DEFAULT_PROJECTILE_DAMAGE,
+		AnimationClip flyClip = { 0, 1, sf::seconds(1.f), false }
+	) : texture(texture), hitbox(hitbox), frameSize(frameSize), fireCooldown(fireCooldown), speed(speed), damage(damage), flyClip(flyClip)
+	{}
+
 	const sf::Texture* texture = nullptr;
-	sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE;
 	sf::FloatRect hitbox;
-	AnimationClip flyClip{ 0, 1, sf::seconds(1.f), false };
+	sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE;
+	sf::Time fireCooldown = sf::seconds(0.3f);
 	float speed = DEFAULT_PROJECTILE_SPEED;
 	float damage = DEFAULT_PROJECTILE_DAMAGE;
-	sf::Time fireCooldown = sf::seconds(0.3f);
+	AnimationClip flyClip{ 0, 1, sf::seconds(1.f), false };
 };
 
 /*

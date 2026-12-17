@@ -8,21 +8,50 @@ Knight::Knight(
 {
 	addAnimationClip(AnimID::Walk, AnimationClip(0, 8, sf::seconds(0.15f)), true);
 	addAnimationClip(AnimID::Attack, AnimationClip(1, 5, sf::seconds(0.15f), false));
+	addAnimationClip(AnimID::Hurt, AnimationClip(2, 2, hitstunDuration / 2.f, false));
+	addAnimationClip(AnimID::Dead, AnimationClip(3, 6, sf::seconds(0.2f), false));
 	addAnimationClip(AnimID::Idle, AnimationClip(4, 4, sf::seconds(0.1f)));
 
 	mDamagebox = KNIGHT_DAMAGEBOX;
 }
 
+void Knight::onAttackStart()
+{
+	Pawn::onAttackStart();
+
+	switch (getAttackVariant())
+	{
+	case 0:
+		mDamageFrames = { 4 };
+		break;
+	}
+}
+
 void Knight::updateAnimations()
 {
-	if (mActionState == ActionState::Idle)
+	switch (mActionState)
+	{
+	case ActionState::Idle:
 		playAnimation(AnimID::Idle);
 
-	if (mActionState == ActionState::Moving)
+		break;
+	case ActionState::Moving:
 		playAnimation(AnimID::Walk);
 
-	if (mActionState == ActionState::Attacking)
+		break;
+	case ActionState::Hurt:
+		playAnimation(AnimID::Hurt);
+
+		break;
+	case ActionState::Dead:
+		playAnimation(AnimID::Dead);
+
+		break;
+	case ActionState::Attacking:
 		playAnimation(AnimID::Attack);
+
+		break;
+	}
 
 	if (getAnimationClip<AnimID>() == AnimID::Attack && isAnimationFinished())
 		resetAttackCooldown();

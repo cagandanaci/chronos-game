@@ -47,7 +47,7 @@ Hitbox: pos = 15,65; size = 26,63
 Zone Origin (center of all zones) : 28,68
 
 Index-0  : Walk,		8 frames
-Index-1  : Attack,		5 frames
+Index-1  : Attack,		5 frames (0th attack)
 Index-2  : Hurt,		2 frames
 Index-3  : Dead,		6 frames
 Index-4  : Idle,		4 frames
@@ -66,9 +66,9 @@ Zone Origin (center of all zones) : 79,36
 
 Index-0	: Idle, 2 frames
 Index-1 : Move, 4 frames
-Index-2 : Shoot1, 8 frames (projectile spawn frame = 4)
+Index-2 : Shoot1, 8 frames (projectile spawn frame = 3)
 Index-3 : Shield, 10 frames (probably won't use)
-Index-4 : Shoot2, 7 frames (projectile spawn frame = 4)
+Index-4 : Shoot2, 7 frames (projectile spawn frame = 3)
 Index-5 : Hurt, 5 frames
 Index-6 : Dead, 10 frames
 Index-7 : DeathRay, 5 frames (TBD)

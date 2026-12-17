@@ -1,5 +1,8 @@
 #include "GameState.h"
 
+#include <memory>
+#include <string>
+
 GameState::GameState(StateStack& stack, Context context)
 	: State(stack, context), mWorld(*context.window, *getContext().textureManager)
 {

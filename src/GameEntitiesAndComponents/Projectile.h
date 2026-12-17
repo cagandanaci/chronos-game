@@ -1,6 +1,12 @@
 #pragma once
 
 #include "Entity.h"
+#include "Constants.h"
+
+#include <memory>
+#include <string>
+
+#include <SFML/Graphics.hpp>
 
 /*
 *===============================================================

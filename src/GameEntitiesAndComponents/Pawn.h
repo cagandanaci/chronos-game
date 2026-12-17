@@ -3,6 +3,14 @@
 #include "Entity.h"
 #include "ProjectileComponent.h"
 
+#include <functional>
+#include <optional>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include <SFML/Graphics.hpp>
+
 /*
 *===============================================================
 *					PAWN ABSTRACT CLASS
@@ -97,6 +105,9 @@ public:
 	// Returns the active frames of the damagebox if attacking.
 	const std::vector<int>& getDamageFrames() const;
 
+	// Returns the current attack variant.
+	int getAttackVariant() const;
+
 	// Called when the pawn's damagebox collides with a pawn of different type.
 	void onHit(Pawn& other, bool isDamageboxHit = true);
 
@@ -108,6 +119,16 @@ public:
 
 	// Sets cooldown timer to cooldown duration.
 	void resetAttackCooldown();
+
+	// Returns the current fire variant.
+	int getFireVariant() const;
+
+protected:
+	// Should be called when pawn starts attacking.
+	virtual void onAttackStart();
+
+	// Should be called when pawn starts firing.
+	virtual void onFireStart();
 
 	/*===========================================
 	*			   ACTION STATES
@@ -181,6 +202,10 @@ public:
 	sf::Vector2f knockbackVelocity = {};
 	// Disables entity from taking damage.
 	bool invincible = false;
+	// Number of attacks pawn can do.
+	int attackVariation = 1;
+	// Number of types of firing pawn can fire.
+	int fireVariation = 1;
 
 	// The projectile component allows the pawn to shoot projectiles.
 	ProjectileComponent projectileComp;
@@ -200,6 +225,9 @@ protected:
 	// the damage box is active.
 	// It is cleared automatically by pawn when an animation is finished.
 	std::vector<unsigned int> mHitListPerSwing;
+	
+	// The frame where the projectile is spawned.
+	int mFireFrame = -1;
 
 private:
 	// Stores the executed action in the last game tick.
@@ -216,6 +244,12 @@ private:
 	sf::Time mCooldownTimer = sf::Time::Zero;
 	// Map that stores every action while assigning a key to it.
 	std::unordered_map<ActionID, Action> mActions;
+
+	bool mFiredInThisClip = false;
+	// The attack variant currently being executed if attacking.
+	int mCurrentAttackVariant = 0;
+	// The fire variant currently being executed if firing.
+	int mCurrentFireVariant = 0;
 };
 
 // AnimIDs that can be used are: Idle, Running, Attack1, Attack2, Attack3

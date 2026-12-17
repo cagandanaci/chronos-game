@@ -1,5 +1,7 @@
 #include "AnimationComponent.h"
 
+#include <iostream>
+
 AnimationClip::AnimationClip(int row, int frameCount, sf::Time frameDuration, bool loop)
 	: row(row)
 	, frameCount(frameCount)

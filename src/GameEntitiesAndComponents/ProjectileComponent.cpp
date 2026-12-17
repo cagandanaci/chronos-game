@@ -2,6 +2,9 @@
 #include "Pawn.h"
 #include "SceneNode.h"
 
+#include <memory>
+#include <utility>
+
 ProjectileComponent::ProjectileComponent(
 	const Pawn& owner,
 	ProjectileData data)

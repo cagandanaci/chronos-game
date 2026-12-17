@@ -16,7 +16,7 @@ They have been modified to work on SFML 3.1 and to fit the requirements of our p
 
 # Credits
 
-Special thanks to **MonoPixelArt**, **CraftPix**, and **Vryell** for creating and publishing the free sprite pack used in our project.  
+Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, and **Elthen** for creating and publishing the free sprite pack used in our project.  
 
 **MonoPixelArt:**
 - Creator's itch.io Page: https://itch.io/profile/monopixelart
@@ -35,3 +35,8 @@ Special thanks to **MonoPixelArt**, **CraftPix**, and **Vryell** for creating an
 - Asset Pack 1: https://vryell.itch.io/tiny-gui-pack
 - Asset Pack 2: https://vryell.itch.io/controller-keyboard-icons
 - Terms on the both pack's page (29/11/2026): "Available for personal and commercial use, credit is not necessary but highly appreciated, also, I would love to see what you do with it! **Do NOT resell/redistribute!**"
+
+**Elthen:**
+- Creator's itch.io Page: https://itch.io/profile/elthen
+- Asset Pack: https://elthen.itch.io/2d-pixel-art-military-incursion-bot-sprites
+- Terms (17/12/2026): https://www.patreon.com/elthen/posts/licensing-27430241
