@@ -24,12 +24,6 @@
 // Room 1 background texture is repeated now. Scale its bounds size horizontally by a factor of four to make the room larger.
 // Add two platforms to experiment with jumping.
 
-// NEW: For every pawn, room must check every game tick if a projectile was fired. projectileComp.takeCurrentProjectile function
-// returns the Projectile::Ptr if any was fired, and nullptr if no projectile was fired. 
-
-// These projectiles when they collide with anything with collision type block or overlap are marked (which can be reached with
-// the function isMarkedForRemoval), after the check every marked projectile must be removed.
-
 /*
 *===============================================================
 *						ROOM DATA STRUCT
@@ -100,6 +94,9 @@ private:
 	// and calls onCollision for every colliding node. It must be called after the update.
 	void checkCollisions();
 
+	void collectProjectiles();
+	void checkProjectiles();
+
 	/*==================================================================
 	*							MEMBER DATA
 	*=================================================================*/
@@ -119,6 +116,7 @@ private:
 
 	// Non-owning pointers for checking collisions, the scene graph owns the nodes.
 	std::vector<Entity*> mEntities;
+	std::vector<Projectile*> mProjectiles;
 	std::vector<SpriteNode*> mPlatforms;
 
 	// Temporary: only for testing, the player will replace this.

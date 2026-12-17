@@ -148,8 +148,9 @@ void Room::beginPlay()
 void Room::update(sf::Time dt)
 {
 	mSceneGraph.update(dt);
-
+	collectProjectiles();
 	checkCollisions();
+	checkProjectiles();
 }
 
 void Room::draw()
@@ -249,4 +250,64 @@ void Room::checkCollisions()
 			notifyCollision(entity, other);
 		}
 	}
+}
+
+void Room::collectProjectiles()
+{
+	// Attach new shots after the scene graph has finished updating its children.
+	for (Entity* entity : mEntities)
+	{
+		auto* pawn = dynamic_cast<Pawn*>(entity);
+		if (!pawn)
+			continue;
+
+		auto shot = pawn->projectileComp.takeCurrentProjectile();
+		if (!shot)
+			continue;
+
+		Projectile* projectile = shot.get();
+		mSceneLayers[Projectiles]->attachChild(std::move(shot));
+		projectile->beginPlay();
+		mProjectiles.push_back(projectile);
+	}
+}
+
+void Room::checkProjectiles()
+{
+	for (Projectile* projectile : mProjectiles)
+	{
+		// Stop at the first valid impact. Friendly pawns do not mark the shot.
+		for (const auto& wall : mBoundaryWalls)
+		{
+			if (projectile->isMarkedForRemoval())
+				break;
+			notifyCollision(*wall, *projectile);
+		}
+
+		for (SpriteNode* platform : mPlatforms)
+		{
+			if (projectile->isMarkedForRemoval())
+				break;
+			notifyCollision(*platform, *projectile);
+		}
+
+		for (Entity* entity : mEntities)
+		{
+			if (projectile->isMarkedForRemoval())
+				break;
+			notifyCollision(*entity, *projectile);
+		}
+	}
+
+	// The layer owns each projectile. Detach only after all collision checks.
+	auto removed = std::remove_if(mProjectiles.begin(), mProjectiles.end(),
+		[this](Projectile* projectile)
+		{
+			if (!projectile->isMarkedForRemoval())
+				return false;
+
+			mSceneLayers[Projectiles]->detachChild(*projectile);
+			return true;
+		});
+	mProjectiles.erase(removed, mProjectiles.end());
 }
