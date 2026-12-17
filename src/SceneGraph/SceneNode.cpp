@@ -126,7 +126,12 @@ void SceneNode::onCollision(const SceneNode& other, CollisionSide side)
 
 void SceneNode::beginPlay()
 {
-	beginPlayCurrent();
+	if (!mBegunPlay)
+	{
+		beginPlayCurrent();
+		mBegunPlay = true;
+	}
+	
 	beginPlayChildren();
 }
 

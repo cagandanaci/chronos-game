@@ -78,7 +78,6 @@ public:
 	sf::Vector2f getPlayerSpawn() const;
 
 	void processEvents(const sf::Event& event);
-	void beginPlay();
 	void update(sf::Time dt);
 	void draw();
 

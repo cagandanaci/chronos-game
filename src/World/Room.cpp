@@ -58,7 +58,7 @@ namespace
 		if (attacker.getActionState() != Pawn::ActionState::Attacking)
 			return false;
 
-		const auto& frames = attacker.getDamageFrames();
+		const std::vector<int>& frames = attacker.getDamageFrames();
 		return std::find(frames.begin(), frames.end(), attacker.getCurrentFrameIndex()) != frames.end()
 			&& attacker.getDamagebox().findIntersection(target).has_value();
 	}
@@ -143,14 +143,13 @@ void Room::processEvents(const sf::Event& event)
 {
 }
 
-void Room::beginPlay()
-{
-	mSceneGraph.beginPlay();
-}
-
 void Room::update(sf::Time dt)
 {
+	// Begin Play for the nodes that haven't begun play before.
+	mSceneGraph.beginPlay();
+
 	mSceneGraph.update(dt);
+
 	collectProjectiles();
 	checkCollisions();
 	checkProjectiles();
@@ -242,9 +241,6 @@ void Room::buildScene(RoomData& data)
 	testEnemy->setScale({ 4.f, 4.f });
 	mEntities.push_back(testEnemy.get());
 	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
-
-	// Begin Play
-	beginPlay();
 }
 
 void Room::checkCollisions()
@@ -287,7 +283,6 @@ void Room::collectProjectiles()
 
 		Projectile* projectile = shot.get();
 		mSceneLayers[Projectiles]->attachChild(std::move(shot));
-		projectile->beginPlay();
 		mProjectiles.push_back(projectile);
 	}
 }

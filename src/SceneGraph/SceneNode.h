@@ -108,4 +108,6 @@ private:
 	const unsigned int mID;
 	std::vector<Ptr> mChildren;							// Container that keeps pointers to the node's children.
 	SceneNode* mParent = nullptr;						// Pointer to the node's parent.
+
+	bool mBegunPlay = false;
 };
