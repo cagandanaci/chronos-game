@@ -13,6 +13,12 @@
 class Entity : public SceneNode
 {
 public:
+	enum class PawnType
+	{
+		Player,
+		Enemy,
+	};
+
 	Entity(
 		const sf::Texture& texture, 
 		sf::Vector2i frameSize, 

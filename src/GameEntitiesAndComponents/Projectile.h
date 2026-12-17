@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Entity.h"
-#include "Constants.h"
 
 /*
 *===============================================================
@@ -12,15 +11,13 @@
 class Projectile : public Entity
 {
 public:
+	using OwnerType = Entity::PawnType;
+
+	using Ptr = std::unique_ptr<Projectile>;
+
 	enum class AnimID
 	{
 		Fly
-	};
-
-	enum class OwnerType
-	{
-		Player,
-		Enemy
 	};
 
 	Projectile(
@@ -31,7 +28,7 @@ public:
 		OwnerType ownerType,
 		float direction,
 		float speed = DEFAULT_PROJECTILE_SPEED,
-		float damage = 10.f,
+		float damage = DEFAULT_PROJECTILE_DAMAGE,
 		const std::string& name = "projectile"
 	);
 
@@ -52,6 +49,6 @@ private:
 	*=================================================================*/
 	OwnerType mOwnerType;
 	float mSpeed = DEFAULT_PROJECTILE_SPEED;
-	float mDamage = 10.f;
+	float mDamage = DEFAULT_PROJECTILE_DAMAGE;
 	bool mMarkedForRemoval = false;
 };

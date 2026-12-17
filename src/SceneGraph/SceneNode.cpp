@@ -45,6 +45,11 @@ sf::Transform SceneNode::getWorldTransform() const
 	return transform;
 }
 
+sf::Vector2f SceneNode::getWorldPosition() const
+{
+	return getWorldTransform().transformPoint(getOrigin());
+}
+
 sf::FloatRect SceneNode::getCollisionBounds() const
 {
 	return sf::FloatRect();
@@ -88,7 +93,17 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	if (otherGroup == CollisionGroup::DetectionZone)
 		return collisionGroup == CollisionGroup::Player ? CollisionType::Overlap : CollisionType::NoCollision;
 
-	// Projectile
+	// Projectile-Upgrade
+	if (collisionGroup == CollisionGroup::Projectile && otherGroup == CollisionGroup::Upgrade)
+		return CollisionType::NoCollision;
+	if (collisionGroup == CollisionGroup::Upgrade && otherGroup == CollisionGroup::Projectile)
+		return CollisionType::NoCollision;
+
+	// Projectile-Projectile
+	if (collisionGroup == CollisionGroup::Projectile && otherGroup == CollisionGroup::Projectile)
+		return CollisionType::NoCollision;
+
+	// Projectile Rest
 	if (collisionGroup == CollisionGroup::Projectile || otherGroup == CollisionGroup::Projectile)
 		return CollisionType::Overlap;
 

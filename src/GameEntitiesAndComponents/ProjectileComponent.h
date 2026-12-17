@@ -1,10 +1,21 @@
 #pragma once
 
-#include "AnimationComponent.h"
 #include "Projectile.h"
 
 class Pawn;
 class SceneNode;
+
+// Default constructed data (ProjectileData{}) has no texture, so the pawn can't fire.
+struct ProjectileData
+{
+	const sf::Texture* texture = nullptr;
+	sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE;
+	sf::FloatRect hitbox;
+	AnimationClip flyClip{ 0, 1, sf::seconds(1.f), false };
+	float speed = DEFAULT_PROJECTILE_SPEED;
+	float damage = DEFAULT_PROJECTILE_DAMAGE;
+	sf::Time fireCooldown = sf::seconds(0.3f);
+};
 
 /*
 *===============================================================
@@ -17,22 +28,19 @@ class ProjectileComponent
 public:
 	ProjectileComponent(
 		const Pawn& owner,
-		const sf::Texture& projectileTexture,
-		sf::Vector2i frameSize,
-		sf::FloatRect hitbox,
-		const AnimationClip& flyClip = AnimationClip(0, 1, sf::seconds(1.f), false),
-		float projectileSpeed = DEFAULT_PROJECTILE_SPEED,
-		float projectileDamage = 10.f,
-		sf::Time fireCooldown = sf::seconds(0.3f)
+		ProjectileData data
 	);
 
 	void update(sf::Time dt);
-
+	
+	// Returns false while on cooldown, or if there is no projectile texture.
 	bool canFire() const;
 
-	// Creates a Projectile at the owner's world position, attaches it to targetLayer,
-	// and returns a non-owning pointer to it. Returns nullptr if still on cooldown.
-	Projectile* fire(SceneNode& targetLayer, sf::Vector2f spawnOffset = sf::Vector2f(0.f, 0.f));
+	// Creates a Projectile at the owner's world position.
+	void fire(sf::Vector2f spawnOffset = DEFAULT_PROJECTILE_OFFSET);
+
+	// Moves the pointer to the projectile fired in the game tick. Returns nullptr if no projectile was fired.
+	Projectile::Ptr takeCurrentProjectile();
 
 	/*==================================================================
 	*							MEMBER DATA
@@ -40,13 +48,17 @@ public:
 public:
 	float speed;
 	float damage;
-	sf::Time cooldown;
+	sf::Time cooldownDuration;
 
 private:
 	const Pawn& mOwner;
-	const sf::Texture& mTexture;
+	const sf::Texture* mTexture;
+	Projectile::Ptr mCurrentProjectile;
+
 	sf::Vector2i mFrameSize;
 	sf::FloatRect mHitbox;
+
 	AnimationClip mFlyClip;
+
 	sf::Time mCooldownTimer = sf::Time::Zero;
 };

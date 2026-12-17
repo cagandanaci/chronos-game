@@ -73,6 +73,8 @@ inline constexpr float PLAYER_MAX_HEALTH = 100.f;
 		  Enemy
  ---------------------- */
 
+// Default enemy max health
+inline constexpr float DEFAULT_ENEMY_MAX_HEALTH = 100.f;
 // Default enemy movement speed
 inline constexpr float DEFAULT_ENEMY_MOVEMENT_SPEED = 300.f;
 // Default enemy hitstun duration
@@ -117,4 +119,5 @@ inline constexpr float DEFAULT_PROJECTILE_DAMAGE = 10.f;
 inline constexpr float DEFAULT_PROJECTILE_SPEED = 700.f;
 // Default projectile frame size.
 inline constexpr sf::Vector2i DEFAULT_PROJECTILE_FRAME_SIZE{ 32, 32 };
-
+// Default spawn offset
+inline constexpr sf::Vector2f DEFAULT_PROJECTILE_OFFSET{ 20.f, 0.f };

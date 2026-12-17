@@ -4,21 +4,15 @@
 
 ProjectileComponent::ProjectileComponent(
 	const Pawn& owner,
-	const sf::Texture& projectileTexture,
-	sf::Vector2i frameSize,
-	sf::FloatRect hitbox,
-	const AnimationClip& flyClip,
-	float projectileSpeed,
-	float projectileDamage,
-	sf::Time fireCooldown)
-	: speed(projectileSpeed)
-	, damage(projectileDamage)
-	, cooldown(fireCooldown)
+	ProjectileData data)
+	: speed(data.speed)
+	, damage(data.damage)
+	, cooldownDuration(data.fireCooldown)
 	, mOwner(owner)
-	, mTexture(projectileTexture)
-	, mFrameSize(frameSize)
-	, mHitbox(hitbox)
-	, mFlyClip(flyClip)
+	, mTexture(data.texture)
+	, mFrameSize(data.frameSize)
+	, mHitbox(data.hitbox)
+	, mFlyClip(data.flyClip)
 {
 }
 
@@ -32,39 +26,36 @@ void ProjectileComponent::update(sf::Time dt)
 
 bool ProjectileComponent::canFire() const
 {
-	return mCooldownTimer <= sf::Time::Zero;
+	return mTexture && mCooldownTimer <= sf::Time::Zero;
 }
 
-Projectile* ProjectileComponent::fire(SceneNode& targetLayer, sf::Vector2f spawnOffset)
+void ProjectileComponent::fire(sf::Vector2f spawnOffset)
 {
 	if (!canFire())
-		return nullptr;
+		return;
 
 	float dir = mOwner.getFacingDirection();
 
-	Projectile::OwnerType ownerType = (mOwner.getType() == Pawn::Type::Player)
-		? Projectile::OwnerType::Player
-		: Projectile::OwnerType::Enemy;
-
 	auto projectile = std::make_unique<Projectile>(
-		mTexture,
+		*mTexture,
 		mFrameSize,
 		mHitbox,
 		mFlyClip,
-		ownerType,
+		mOwner.getType(),
 		dir,
 		speed,
 		damage
 	);
 
 	// Use owner's world position because projectiles live in their own scene layer
-	sf::Vector2f ownerWorldPos = mOwner.getWorldTransform().transformPoint(sf::Vector2f(0.f, 0.f));
-	sf::Vector2f spawnPos = ownerWorldPos + sf::Vector2f(spawnOffset.x * dir, spawnOffset.y);
+	sf::Vector2f spawnPos = mOwner.getWorldPosition() + sf::Vector2f(spawnOffset.x * dir, spawnOffset.y);
 	projectile->setPosition(spawnPos);
 
-	Projectile* rawPtr = projectile.get();
-	targetLayer.attachChild(std::move(projectile));
+	mCurrentProjectile = std::move(projectile);
+	mCooldownTimer = cooldownDuration;
+}
 
-	mCooldownTimer = cooldown;
-	return rawPtr;
+Projectile::Ptr ProjectileComponent::takeCurrentProjectile()
+{
+	return std::move(mCurrentProjectile);
 }

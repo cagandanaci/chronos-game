@@ -22,12 +22,13 @@ public:
 		sf::Vector2i frameSize,
 		sf::FloatRect hitbox,
 		sf::Vector2f zoneOrigin,
-		float maxHealth = 100.f,
+		float maxHealth = DEFAULT_ENEMY_MAX_HEALTH,
+		ProjectileData projectileData = {},
 		const std::string& name = DEFAULT_STRING.data()
 	);
 	virtual ~Enemy() = default;
 
-	virtual Type getType() const override;
+	virtual PawnType getType() const override;
 
 	virtual void onCollision(const SceneNode& other, CollisionSide side) override;
 
@@ -60,7 +61,7 @@ public:
 	// Returns the detection zone.
 	// If player is found in this zone while BehaviorState is Patrol, it becomes Engage.
 	sf::FloatRect getDetectionZone() const;
-	// Returns the pursuit zone.
+	// Returns the engage zone.
 	// If player can't be found in this zone while enemy's BehaviorState is Engage, it becomes Patrol.
 	sf::FloatRect getEngagetZone() const;
 	// Returns the attack zone.

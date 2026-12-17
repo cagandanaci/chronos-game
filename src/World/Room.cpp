@@ -68,8 +68,8 @@ namespace
 			|| !first->isAlive() || !second->isAlive())
 			return;
 
-		Pawn& player = first->getType() == Pawn::Type::Player ? *first : *second;
-		Pawn& enemy = first->getType() == Pawn::Type::Enemy ? *first : *second;
+		Pawn& player = first->getType() == Entity::PawnType::Player ? *first : *second;
+		Pawn& enemy = first->getType() == Entity::PawnType::Enemy ? *first : *second;
 		const auto playerBounds = player.getCollisionBounds();
 		const auto enemyBounds = enemy.getCollisionBounds();
 

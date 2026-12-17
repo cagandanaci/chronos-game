@@ -1,8 +1,11 @@
 #include "Pawn.h"
 #include "Constants.h"
 
-Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, float maxHealth, const std::string& name)
-	: Entity(texture, frameSize, hitbox, name), maxHealth(maxHealth), mHealth(maxHealth)
+Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hitbox, float maxHealth, ProjectileData projectileData, const std::string& name)
+	: Entity(texture, frameSize, hitbox, name),
+	projectileComp(*this, projectileData),
+	maxHealth(maxHealth),
+	mHealth(maxHealth)
 {
 }
 
@@ -88,7 +91,7 @@ void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
 		// Reduce health by damage, while not letting it go negative.
 		mHealth -= (damage < mHealth) ? damage : mHealth;
 
-		// Check if dead.
+		// Check if pawn is dead.
 		if (mHealth <= 0)
 			mActionState = ActionState::Dead;
 	}
@@ -161,6 +164,8 @@ void Pawn::updateCurrent(sf::Time dt)
 
 	Entity::updateCurrent(dt);
 
+	projectileComp.update(dt);
+
 	updateActionState();
 
 	// If an animation is finished, clear the hit list.
@@ -222,7 +227,7 @@ void Pawn::updateActionState()
 // TEST ENTITY FUNCTIONS
 
 TestEntity::TestEntity(const sf::Texture& texture)
-	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, DEFAULT_STRING.data())
+	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, {}, DEFAULT_STRING.data())
 {
 	collisionGroup = CollisionGroup::Player;
 
@@ -259,9 +264,9 @@ TestEntity::TestEntity(const sf::Texture& texture)
 	);
 }
 
-Pawn::Type TestEntity::getType() const
+Entity::PawnType TestEntity::getType() const
 {
-	return Type::Player;
+	return PawnType::Player;
 }
 
 void TestEntity::updateCurrent(sf::Time dt)

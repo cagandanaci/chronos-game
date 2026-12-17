@@ -38,6 +38,8 @@ public:
 
 	// Returns the transform relative to the game world.
 	sf::Transform getWorldTransform() const;
+	// Returns the position relative to the game world.
+	sf::Vector2f getWorldPosition() const;
 
 	// Returns this scene node's bounding box in world coordinates.	
 	virtual sf::FloatRect getCollisionBounds() const;

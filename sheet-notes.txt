@@ -56,3 +56,19 @@ FOR THE DAMAGEBOX:
 
 attack : pos = 26,48; size = 86,80
 active frames (index-0 based) : 4
+
+ROBOT ENEMY:
+Frame Width  : 160.f
+Frame Height : 96.f
+
+Hitbox: pos = 41,28; size = 76,68
+Zone Origin (center of all zones) : 79,36
+
+Index-0	: Idle, 2 frames
+Index-1 : Move, 4 frames
+Index-2 : Shoot1, 8 frames (projectile spawn frame = 4)
+Index-3 : Shield, 10 frames (probably won't use)
+Index-4 : Shoot2, 7 frames (projectile spawn frame = 4)
+Index-5 : Hurt, 5 frames
+Index-6 : Dead, 10 frames
+Index-7 : DeathRay, 5 frames (TBD)

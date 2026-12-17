@@ -4,7 +4,7 @@ Knight::Knight(
 	const sf::Texture& texture,
 	const Player* player,
 	const std::string& name)
-	: Enemy(texture, player, KNIGHT_FRAME_SIZE, KNIGHT_HITBOX, KNIGHT_ZONE_ORIGIN, KNIGHT_MAX_HEALTH, name)
+	: Enemy(texture, player, KNIGHT_FRAME_SIZE, KNIGHT_HITBOX, KNIGHT_ZONE_ORIGIN, KNIGHT_MAX_HEALTH, {}, name)
 {
 	addAnimationClip(AnimID::Walk, AnimationClip(0, 8, sf::seconds(0.15f)), true);
 	addAnimationClip(AnimID::Attack, AnimationClip(1, 5, sf::seconds(0.15f), false));

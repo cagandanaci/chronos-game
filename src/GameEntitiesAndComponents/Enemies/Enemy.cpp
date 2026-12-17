@@ -16,9 +16,9 @@ Enemy::Enemy(
 	sf::FloatRect hitbox,
 	sf::Vector2f zoneOrigin,
 	float maxHealth, 
-	const std::string& name
-)
-	: Pawn(texture, frameSize, hitbox, maxHealth, name),
+	ProjectileData projectileData,
+	const std::string& name)
+	: Pawn(texture, frameSize, hitbox, maxHealth, projectileData, name),
 	mPlayer(player), mZoneOrigin(zoneOrigin)
 {
 	collisionGroup = CollisionGroup::Enemy;
@@ -43,6 +43,12 @@ Enemy::Enemy(
 			velocity.x = 0;
 		}
 	);
+	addAction(ActionID::Fire, [this]() {
+			if (projectileComp.canFire())
+				mActionState = ActionState::Firing;
+			projectileComp.fire();
+		}
+	);
 }
 
 void Enemy::beginPlayCurrent()
@@ -52,9 +58,9 @@ void Enemy::beginPlayCurrent()
 	assertZoneRule();
 }
 
-Pawn::Type Enemy::getType() const
+Entity::PawnType Enemy::getType() const
 {
-	return Type::Enemy;
+	return PawnType::Enemy;
 }
 
 void Enemy::onCollision(const SceneNode& other, CollisionSide side)

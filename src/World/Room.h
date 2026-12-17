@@ -6,7 +6,7 @@
 #include "Knight.h"
 
 // TODO(Bedirhan): Hit detection in Room.cpp works, but a few things need changing:
-// - checkPawnHits decides who hits whom with dynamic_cast and Pawn::Type, and assumes the pair is
+// - checkPawnHits decides who hits whom with dynamic_cast and Entity::PawnType, and assumes the pair is
 //   exactly one Player and one Enemy. Use the collision groups (getCollisionTypeWith) instead, so it
 //   still works when new pawn types are added.
 // - damageboxHits checks the damage frames, but Pawn::onHit already checks them. Remove it from damageboxHits.
@@ -23,6 +23,12 @@
 
 // Room 1 background texture is repeated now. Scale its bounds size horizontally by a factor of four to make the room larger.
 // Add two platforms to experiment with jumping.
+
+// NEW: For every pawn, room must check every game tick if a projectile was fired. projectileComp.takeCurrentProjectile function
+// returns the Projectile::Ptr if any was fired, and nullptr if no projectile was fired. 
+
+// These projectiles when they collide with anything with collision type block or overlap are marked (which can be reached with
+// the function isMarkedForRemoval), after the check every marked projectile must be removed.
 
 /*
 *===============================================================

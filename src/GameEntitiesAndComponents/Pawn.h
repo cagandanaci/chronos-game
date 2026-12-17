@@ -55,23 +55,13 @@ class Pawn : public Entity
 {
 public:
 
-	enum class Type
-	{
-		Player,
-		Enemy,
-	};
-
 	// Returns the type of the pawn, it must be overridden for every derived class.
-	virtual Type getType() const = 0;
+	virtual PawnType getType() const = 0;
 
 	// Constructs the pawn, and sets the origin on the hitbox's center.
-	Pawn(
-		const sf::Texture& texture, 
-		sf::Vector2i frameSize, 
-		sf::FloatRect hitbox, 
-		float maxHealth,  
-		const std::string& name
-	);
+	Pawn(const sf::Texture& texture, sf::Vector2i frameSize,
+		sf::FloatRect hitbox,
+		float maxHealth, ProjectileData projectileData, const std::string& name);
 
 	virtual ~Pawn() = default;
 
@@ -135,7 +125,7 @@ public:
 		Jump,
 		Slide,
 		Attack,
-		Fire,
+		Fire,	// Fires with the canFire() check.
 	};
 
 	enum class ActionState
@@ -192,6 +182,9 @@ public:
 	// Disables entity from taking damage.
 	bool invincible = false;
 
+	// The projectile component allows the pawn to shoot projectiles.
+	ProjectileComponent projectileComp;
+
 protected:
 	// Action State defines what action is being taken
 	ActionState mActionState = ActionState::Idle;
@@ -231,7 +224,7 @@ class TestEntity : public Pawn
 public:
 	explicit TestEntity(const sf::Texture& texture);
 
-	virtual Type getType() const override;
+	virtual PawnType getType() const override;
 
 	virtual void updateCurrent(sf::Time dt) override;
 
