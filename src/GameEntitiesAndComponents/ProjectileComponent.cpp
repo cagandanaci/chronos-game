@@ -13,6 +13,7 @@ ProjectileComponent::ProjectileComponent(
 	, cooldownDuration(data.fireCooldown)
 	, mOwner(owner)
 	, mTexture(data.texture)
+	, mScale(data.scale)
 	, mFrameSize(data.frameSize)
 	, mHitbox(data.hitbox)
 	, mFlyClip(data.flyClip)
@@ -53,6 +54,7 @@ void ProjectileComponent::fire(sf::Vector2f spawnOffset)
 	// Use owner's world position because projectiles live in their own scene layer
 	sf::Vector2f spawnPos = mOwner.getWorldPosition() + sf::Vector2f(spawnOffset.x * dir, spawnOffset.y);
 	projectile->setPosition(spawnPos);
+	projectile->setScale(mScale);
 
 	mCurrentProjectile = std::move(projectile);
 	mCooldownTimer = cooldownDuration;

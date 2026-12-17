@@ -228,6 +228,8 @@ protected:
 	
 	// The frame where the projectile is spawned.
 	int mFireFrame = -1;
+	// The spawn offset of the projectile, given for a right-facing pawn.
+	sf::Vector2f mFireOffset = DEFAULT_PROJECTILE_OFFSET;
 
 private:
 	// Stores the executed action in the last game tick.

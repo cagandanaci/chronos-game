@@ -191,7 +191,7 @@ void Pawn::updateCurrent(sf::Time dt)
 
 	if (mActionState == ActionState::Firing && getCurrentFrameIndex() == mFireFrame && !mFiredInThisClip)
 	{
-		projectileComp.fire();
+		projectileComp.fire(mFireOffset);
 		mFiredInThisClip = true;
 	}
 

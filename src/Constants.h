@@ -69,7 +69,7 @@ inline constexpr sf::Vector2f ROOM_1_PLAYER_SPAWN{ 300.f, -200.f };
  // Default projectile damage.
 inline constexpr float DEFAULT_PROJECTILE_DAMAGE = 10.f;
 // Default projectile speed.
-inline constexpr float DEFAULT_PROJECTILE_SPEED = 700.f;
+inline constexpr float DEFAULT_PROJECTILE_SPEED = 1600.f;
 // Default projectile frame size.
 inline constexpr sf::Vector2i DEFAULT_PROJECTILE_FRAME_SIZE{ 32, 32 };
 // Default spawn offset
