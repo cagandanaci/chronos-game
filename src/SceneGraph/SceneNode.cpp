@@ -120,7 +120,7 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(const SceneNode& otherN
 	return getCollisionTypeWith(otherNode.collisionGroup);
 }
 
-void SceneNode::onCollision(const SceneNode& other, CollisionSide side)
+void SceneNode::onCollision(SceneNode& other, CollisionSide side)
 {
 }
 

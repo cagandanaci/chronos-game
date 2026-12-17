@@ -43,7 +43,7 @@ public:
 	// e.g.: If A hits B with its left side, A.onCollision(...) receives left.
 	// 
 	// For every entity, if this function gets overridden, Entity::onCollision(...) must be called.
-	virtual void onCollision(const SceneNode& other, CollisionSide side) override;
+	virtual void onCollision(SceneNode& other, CollisionSide side) override;
 
 	// Returns the center of the texture rect.
 	sf::Vector2f getFrameCenter() const;

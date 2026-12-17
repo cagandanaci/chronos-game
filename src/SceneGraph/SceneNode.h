@@ -74,7 +74,7 @@ public:
 	// Function called when scene node collides with another collidable node. 
 	// "side" is the side of this node that was hit.
 	// e.g.: If A hits B with its left side, A.onCollision(...) receives left.
-	virtual void onCollision(const SceneNode& other, CollisionSide side);
+	virtual void onCollision(SceneNode& other, CollisionSide side);
 
 	void beginPlay();
 

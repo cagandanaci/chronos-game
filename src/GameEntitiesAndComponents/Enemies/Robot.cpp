@@ -12,7 +12,7 @@ Robot::Robot(const sf::Texture& texture,
 	addAnimationClip(AnimID::Shoot1, AnimationClip(2, 8, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::Shoot2, AnimationClip(4, 7, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::Hurt, AnimationClip(5, 5, hitstunDuration / 5.f, false));
-	addAnimationClip(AnimID::Dead, AnimationClip(6, 10, sf::seconds(0.2f), false));
+	addAnimationClip(AnimID::Dead, AnimationClip(6, 10, sf::seconds(0.1f), false));
 
 	fireVariation = 2;
 

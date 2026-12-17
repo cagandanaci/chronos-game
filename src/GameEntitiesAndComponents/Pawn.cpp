@@ -282,6 +282,7 @@ TestEntity::TestEntity(const sf::Texture& texture)
 	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, {}, DEFAULT_STRING.data())
 {
 	collisionGroup = CollisionGroup::Player;
+	hitstunDuration = sf::seconds(0.3f);
 
 	knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY;
 
@@ -290,6 +291,7 @@ TestEntity::TestEntity(const sf::Texture& texture)
 	addAnimationClip(TestAnimID::Attack1, AnimationClip(8, 7, sf::seconds(0.065f), false));
 	addAnimationClip(TestAnimID::Attack2, AnimationClip(9, 8, sf::seconds(0.065f), false));
 	addAnimationClip(TestAnimID::Attack3, AnimationClip(10, 9, sf::seconds(0.065f), false));
+	addAnimationClip(TestAnimID::Hurt, AnimationClip(11, 3, hitstunDuration / 3.f, false));
 	addAnimationClip(TestAnimID::Dead, AnimationClip(12, 13, sf::seconds(0.1f), false));
 
 	addAction(ActionID::MoveLeft, [this]()
@@ -345,13 +347,19 @@ void TestEntity::handleActions()
 	}
 	if (mActionState != ActionState::Attacking)
 	{
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A) && sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
 		{
-			executeAction(ActionID::MoveRight);
+			mActionState = ActionState::Idle;
+			velocity.x = 0.f;
+			acceleration.x = 0.f;
 		}
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
+		else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
 		{
 			executeAction(ActionID::MoveLeft);
+		}
+		else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
+		{
+			executeAction(ActionID::MoveRight);
 		}
 	}
 }
@@ -392,6 +400,10 @@ void TestEntity::updateAnimations()
 			mDamageFrames = { 3, 4, 5 };
 		}
 	}
+
+	if (mActionState == ActionState::Hurt)
+		playAnimation(TestAnimID::Hurt);
+
 	if (mActionState == ActionState::Dead)
 		playAnimation(TestAnimID::Dead);
 }

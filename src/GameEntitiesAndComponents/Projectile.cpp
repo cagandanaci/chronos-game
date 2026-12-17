@@ -33,17 +33,19 @@ Projectile::Projectile(
 	addAnimationClip(AnimID::Fly, flyClip, true);
 }
 
-void Projectile::onCollision(const SceneNode& other, CollisionSide side)
+void Projectile::onCollision(SceneNode& other, CollisionSide side)
 {
 	Entity::onCollision(other, side);
 
 	// Ignore collision with pawns of the same faction as the shooter
-	if (const auto* pawn = dynamic_cast<const Pawn*>(&other))
+	if (auto* pawn = dynamic_cast<Pawn*>(&other))
 	{
 		bool sameFaction = (mOwnerType == pawn->getType());
 
 		if (sameFaction)
 			return;
+
+		pawn->takeDamage(mDamage);
 	}
 
 	mMarkedForRemoval = true;

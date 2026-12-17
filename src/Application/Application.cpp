@@ -8,7 +8,7 @@
 #include <optional>
 
 Application::Application()
-	: mWindow(sf::VideoMode({ WINDOW_WIDTH, WINDOW_HEIGHT }), "Chronos"),
+	: mWindow(sf::VideoMode({ WINDOW_WIDTH, WINDOW_HEIGHT }), "Chronos", sf::Style::Titlebar | sf::Style::Close),
 	mStateStack(State::Context(mWindow, mTextureManager, mFontManager))
 {
 	loadTextures();

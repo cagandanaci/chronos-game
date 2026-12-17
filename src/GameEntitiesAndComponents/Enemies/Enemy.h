@@ -35,7 +35,7 @@ public:
 
 	virtual PawnType getType() const override;
 
-	virtual void onCollision(const SceneNode& other, CollisionSide side) override;
+	virtual void onCollision(SceneNode& other, CollisionSide side) override;
 
 	/*===========================================
 	*				ENEMY BEHAVIOR

@@ -29,7 +29,7 @@ sf::FloatRect Entity::getHitbox() const
 	return mHitbox;
 }
 
-void Entity::onCollision(const SceneNode& other, CollisionSide side)
+void Entity::onCollision(SceneNode& other, CollisionSide side)
 {
 	if (getCollisionTypeWith(other) == CollisionType::Block)
 	{

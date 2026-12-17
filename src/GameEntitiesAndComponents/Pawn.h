@@ -282,6 +282,7 @@ enum class TestAnimID
 	Attack1,
 	Attack2,
 	Attack3,
+	Hurt,
 	Dead
 };
 

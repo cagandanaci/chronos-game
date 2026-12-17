@@ -71,11 +71,13 @@ Entity::PawnType Enemy::getType() const
 	return PawnType::Enemy;
 }
 
-void Enemy::onCollision(const SceneNode& other, CollisionSide side)
+void Enemy::onCollision(SceneNode& other, CollisionSide side)
 {
 	Pawn::onCollision(other, side);
 
-	if (getCollisionTypeWith(other) == CollisionType::Block && (side == CollisionSide::Left || side == CollisionSide::Right))
+	if (mActionState == ActionState::Moving 
+		&& getCollisionTypeWith(other) == CollisionType::Block 
+		&& (side == CollisionSide::Left || side == CollisionSide::Right))
 	{
 		flipFacing();
 	}
