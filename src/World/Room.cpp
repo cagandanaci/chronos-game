@@ -174,7 +174,7 @@ void Room::buildScene(RoomData& data)
 	mBoundaryWalls.push_back(std::make_unique<BoundaryWall>(
 		sf::FloatRect({ position.x - WALL_THICKNESS, position.y - WALL_THICKNESS }, { WALL_THICKNESS, size.y + 2.f * WALL_THICKNESS })));
 	mBoundaryWalls.push_back(std::make_unique<BoundaryWall>(
-		sf::FloatRect({ position.x + size.x, position.y - WALL_THICKNESS }, { WALL_THICKNESS, size.y + 2.f * WALL_THICKNESS })));
+		sf::FloatRect({ position.x + size.x * 4.f, position.y - WALL_THICKNESS }, { WALL_THICKNESS, size.y + 2.f * WALL_THICKNESS })));
 	mBoundaryWalls.push_back(std::make_unique<BoundaryWall>(
 		sf::FloatRect({ position.x, position.y - WALL_THICKNESS }, { size.x, WALL_THICKNESS })));
 	mBoundaryWalls.push_back(std::make_unique<BoundaryWall>(
