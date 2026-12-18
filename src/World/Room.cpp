@@ -1,4 +1,5 @@
 #include "Room.h"
+#include "Constants.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -213,34 +214,36 @@ void Room::buildScene(RoomData& data)
 	// Test entity
 	auto testEntity = std::make_unique<TestEntity>(mTextureManager.get(TextureID::Player));
 	testEntity->setPosition(mPlayerSpawn);
-	testEntity->setScale({ 4.5f, 4.5f });
+	testEntity->setScale(PLAYER_SCALE);
 	mTestEntity = testEntity.get();
+	mTestEntity->invincible = true;
 	mTestEntity->drawHitbox = false;
+	mTestEntity->drawDamagebox = true;
 	mEntities.push_back(testEntity.get());
 	mSceneLayers[Player]->attachChild(std::move(testEntity));
 	
 
-	// Test enemy
-	/*
+	// Test enemies
+	
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mTestEntity);
 	testEnemy->setPosition({ 500.f, -32.f });
-	testEnemy->setScale({ 3.f, 3.f });
+	testEnemy->setScale(KNIGHT_SCALE);
 	mEntities.push_back(testEnemy.get());
 	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
-	*/
+	
 
 	ProjectileData robotBullet{
 		&mTextureManager.get(TextureID::RobotBullet),
-		{ { -1, -1 }, { 6, 6 } },
-		{ 4, 4 },
-		{ 4.f, 4.f },
+		ROBOT_BULLET_HITBOX,
+		ROBOT_BULLET_FRAME_SIZE,
+		ROBOT_BULLET_SCALE,
 	};
 
-	auto testEnemy = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mTestEntity, robotBullet);
-	testEnemy->setPosition({ 700.f, -32.f });
-	testEnemy->setScale({ 4.f, 4.f });
-	mEntities.push_back(testEnemy.get());
-	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+	auto testRobot = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mTestEntity, robotBullet);
+	testRobot->setPosition({ 1200.f, -32.f });
+	testRobot->setScale(ROBOT_SCALE);
+	// mEntities.push_back(testRobot.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testRobot));
 }
 
 void Room::checkCollisions()

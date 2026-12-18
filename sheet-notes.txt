@@ -27,14 +27,16 @@ Index-12 : Died			13 frames
 
 FOR THE DAMAGEBOX:
 
-attack 1 : pos = 53,33; size = 48,20
+attack 1 : pos = 53,33; size = 55,20
 active frames (index-0 based) : 3,4,5
 
-attack 2 : pos = 41,8; size = 46,56
+attack 2 : pos = 35,8; size = 55,56
 active frames (index-0 based) : 3,4
 
-attack 3 : pos = 25,7; size = 72,49
-active frames (index-0 based) : 3,4,5
+attack 3 : pos = 25,7; size = 78,49
+active frames (index-0 based) : 3,4
+
+The player slides towards its facing direction during the first active frame of each attack.
 
 Sprite and its animation created by : MonoPixelArt
 https://monopixelart.itch.io/
@@ -54,7 +56,7 @@ Index-4  : Idle,		4 frames
 
 FOR THE DAMAGEBOX:
 
-attack : pos = 26,48; size = 86,80
+attack : pos = 15,48; size = 86,80
 active frames (index-0 based) : 4
 
 ROBOT ENEMY:
@@ -66,9 +68,10 @@ Zone Origin (center of all zones) : 79,36
 
 Index-0	: Idle, 2 frames
 Index-1 : Move, 4 frames
-Index-2 : Shoot1, 8 frames (projectile spawn frame = 3)
-Index-3 : Shield, 10 frames (probably won't use)
-Index-4 : Shoot2, 7 frames (projectile spawn frame = 3)
+Index-2 : Shoot1, 8 frames (projectile spawn frame = 3, spawn offset = 0,-55)
+Index-3 : ShieldRaise, 7 frames
+Index-4 : Shoot2, 7 frames (projectile spawn frame = 3, spawn offset = -50,18)
 Index-5 : Hurt, 5 frames
 Index-6 : Dead, 10 frames
 Index-7 : DeathRay, 5 frames (TBD)
+Index-8 : ShieldUp, 3 frames

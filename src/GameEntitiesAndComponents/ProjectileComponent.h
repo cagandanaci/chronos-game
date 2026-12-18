@@ -15,8 +15,8 @@ struct ProjectileData
 		const sf::Texture* texture = nullptr,
 		sf::FloatRect hitbox = { {}, {} },
 		sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE,
-		sf::Vector2f scale = { 1.f, 1.f },
-		sf::Time fireCooldown = sf::seconds(1.f),
+		sf::Vector2f scale = DEFAULT_PROJECTILE_SCALE,
+		sf::Time fireCooldown = DEFAULT_PROJECTILE_FIRE_COOLDOWN,
 		float speed = DEFAULT_PROJECTILE_SPEED,
 		float damage = DEFAULT_PROJECTILE_DAMAGE,
 		AnimationClip flyClip = { 0, 1, sf::seconds(1.f), false }
@@ -26,8 +26,8 @@ struct ProjectileData
 	const sf::Texture* texture = nullptr;
 	sf::FloatRect hitbox;
 	sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE;
-	sf::Vector2f scale = { 1.f, 1.f };
-	sf::Time fireCooldown = sf::seconds(0.3f);
+	sf::Vector2f scale = DEFAULT_PROJECTILE_SCALE;
+	sf::Time fireCooldown = DEFAULT_PROJECTILE_FIRE_COOLDOWN;
 	float speed = DEFAULT_PROJECTILE_SPEED;
 	float damage = DEFAULT_PROJECTILE_DAMAGE;
 	AnimationClip flyClip{ 0, 1, sf::seconds(1.f), false };

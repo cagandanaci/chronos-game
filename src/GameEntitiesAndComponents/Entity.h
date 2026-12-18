@@ -166,16 +166,16 @@ public:
 		// Determines if the entity direction should flip depending on the facing direction.
 		bool flipToFacing = true;
 
-		float jumpingSpeed = 1125;	// This value is positive, regardless of the axis.
+		float jumpingSpeed = DEFAULT_ENTITY_JUMPING_SPEED;	// This value is positive, regardless of the axis.
 		
-		float maxMovementSpeed = 1000;
-		float maxRunningSpeed = 1000;
-		float maxTerminalSpeed = 1000;  // a.k.a. max falling speed.
+		float maxMovementSpeed = DEFAULT_ENTITY_MAX_MOVEMENT_SPEED;
+		float maxRunningSpeed = DEFAULT_ENTITY_MAX_RUNNING_SPEED;
+		float maxTerminalSpeed = DEFAULT_ENTITY_MAX_TERMINAL_SPEED;  // a.k.a. max falling speed.
 
 		// The friction that affects grounded entities' velocity on the horizontal axis, when friction is enabled.
-		float groundDeceleration = 4800.f;
+		float groundDeceleration = DEFAULT_ENTITY_GROUND_DECELERATION;
 		// The friction that affects airborne entities' velocity on the horizontal axis, when friction is enabled.
-		float airDeceleration = 1200.f;
+		float airDeceleration = DEFAULT_ENTITY_AIR_DECELERATION;
 	};
 
 	Properties properties;
@@ -192,7 +192,7 @@ private:
 	AnimationComponent mAnimationComp;
 
 	// Acceleration is multiplied by this value while entity is in air.
-	float mAirAccelerationFactor = 0.6f;
+	float mAirAccelerationFactor = DEFAULT_ENTITY_AIR_ACCELERATION_FACTOR;
 
 	// Set this value for every derived class. Entity is not responsible for setting it.
 	// This value can only be either 1.f or -1.f.

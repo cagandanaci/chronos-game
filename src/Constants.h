@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string_view>
+#include <vector>
 
 #include <SFML/Graphics.hpp>
 
@@ -57,6 +58,34 @@ inline constexpr sf::Color BUTTON_SPRITE_SELECTION_COLOR = sf::Color(160, 160, 1
 inline constexpr sf::Color BUTTON_TEXT_SELECTION_COLOR = sf::Color(120, 120, 120);
 
 /* ---------------------
+		 Entity
+  ---------------------- */
+
+// Default entity max movement speed.
+inline constexpr float DEFAULT_ENTITY_MAX_MOVEMENT_SPEED = 1000.f;
+// Default entity max running speed.
+inline constexpr float DEFAULT_ENTITY_MAX_RUNNING_SPEED = 1000.f;
+// Default entity max falling speed.
+inline constexpr float DEFAULT_ENTITY_MAX_TERMINAL_SPEED = 1000.f;
+// Default entity jumping speed. Positive, regardless of the axis.
+inline constexpr float DEFAULT_ENTITY_JUMPING_SPEED = 1125.f;
+// Default friction for grounded entities.
+inline constexpr float DEFAULT_ENTITY_GROUND_DECELERATION = 4800.f;
+// Default friction for airborne entities.
+inline constexpr float DEFAULT_ENTITY_AIR_DECELERATION = 1200.f;
+// Default factor acceleration is multiplied by while an entity is in air.
+inline constexpr float DEFAULT_ENTITY_AIR_ACCELERATION_FACTOR = 0.6f;
+
+/* ---------------------
+		  Pawn
+  ---------------------- */
+
+// Default pawn damage.
+inline constexpr float DEFAULT_PAWN_DAMAGE = 20.f;
+// Default cooldown between two contact damages of a pawn.
+inline constexpr sf::Time DEFAULT_PAWN_CONTACT_DAMAGE_COOLDOWN = sf::seconds(1.f);
+
+/* ---------------------
 		  World
   ---------------------- */
 
@@ -74,6 +103,10 @@ inline constexpr float DEFAULT_PROJECTILE_SPEED = 1600.f;
 inline constexpr sf::Vector2i DEFAULT_PROJECTILE_FRAME_SIZE{ 32, 32 };
 // Default spawn offset
 inline constexpr sf::Vector2f DEFAULT_PROJECTILE_OFFSET{ 20.f, 0.f };
+// Default projectile scale.
+inline constexpr sf::Vector2f DEFAULT_PROJECTILE_SCALE{ 1.f, 1.f };
+// Default time between two shots.
+inline constexpr sf::Time DEFAULT_PROJECTILE_FIRE_COOLDOWN = sf::seconds(1.f);
 
 /* ---------------------
 		  Player
@@ -86,7 +119,27 @@ inline constexpr sf::FloatRect PLAYER_HITBOX{ { 46.f, 22.f }, { 6.f, 42.f } };
 // Player maximum health.
 inline constexpr float PLAYER_MAX_HEALTH = 100.f;
 // Player knockback.
-inline constexpr sf::Vector2f PLAYER_KNOCKBACK_VELOCITY{ 600.f, -500.f };
+inline constexpr sf::Vector2f PLAYER_KNOCKBACK_VELOCITY{ 400.f, -500.f };
+// Player hitstun duration.
+inline constexpr sf::Time PLAYER_HITSTUN_DURATION = sf::seconds(0.3f);
+// Player horizontal acceleration while moving.
+inline constexpr float PLAYER_ACCELERATION = 4000.f;
+// Player scale in the world.
+inline constexpr sf::Vector2f PLAYER_SCALE{ 4.5f, 4.5f };
+// Player acceleration towards the facing direction during the first damage frame of an attack.
+inline constexpr float PLAYER_ATTACK_SLIDE_ACCELERATION = 8000.f;
+// Player attack 1 damage box.
+inline constexpr sf::FloatRect PLAYER_ATTACK_1_DAMAGEBOX{ { 53.f, 33.f }, { 45.f, 20.f } };
+// Player attack 1 damage frames.
+inline const std::vector<int> PLAYER_ATTACK_1_DAMAGE_FRAMES{ 3, 4, 5 };
+// Player attack 2 damage box.
+inline constexpr sf::FloatRect PLAYER_ATTACK_2_DAMAGEBOX{ { 35.f, 8.f }, { 50.f, 56.f } };
+// Player attack 2 damage frames.
+inline const std::vector<int> PLAYER_ATTACK_2_DAMAGE_FRAMES{ 3, 4 };
+// Player attack 3 damage box.
+inline constexpr sf::FloatRect PLAYER_ATTACK_3_DAMAGEBOX{ { 25.f, 7.f }, { 70.f, 49.f } };
+// Player attack 3 damage frames.
+inline const std::vector<int> PLAYER_ATTACK_3_DAMAGE_FRAMES{ 3, 4 };
 
 /* ---------------------
 		  Enemy
@@ -112,6 +165,17 @@ inline constexpr sf::FloatRect DEFAULT_ENEMY_ATTACK_ZONE{ { 0, 0 }, { 125, 150.f
 inline constexpr sf::FloatRect DEFAULT_ENEMY_RANGED_ZONE{ { 0, 0 }, { 425, 150.f } };
 // Default enemy knockback velocity, given for a right-facing enemy.
 inline constexpr sf::Vector2f DEFAULT_ENEMY_KNOCKBACK_VELOCITY{ 800.f, -500.f };
+// Default time it takes for an enemy to start raising its shield after the player enters its attack zone.
+inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_REACTION_TIME = sf::seconds(0.1f);
+
+/* ---------------------
+		Shield
+ ---------------------- */
+
+// A hit blocked by a shield causes this fraction of the pawn's hitstun duration.
+inline constexpr float BLOCKED_HIT_HITSTUN_MULTIPLIER = 0.25f;
+// A hit blocked by a shield causes this fraction of the knockback's horizontal velocity.
+inline constexpr float BLOCKED_HIT_KNOCKBACK_MULTIPLIER = 0.75f;
 
 /* ---------------------
 		  Knight
@@ -126,7 +190,11 @@ inline constexpr sf::FloatRect KNIGHT_HITBOX{ { 15.f, 65.f },{ 26.f, 63.f } };
 // Knight zone origin, at zone center.
 inline constexpr sf::Vector2f KNIGHT_ZONE_ORIGIN{ 28.f, 68.f };
 // Knight damage box, active on attack frame 4.
-inline constexpr sf::FloatRect KNIGHT_DAMAGEBOX{ { 26.f, 48.f }, { 86.f, 80.f } };
+inline constexpr sf::FloatRect KNIGHT_DAMAGEBOX{ { 15.f, 48.f }, { 86.f, 80.f } };
+// Knight attack damage frames.
+inline const std::vector<int> KNIGHT_ATTACK_DAMAGE_FRAMES{ 4 };
+// Knight scale in the world.
+inline constexpr sf::Vector2f KNIGHT_SCALE{ 3.f, 3.f };
 
 
 /* ---------------------
@@ -141,3 +209,19 @@ inline constexpr sf::Vector2i ROBOT_FRAME_SIZE{ 160, 96 };
 inline constexpr sf::FloatRect ROBOT_HITBOX{ { 41.f, 28.f },{ 76.f, 68.f } };
 // Robot zone origin, at zone center.
 inline constexpr sf::Vector2f ROBOT_ZONE_ORIGIN{ 79.f, 36.f };
+// Robot scale in the world.
+inline constexpr sf::Vector2f ROBOT_SCALE{ 4.f, 4.f };
+// Robot shoot 1 projectile spawn frame.
+inline constexpr int ROBOT_SHOOT_1_FIRE_FRAME = 3;
+// Robot shoot 1 projectile spawn offset, given for a right-facing robot.
+inline constexpr sf::Vector2f ROBOT_SHOOT_1_FIRE_OFFSET{ 0.f, -55.f };
+// Robot shoot 2 projectile spawn frame.
+inline constexpr int ROBOT_SHOOT_2_FIRE_FRAME = 3;
+// Robot shoot 2 projectile spawn offset, given for a right-facing robot.
+inline constexpr sf::Vector2f ROBOT_SHOOT_2_FIRE_OFFSET{ -50.f, 18.f };
+// Robot bullet hitbox.
+inline constexpr sf::FloatRect ROBOT_BULLET_HITBOX{ { -1.f, -1.f }, { 6.f, 6.f } };
+// Robot bullet frame size.
+inline constexpr sf::Vector2i ROBOT_BULLET_FRAME_SIZE{ 4, 4 };
+// Robot bullet scale.
+inline constexpr sf::Vector2f ROBOT_BULLET_SCALE{ 4.f, 4.f };

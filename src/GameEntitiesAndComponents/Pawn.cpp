@@ -98,28 +98,43 @@ void Pawn::setResistance(float resistance)
 	mResistance = resistance;
 }
 
-void Pawn::takeDamage(float damage, sf::Vector2f knockbackVelocity)
+bool Pawn::isInFront(const SceneNode& causer) const
+{
+	return (causer.getWorldPosition().x - getWorldPosition().x) * getFacingDirection() >= 0.f;
+}
+
+void Pawn::takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockbackVelocity)
 {
 	assert(damage > 0 && "Damage must be positive");
 
-	if (!invincible)
+	if (invincible)
+		return;
+
+	// Blocked hit: no damage, shorter hitstun and weaker horizontal knockback. The pawn stays Shielded.
+	if (mActionState == ActionState::Shielded && isInFront(causer))
 	{
 		if (knockbackVelocity != sf::Vector2f())
-			velocity = knockbackVelocity;
-		
-		mActionState = ActionState::Hurt;
-		mActionTimer = hitstunDuration;
+			velocity = knockbackVelocity * BLOCKED_HIT_KNOCKBACK_MULTIPLIER;
 
-		// Divide damage by resistance.
-		damage /= mResistance;
-
-		// Reduce health by damage, while not letting it go negative.
-		mHealth -= (damage < mHealth) ? damage : mHealth;
-
-		// Check if pawn is dead.
-		if (mHealth <= 0)
-			mActionState = ActionState::Dead;
+		mActionTimer = hitstunDuration * BLOCKED_HIT_HITSTUN_MULTIPLIER;
+		return;
 	}
+
+	if (knockbackVelocity != sf::Vector2f())
+		velocity = knockbackVelocity;
+	
+	mActionState = ActionState::Hurt;
+	mActionTimer = hitstunDuration;
+
+	// Divide damage by resistance.
+	damage /= mResistance;
+
+	// Reduce health by damage, while not letting it go negative.
+	mHealth -= (damage < mHealth) ? damage : mHealth;
+
+	// Check if pawn is dead.
+	if (mHealth <= 0)
+		mActionState = ActionState::Dead;
 }
 
 void Pawn::onHit(Pawn& other, bool isDamageboxHit)
@@ -143,7 +158,7 @@ void Pawn::onHit(Pawn& other, bool isDamageboxHit)
 	}
 
 	// knockbackVelocity is set for a right-facing pawn, so its x is flipped when facing left.
-	other.takeDamage(damage, { knockbackVelocity.x * getFacingDirection(), knockbackVelocity.y });
+	other.takeDamage(damage, *this, { knockbackVelocity.x * getFacingDirection(), knockbackVelocity.y });
 	mHitListPerSwing.push_back(other.getID());
 }
 
@@ -182,6 +197,11 @@ void Pawn::updateCurrent(sf::Time dt)
 	// Horizontal acceleration is set to zero in air when there is no move input
 	if (!isGrounded() && mExecutedAction != ActionID::MoveLeft && mExecutedAction != ActionID::MoveRight)
 			acceleration.x = 0.f;
+
+	// Attack slide: accelerates towards the facing direction during the first damage frame of an attack.
+	// The looping check skips the clip that was playing before the attack clip starts.
+	if (mActionState == ActionState::Attacking && !mDamageFrames.empty() && !isAnimationLooping())
+		acceleration.x = (getCurrentFrameIndex() == mDamageFrames.front()) ? getFacingDirection() * attackSlideAcceleration : 0.f;
 
 	// Updating cooldown timer.
 	if (mCooldownTimer > sf::Time::Zero)
@@ -267,6 +287,11 @@ void Pawn::updateActionState()
 			mActionState = ActionState::Idle;
 
 		break;
+	case ActionState::RaisingShield:
+		if (isAnimationFinished())
+			mActionState = ActionState::Shielded;
+
+		break;
 	case ActionState::Hurt:
 		if (mActionTimer == sf::Time::Zero)
 			mActionState = ActionState::Idle;
@@ -282,9 +307,10 @@ TestEntity::TestEntity(const sf::Texture& texture)
 	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, {}, DEFAULT_STRING.data())
 {
 	collisionGroup = CollisionGroup::Player;
-	hitstunDuration = sf::seconds(0.3f);
+	hitstunDuration = PLAYER_HITSTUN_DURATION;
 
 	knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY;
+	attackSlideAcceleration = PLAYER_ATTACK_SLIDE_ACCELERATION;
 
 	addAnimationClip(TestAnimID::Idle, AnimationClip(0, 8, sf::seconds(0.15f)), true);
 	addAnimationClip(TestAnimID::Running, AnimationClip(1, 8, sf::seconds(0.1f)));
@@ -296,14 +322,14 @@ TestEntity::TestEntity(const sf::Texture& texture)
 
 	addAction(ActionID::MoveLeft, [this]()
 		{
-			acceleration.x = -4000.f;
+			acceleration.x = -PLAYER_ACCELERATION;
 			setFacingDirection(-1);
 			mActionState = ActionState::Moving;
 		}
 	);
 	addAction(ActionID::MoveRight, [this]()
 		{
-			acceleration.x = 4000.f;
+			acceleration.x = PLAYER_ACCELERATION;
 			setFacingDirection(1);
 			mActionState = ActionState::Moving;
 		}
@@ -382,22 +408,22 @@ void TestEntity::updateAnimations()
 		if ((getAnimationClip<TestAnimID>() == TestAnimID::Attack3 && isAnimationFinished()) || isAnimationLooping())
 		{
 			playAnimation(TestAnimID::Attack1, true);
-			mDamagebox = { { 53.f, 33.f },{ 48.f, 20.f } };
-			mDamageFrames = { 3, 4, 5 };
+			mDamagebox = PLAYER_ATTACK_1_DAMAGEBOX;
+			mDamageFrames = PLAYER_ATTACK_1_DAMAGE_FRAMES;
 		}
 
 		if (getAnimationClip<TestAnimID>() == TestAnimID::Attack1 && isAnimationFinished())
 		{
 			playAnimation(TestAnimID::Attack2, true);
-			mDamagebox = { { 41.f, 8.f },{ 46.f, 56.f } };
-			mDamageFrames = { 3, 4 };
+			mDamagebox = PLAYER_ATTACK_2_DAMAGEBOX;
+			mDamageFrames = PLAYER_ATTACK_2_DAMAGE_FRAMES;
 		}
 
 		if (getAnimationClip<TestAnimID>() == TestAnimID::Attack2 && isAnimationFinished())
 		{
 			playAnimation(TestAnimID::Attack3, true);
-			mDamagebox = { { 25.f, 7.f },{ 72.f, 49.f } };
-			mDamageFrames = { 3, 4, 5 };
+			mDamagebox = PLAYER_ATTACK_3_DAMAGEBOX;
+			mDamageFrames = PLAYER_ATTACK_3_DAMAGE_FRAMES;
 		}
 	}
 
