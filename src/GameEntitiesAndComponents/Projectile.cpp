@@ -45,7 +45,7 @@ void Projectile::onCollision(SceneNode& other, CollisionSide side)
 		if (sameFaction)
 			return;
 
-		pawn->takeDamage(mDamage);
+		pawn->takeDamage(mDamage, *this);
 	}
 
 	mMarkedForRemoval = true;

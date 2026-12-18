@@ -13,11 +13,15 @@ Robot::Robot(const sf::Texture& texture,
 	addAnimationClip(AnimID::Shoot2, AnimationClip(4, 7, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::Hurt, AnimationClip(5, 5, hitstunDuration / 5.f, false));
 	addAnimationClip(AnimID::Dead, AnimationClip(6, 10, sf::seconds(0.1f), false));
+	addAnimationClip(AnimID::ShieldRaise, AnimationClip(3, 7, sf::seconds(0.05f), false));
+	addAnimationClip(AnimID::ShieldUp, AnimationClip(8, 3, sf::seconds(0.15f)));
 
 	fireVariation = 2;
 
 	meleeEnabled = false;
 	rangedEnabled = true;
+	shieldEnabled = true;
+	hasShieldRaiseAnimation = true;
 }
 
 void Robot::onFireStart()
@@ -27,13 +31,13 @@ void Robot::onFireStart()
 	switch (getFireVariant())
 	{
 	case 0:
-		mFireFrame = 3;
-		mFireOffset = { 0.f, -55.f };
+		mFireFrame = ROBOT_SHOOT_1_FIRE_FRAME;
+		mFireOffset = ROBOT_SHOOT_1_FIRE_OFFSET;
 
 		break;
 	case 1:
-		mFireFrame = 3;
-		mFireOffset = { -50.f, 18.f };;
+		mFireFrame = ROBOT_SHOOT_2_FIRE_FRAME;
+		mFireOffset = ROBOT_SHOOT_2_FIRE_OFFSET;
 	
 		break;
 	}
@@ -57,6 +61,14 @@ void Robot::updateAnimations()
 		break;
 	case ActionState::Dead:
 		playAnimation(AnimID::Dead);
+
+		break;
+	case ActionState::RaisingShield:
+		playAnimation(AnimID::ShieldRaise);
+
+		break;
+	case ActionState::Shielded:
+		playAnimation(AnimID::ShieldUp);
 
 		break;
 	case ActionState::Firing:

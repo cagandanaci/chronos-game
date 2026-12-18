@@ -112,7 +112,12 @@ public:
 	void onHit(Pawn& other, bool isDamageboxHit = true);
 
 	// Makes pawn take damage. Knocks back the pawn by replacing its speed with knockbackVelocity if it isn't a zero vector.
-	virtual void takeDamage(float damage, sf::Vector2f knockbackVelocity = sf::Vector2f());
+	// causer is the node that physically hit the pawn (the attacking pawn or a projectile).
+	// While Shielded, a hit whose causer is in front of the pawn is blocked: no damage, a shorter hitstun and a weaker horizontal knockback.
+	virtual void takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockbackVelocity = sf::Vector2f());
+
+	// Returns true if the causer is on the side the pawn is facing.
+	bool isInFront(const SceneNode& causer) const;
 
 	// Returns true if attack cooldown is zero.
 	bool canAttack() const;
@@ -147,6 +152,7 @@ public:
 		Slide,
 		Attack,
 		Fire,	// Fires with the canFire() check.
+		RaiseShield,
 	};
 
 	enum class ActionState
@@ -158,6 +164,8 @@ public:
 		Falling,
 		Attacking,
 		Firing,
+		RaisingShield,	// Playing the shield raise animation. Hits aren't blocked yet.
+		Shielded,		// The shield is up. Hits from the front are blocked.
 		Hurt,
 		Dead,
 	};
@@ -197,7 +205,7 @@ public:
 	// The time it must pass before the pawn can attack again.
 	sf::Time attackCooldown = sf::Time::Zero;
 	// The pawn's damage.
-	float damage = 20.f;
+	float damage = DEFAULT_PAWN_DAMAGE;
 	// The pawn's maximum health.
 	float maxHealth;
 	// The velocity that the pawn sets other pawns' velocity as on hit, given for a right-facing pawn.
@@ -209,6 +217,8 @@ public:
 	int attackVariation = 1;
 	// Number of types of firing pawn can fire.
 	int fireVariation = 1;
+	// The acceleration towards the facing direction during the first damage frame of an attack. Zero means no slide.
+	float attackSlideAcceleration = 0.f;
 	// Draws the damagebox in red behind the hitbox and sprite. For debugging.
 	bool drawDamagebox = false;
 
@@ -244,7 +254,7 @@ private:
 	// The pawn's resistance to damage. Damage is divided by it in takeDamage.
 	float mResistance = 1;
 	// Contact damage cooldown.
-	sf::Time mContactCooldown = sf::seconds(1.f);
+	sf::Time mContactCooldown = DEFAULT_PAWN_CONTACT_DAMAGE_COOLDOWN;
 	// The timer that counts down hitstun.
 	sf::Time mActionTimer = sf::Time::Zero;
 	// The timer that counts down attack cooldown.

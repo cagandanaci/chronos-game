@@ -32,7 +32,9 @@ public:
 		Shoot2,
 		Hurt,
 		Dead,
-		DeathRay
+		DeathRay,
+		ShieldRaise,
+		ShieldUp
 	};
 
 private:

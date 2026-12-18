@@ -97,7 +97,14 @@ private:
 	virtual void beginPlayCurrent() override;
 
 	// Updates the behavior of the enemy.
-	void updateBehavior();
+	void updateBehavior(sf::Time dt);
+
+	// Returns true if the enemy can enter the Shield behavior state now.
+	// It returns false if shield is disabled,
+	// Player is in attack zone,
+	// Action state is not firing and
+	// If melee is disabled, until melee and shield mechanics are properly implemented.
+	bool shouldEnterShield() const;
 
 	virtual void handleActions() override;
 
@@ -108,12 +115,20 @@ private:
 public:
 	// Enum class that defines the behavior states.
 	// (RangedAttack is only for some enemies and its relation to other states is TBD)
-	enum class BehaviorState { Patrol, Engage, Attack, RangedAttack };
+	// (Shield is only for enemies with shieldEnabled true and meleeEnabled false, shield for melee enemies is TBD)
+	enum class BehaviorState { Patrol, Engage, Attack, RangedAttack, Shield };
 
 	// Allows the enemy to attack at close range if the player is in attack zone.
 	bool meleeEnabled = true;
 	// Allows the enemy to shoot projectiles if player is in sight and in ranged zone.
 	bool rangedEnabled = false;
+	// Allows the enemy to raise a shield when the player is in its attack zone. Only works if meleeEnabled is false for now.
+	bool shieldEnabled = false;
+	// If true, the shield raise animation plays before the shield is up. If false, the shield is up right away.
+	bool hasShieldRaiseAnimation = false;
+	// The time it takes for the enemy to start raising its shield after the player enters its attack zone.
+	// The timer only resets when the enemy enters Patrol.
+	sf::Time shieldReactionTime = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
 	// The position of enemy patrol zone's center. It's initialized to enemy's spawn position.
 	float patrolCenter;
 	// The radius of enemy patrol zone.
@@ -140,4 +155,7 @@ private:
 
 	// The pointer to the player for enemy to track its movement.
 	const Player* mPlayer;
+
+	// Counts down while the player is in the attack zone. When it reaches zero, the enemy can shield.
+	sf::Time mShieldReactionTimer = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
 };
