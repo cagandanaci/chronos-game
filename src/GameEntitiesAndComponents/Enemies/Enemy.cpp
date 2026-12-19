@@ -68,6 +68,7 @@ void Enemy::beginPlayCurrent()
 {
 	patrolCenter = getPosition().x;
 	mShieldReactionTimer = shieldReactionTime;
+	mShieldLowerTimer = shieldLowerTime;
 	setZoneOrigin(mZoneOrigin);
 	assertZoneRule();
 }
@@ -106,6 +107,7 @@ void Enemy::setZoneOrigin(sf::Vector2f origin)
 	centerRectOn(mDetectionZone, mZoneOrigin);
 	centerRectOn(mEngageZone, mZoneOrigin);
 	centerRectOn(mAttackZone, mZoneOrigin);
+	centerRectOn(mShieldZone, mZoneOrigin);
 	centerRectOn(mRangedZone, mZoneOrigin);
 }
 
@@ -116,7 +118,7 @@ void Enemy::setDetectionZoneSize(sf::Vector2f size)
 	assertZoneRule();
 }
 
-void Enemy::setEngagetZoneSize(sf::Vector2f size)
+void Enemy::setEngageZoneSize(sf::Vector2f size)
 {
 	mEngageZone.size = size;
 	centerRectOn(mEngageZone, mZoneOrigin);
@@ -127,6 +129,13 @@ void Enemy::setAttackZoneSize(sf::Vector2f size)
 {
 	mAttackZone.size = size;
 	centerRectOn(mAttackZone, mZoneOrigin);
+	assertZoneRule();
+}
+
+void Enemy::setShieldZoneSize(sf::Vector2f size)
+{
+	mShieldZone.size = size;
+	centerRectOn(mShieldZone, mZoneOrigin);
 	assertZoneRule();
 }
 
@@ -149,7 +158,7 @@ sf::FloatRect Enemy::getDetectionZone() const
 	return mDetectionZone;
 }
 
-sf::FloatRect Enemy::getEngagetZone() const
+sf::FloatRect Enemy::getEngageZone() const
 {
 	return mEngageZone;
 }
@@ -159,9 +168,22 @@ sf::FloatRect Enemy::getAttackZone() const
 	return mAttackZone;
 }
 
+sf::FloatRect Enemy::getShieldZone() const
+{
+	return mShieldZone;
+}
+
 sf::FloatRect Enemy::getRangedZone() const
 {
 	return mRangedZone;
+}
+
+float Enemy::getPlayerDistanceX() const
+{
+	if (!mPlayer)
+		return -1.f;
+
+	return std::abs(mPlayer->getPosition().x - getPosition().x);
 }
 
 bool Enemy::isPlayerInSight(sf::FloatRect zone) const
@@ -177,9 +199,6 @@ bool Enemy::isPlayerInZone(sf::FloatRect zone) const
 
 void Enemy::updateCurrent(sf::Time dt)
 {
-	if (isAlive())
-		updateBehavior(dt);
-
 	Pawn::updateCurrent(dt);
 		
 #ifdef _DEBUG
@@ -187,47 +206,100 @@ void Enemy::updateCurrent(sf::Time dt)
 	if (!meleeEnabled && !rangedEnabled)
 	{
 		setColor(sf::Color::Green);
-		DEBUG_LOG_ONCE("Enemy can't attack melee or ranged!");
+		DEBUG_LOG_ONCE("Enemy can't attack melee or ranged.");
 	}
-
-	if (meleeEnabled && shieldEnabled)
-		DEBUG_LOG_ONCE("Enemy has both melee and shield enabled, melee + shield isn't implemented properly yet!");
-
+	
 #endif // _DEBUG
 
 }
 
 bool Enemy::shouldEnterShield() const
 {
-	return shieldEnabled && !meleeEnabled
+	return shieldEnabled
 		&& mShieldReactionTimer == sf::Time::Zero
-		&& isPlayerInZone(mAttackZone)
-		&& mActionState != ActionState::Firing;
+		&& mPlayer->getActionState() == ActionState::Attacking
+		&& isPlayerInZone(mShieldZone)
+		&& (mActionState != ActionState::Attacking && !(mActionState == ActionState::Firing && getCurrentFrameIndex() >= mFireFrame));
 }
 
-void Enemy::updateBehavior(sf::Time dt)
+bool Enemy::shouldBypassToShield() const
 {
+	return shieldEnabled
+		&& mActionState == ActionState::Attacking
+		&& mShieldReactionTimer == sf::Time::Zero
+		&& mPlayer->getActionState() == ActionState::Attacking
+		&& getCurrentFrameIndex() < mDamageFrames.front();
+}
+
+bool Enemy::shouldLowerShield() const
+{
+	return mShieldLowerTimer == sf::Time::Zero
+		&& !isPlayerInZone(mShieldZone);
+}
+
+void Enemy::updateTimers(sf::Time dt)
+{
+	Pawn::updateTimers(dt);
+
+	// The shield lower timer resets whenever the shield is lowered, i.e. the action state left RaisingShield/Shielded in the last tick.
+	// At this point mActionState still holds the last tick's final state.
+	const bool isShielding = mActionState == ActionState::RaisingShield || mActionState == ActionState::Shielded;
+	if (mWasShielding && !isShielding)
+		mShieldLowerTimer = shieldLowerTime;
+	mWasShielding = isShielding;
+
 	if (!mPlayer || mPlayer->getActionState() == ActionState::Dead)
 	{
-		mBehaviorState = BehaviorState::Patrol;
 		mShieldReactionTimer = shieldReactionTime;
 		return;
 	}
 
-	// The shield reaction timer counts down while the player is in the attack zone.
-	if (shieldEnabled && mShieldReactionTimer > sf::Time::Zero && isPlayerInZone(mAttackZone))
+	// The shield reaction timer only resets when the enemy is in Patrol.
+	if (mBehaviorState == BehaviorState::Patrol)
+		mShieldReactionTimer = shieldReactionTime;
+
+	// The shield reaction timer counts down while the player is in the shield zone.
+	if (shieldEnabled && mShieldReactionTimer > sf::Time::Zero && isPlayerInZone(mShieldZone))
 		mShieldReactionTimer -= (dt < mShieldReactionTimer) ? dt : mShieldReactionTimer;
+
+	// The shield lower timer counts down while the shield is up and the player is out of the shield zone.
+	// It resets while the player is in the shield zone.
+	if (isPlayerInZone(mShieldZone))
+		mShieldLowerTimer = shieldLowerTime;
+	else if (mShieldLowerTimer > sf::Time::Zero && isShielding)
+		mShieldLowerTimer -= (dt < mShieldLowerTimer) ? dt : mShieldLowerTimer;
+}
+
+bool Enemy::isAttackingOrFiring() const
+{
+	return mActionState == ActionState::Attacking || mActionState == ActionState::Firing;
+}
+
+void Enemy::updateBehavior()
+{
+	// While attacking or firing, only the shield transitions can interrupt.
+	if (isAttackingOrFiring())
+	{
+		if (shouldBypassToShield() || shouldEnterShield())
+			mBehaviorState = BehaviorState::Shield;
+
+		return;
+	}
+
+	if (!mPlayer || mPlayer->getActionState() == ActionState::Dead)
+	{
+		mBehaviorState = BehaviorState::Patrol;
+		return;
+	}
 
 	switch (mBehaviorState)
 	{
 	case BehaviorState::Patrol:
-		if (shouldEnterShield())
-			mBehaviorState = BehaviorState::Shield;
-
-		// It won't enable shield if melee is enabled right now, 
-		// needs change when shield and melee are implemented.
-		else if (isPlayerInZone(mAttackZone) && meleeEnabled)
+		if (isPlayerInZone(mAttackZone) && meleeEnabled)
 			mBehaviorState = BehaviorState::Attack;
+		
+		else if (shouldEnterShield())
+			mBehaviorState = BehaviorState::Shield;
 
 		else if (isPlayerInSight(mDetectionZone))
 		{
@@ -242,22 +314,18 @@ void Enemy::updateBehavior(sf::Time dt)
 		if (!isPlayerInZone(mEngageZone))
 			mBehaviorState = BehaviorState::Patrol;
 
-		// It won't enable shield if melee is enabled right now, 
-		// needs change when shield and melee are implemented.
-		else if (shouldEnterShield())
-			mBehaviorState = BehaviorState::Shield;
-
 		else if (isPlayerInZone(mAttackZone) && meleeEnabled)
 			mBehaviorState = BehaviorState::Attack;
+
+		else if (shouldEnterShield())
+			mBehaviorState = BehaviorState::Shield;
 
 		else if (isPlayerInSight(mRangedZone) && rangedEnabled)
 			mBehaviorState = BehaviorState::RangedAttack;
 
 		break;
 	case BehaviorState::Attack:
-		// It won't enable shield if melee is enabled right now, 
-		// needs change when shield and melee are implemented.
-		if (!isPlayerInZone(mAttackZone) && mActionState != ActionState::Attacking)
+		if (!isPlayerInZone(mAttackZone))
 		{
 			if (isPlayerInZone(mEngageZone))
 			{
@@ -269,18 +337,16 @@ void Enemy::updateBehavior(sf::Time dt)
 			else
 				mBehaviorState = BehaviorState::Patrol;
 		}
-
+			
 		break;
 	case BehaviorState::RangedAttack:
-		// It won't enable shield if melee is enabled right now, 
-		// needs change when shield and melee are implemented.
-		if (shouldEnterShield())
-			mBehaviorState = BehaviorState::Shield;
-
-		else if (isPlayerInZone(mAttackZone) && meleeEnabled)
+		if (isPlayerInZone(mAttackZone) && meleeEnabled)
 			mBehaviorState = BehaviorState::Attack;
 
-		else if (!isPlayerInZone(mRangedZone) && mActionState != ActionState::Firing)
+		else if (shouldEnterShield())
+			mBehaviorState = BehaviorState::Shield;
+
+		else if (!isPlayerInZone(mRangedZone))
 		{
 			if (isPlayerInZone(mEngageZone))
 				mBehaviorState = BehaviorState::Engage;
@@ -290,9 +356,8 @@ void Enemy::updateBehavior(sf::Time dt)
 
 		break;
 	case BehaviorState::Shield:
-		// It won't enable shield if melee is enabled right now, 
-		// needs change when shield and melee are implemented.
-		if (!isPlayerInZone(mAttackZone))
+		// Leaves Shield only after the shield is lowered in handleActions.
+		if (!isPlayerInZone(mShieldZone) && mActionState != ActionState::RaisingShield && mActionState != ActionState::Shielded)
 		{
 			if (isPlayerInZone(mRangedZone) && rangedEnabled)
 				mBehaviorState = BehaviorState::RangedAttack;
@@ -300,22 +365,20 @@ void Enemy::updateBehavior(sf::Time dt)
 				mBehaviorState = BehaviorState::Engage;
 			else
 				mBehaviorState = BehaviorState::Patrol;
-
-			// Lowers the shield.
-			if (mActionState == ActionState::RaisingShield || mActionState == ActionState::Shielded)
-				mActionState = ActionState::Idle;
 		}
+		// Attack has priority: a melee enemy drops the shield as soon as the player stops attacking.
+		if (meleeEnabled && mPlayer->getActionState() != ActionState::Attacking)
+			mBehaviorState = isPlayerInZone(mAttackZone) ? BehaviorState::Attack : BehaviorState::Engage;
 
 		break;
 	}
-
-	// The shield reaction timer only resets when the enemy enters Patrol.
-	if (mBehaviorState == BehaviorState::Patrol)
-		mShieldReactionTimer = shieldReactionTime;
 }
 
 void Enemy::handleActions()
 {
+	// The behavior only updates when actions can be handled, so it doesn't change during hitstun.
+	updateBehavior();
+
 	switch (mBehaviorState)
 	{
 	case BehaviorState::Patrol:
@@ -351,8 +414,12 @@ void Enemy::handleActions()
 		if (distance != 0.f)
 			setFacingDirection(distance); }
 
+		// Lowers the shield.
+		if (shouldLowerShield() && (mActionState == ActionState::RaisingShield || mActionState == ActionState::Shielded))
+			mActionState = ActionState::Idle;
+
 		// Raises the shield again if it was interrupted, e.g. by getting hurt while raising it.
-		if (mActionState != ActionState::RaisingShield && mActionState != ActionState::Shielded)
+		else if (mActionState != ActionState::RaisingShield && mActionState != ActionState::Shielded)
 			executeAction(ActionID::RaiseShield);
 
 		break;
@@ -361,13 +428,15 @@ void Enemy::handleActions()
 
 void Enemy::assertZoneRule() const
 {
-	assert((mAttackZone.size.x <= mDetectionZone.size.x &&
+	assert((mAttackZone.size.x <= mShieldZone.size.x &&
+		mShieldZone.size.x <= mDetectionZone.size.x &&
 		mDetectionZone.size.x <= mRangedZone.size.x &&
 		mRangedZone.size.x < mEngageZone.size.x) &&
-		"Enemy behavior zones' relations aren't consistent in horizontal axis with the rule: Attack Zone <= Detection Zone <= Ranged Zone < EngageZone");
+		"Enemy behavior zones' relations aren't consistent in horizontal axis with the rule: Attack Zone <= Shield Zone <= Detection Zone <= Ranged Zone < Engage Zone");
 
-	assert((mAttackZone.size.y <= mDetectionZone.size.y &&
+	assert((mAttackZone.size.y <= mShieldZone.size.y &&
+		mShieldZone.size.y <= mDetectionZone.size.y &&
 		mDetectionZone.size.y <= mRangedZone.size.y &&
 		mRangedZone.size.y < mEngageZone.size.y) &&
-		"Enemy behavior zones' relations aren't consistent vertical axis with the rule: Attack Zone <= Detection Zone <= Ranged Zone < EngageZone");
+		"Enemy behavior zones' relations aren't consistent vertical axis with the rule: Attack Zone <= Shield Zone <= Detection Zone <= Ranged Zone < Engage Zone");
 }

@@ -27,6 +27,7 @@ Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, and **Elthen** for
 - Creator's itch.io Page: https://itch.io/profile/free-game-assets
 - Asset Pack: https://free-game-assets.itch.io/free-castle-interior-pixel-game-backgrounds
 - Asset Pack 2: https://free-game-assets.itch.io/free-fantasy-knight
+- Asset Pack 3: https://free-game-assets.itch.io/free-wizard-sprite-sheets-pixel-art (wizard and fireball sheets)
 - File Licences (12/12/2026): https://craftpix.net/file-licenses/
 - The files have been modified for ease of use and so that they'll fit better with our game mechanics. The license terms for the files permit modifications.
 

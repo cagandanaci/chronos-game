@@ -66,7 +66,7 @@ inline constexpr float DEFAULT_ENTITY_MAX_MOVEMENT_SPEED = 1000.f;
 // Default entity max running speed.
 inline constexpr float DEFAULT_ENTITY_MAX_RUNNING_SPEED = 1000.f;
 // Default entity max falling speed.
-inline constexpr float DEFAULT_ENTITY_MAX_TERMINAL_SPEED = 1000.f;
+inline constexpr float DEFAULT_ENTITY_MAX_TERMINAL_SPEED = 5000.f;
 // Default entity jumping speed. Positive, regardless of the axis.
 inline constexpr float DEFAULT_ENTITY_JUMPING_SPEED = 1125.f;
 // Default friction for grounded entities.
@@ -101,7 +101,7 @@ inline constexpr float DEFAULT_PROJECTILE_DAMAGE = 10.f;
 inline constexpr float DEFAULT_PROJECTILE_SPEED = 1600.f;
 // Default projectile frame size.
 inline constexpr sf::Vector2i DEFAULT_PROJECTILE_FRAME_SIZE{ 32, 32 };
-// Default spawn offset
+// Default spawn offset, in frame pixels.
 inline constexpr sf::Vector2f DEFAULT_PROJECTILE_OFFSET{ 20.f, 0.f };
 // Default projectile scale.
 inline constexpr sf::Vector2f DEFAULT_PROJECTILE_SCALE{ 1.f, 1.f };
@@ -119,13 +119,13 @@ inline constexpr sf::FloatRect PLAYER_HITBOX{ { 46.f, 22.f }, { 6.f, 42.f } };
 // Player maximum health.
 inline constexpr float PLAYER_MAX_HEALTH = 100.f;
 // Player knockback.
-inline constexpr sf::Vector2f PLAYER_KNOCKBACK_VELOCITY{ 400.f, -500.f };
+inline constexpr sf::Vector2f PLAYER_KNOCKBACK_VELOCITY{ 500.f, -400.f };
 // Player hitstun duration.
 inline constexpr sf::Time PLAYER_HITSTUN_DURATION = sf::seconds(0.3f);
 // Player horizontal acceleration while moving.
 inline constexpr float PLAYER_ACCELERATION = 4000.f;
 // Player scale in the world.
-inline constexpr sf::Vector2f PLAYER_SCALE{ 4.5f, 4.5f };
+inline constexpr sf::Vector2f PLAYER_SCALE{ 4.f, 4.f };
 // Player acceleration towards the facing direction during the first damage frame of an attack.
 inline constexpr float PLAYER_ATTACK_SLIDE_ACCELERATION = 8000.f;
 // Player attack 1 damage box.
@@ -161,12 +161,16 @@ inline constexpr sf::FloatRect DEFAULT_ENEMY_DETECTION_ZONE{ { 0, 0 }, { 300.f, 
 inline constexpr sf::FloatRect DEFAULT_ENEMY_ENGAGE_ZONE{ { 0, 0 }, { 550.f, 200.f } };
 // Default attack zone.
 inline constexpr sf::FloatRect DEFAULT_ENEMY_ATTACK_ZONE{ { 0, 0 }, { 125, 150.f } };
+// Default shield zone.
+inline constexpr sf::FloatRect DEFAULT_ENEMY_SHIELD_ZONE{ { 0, 0 }, { 225.f, 150.f } };
 // Default ranged zone.
 inline constexpr sf::FloatRect DEFAULT_ENEMY_RANGED_ZONE{ { 0, 0 }, { 425, 150.f } };
 // Default enemy knockback velocity, given for a right-facing enemy.
 inline constexpr sf::Vector2f DEFAULT_ENEMY_KNOCKBACK_VELOCITY{ 800.f, -500.f };
-// Default time it takes for an enemy to start raising its shield after the player enters its attack zone.
+// Default time it takes for an enemy to start raising its shield after the player enters its shield zone.
 inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_REACTION_TIME = sf::seconds(0.1f);
+// Default time an enemy keeps its shield up after the player leaves its shield zone.
+inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_LOWER_TIME = sf::seconds(1.f);
 
 /* ---------------------
 		Shield
@@ -175,7 +179,7 @@ inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_REACTION_TIME = sf::seconds(0.1f)
 // A hit blocked by a shield causes this fraction of the pawn's hitstun duration.
 inline constexpr float BLOCKED_HIT_HITSTUN_MULTIPLIER = 0.25f;
 // A hit blocked by a shield causes this fraction of the knockback's horizontal velocity.
-inline constexpr float BLOCKED_HIT_KNOCKBACK_MULTIPLIER = 0.75f;
+inline constexpr float BLOCKED_HIT_KNOCKBACK_MULTIPLIER = 0.15f;
 
 /* ---------------------
 		  Knight
@@ -193,8 +197,6 @@ inline constexpr sf::Vector2f KNIGHT_ZONE_ORIGIN{ 28.f, 68.f };
 inline constexpr sf::FloatRect KNIGHT_DAMAGEBOX{ { 15.f, 48.f }, { 86.f, 80.f } };
 // Knight attack damage frames.
 inline const std::vector<int> KNIGHT_ATTACK_DAMAGE_FRAMES{ 4 };
-// Knight scale in the world.
-inline constexpr sf::Vector2f KNIGHT_SCALE{ 3.f, 3.f };
 
 
 /* ---------------------
@@ -207,21 +209,92 @@ inline constexpr float ROBOT_MAX_HEALTH = 200.f;
 inline constexpr sf::Vector2i ROBOT_FRAME_SIZE{ 160, 96 };
 // Robot hitbox
 inline constexpr sf::FloatRect ROBOT_HITBOX{ { 41.f, 28.f },{ 76.f, 68.f } };
+// Robot patrol radius
+inline constexpr float ROBOT_PATROL_RADIUS = 300.f;
 // Robot zone origin, at zone center.
 inline constexpr sf::Vector2f ROBOT_ZONE_ORIGIN{ 79.f, 36.f };
 // Robot scale in the world.
 inline constexpr sf::Vector2f ROBOT_SCALE{ 4.f, 4.f };
 // Robot shoot 1 projectile spawn frame.
 inline constexpr int ROBOT_SHOOT_1_FIRE_FRAME = 3;
-// Robot shoot 1 projectile spawn offset, given for a right-facing robot.
-inline constexpr sf::Vector2f ROBOT_SHOOT_1_FIRE_OFFSET{ 0.f, -55.f };
+// Robot shoot 1 projectile spawn offset in frame pixels, given for a right-facing robot.
+inline constexpr sf::Vector2f ROBOT_SHOOT_1_FIRE_OFFSET{ 0.f, -14.f };
 // Robot shoot 2 projectile spawn frame.
 inline constexpr int ROBOT_SHOOT_2_FIRE_FRAME = 3;
-// Robot shoot 2 projectile spawn offset, given for a right-facing robot.
-inline constexpr sf::Vector2f ROBOT_SHOOT_2_FIRE_OFFSET{ -50.f, 18.f };
+// Robot shoot 2 projectile spawn offset in frame pixels, given for a right-facing robot.
+inline constexpr sf::Vector2f ROBOT_SHOOT_2_FIRE_OFFSET{ -13.f, 5.f };
 // Robot bullet hitbox.
 inline constexpr sf::FloatRect ROBOT_BULLET_HITBOX{ { -1.f, -1.f }, { 6.f, 6.f } };
 // Robot bullet frame size.
 inline constexpr sf::Vector2i ROBOT_BULLET_FRAME_SIZE{ 4, 4 };
 // Robot bullet scale.
 inline constexpr sf::Vector2f ROBOT_BULLET_SCALE{ 4.f, 4.f };
+
+/* ---------------------
+		  Wizard
+ ---------------------- */
+
+// Wizard maximum health.
+inline constexpr float WIZARD_MAX_HEALTH = 100.f;
+// Wizard frame size
+inline constexpr sf::Vector2i WIZARD_FRAME_SIZE{ 128, 128 };
+// Wizard hitbox
+inline constexpr sf::FloatRect WIZARD_HITBOX{ { 32.f, 62.f }, { 33.f, 66.f } };
+// Wizard zone origin, at zone center.
+inline constexpr sf::Vector2f WIZARD_ZONE_ORIGIN{ 28.f, 68.f };
+
+// Wizard zone sizes. Detection is 200 px wider than the default, the others are 100 px wider.
+inline constexpr sf::Vector2f WIZARD_DETECTION_ZONE_SIZE{ 500.f, 150.f };
+inline constexpr sf::Vector2f WIZARD_ENGAGE_ZONE_SIZE{ 650.f, 200.f };
+inline constexpr sf::Vector2f WIZARD_ATTACK_ZONE_SIZE{ 275.f, 150.f };
+inline constexpr sf::Vector2f WIZARD_SHIELD_ZONE_SIZE{ 275.f, 150.f };
+inline constexpr sf::Vector2f WIZARD_RANGED_ZONE_SIZE{ 525.f, 150.f };
+
+// Wizard damagebox for attack 1 (slash).
+inline constexpr sf::FloatRect WIZARD_ATTACK_1_DAMAGEBOX{ { 68.f, 75.f }, { 47.f, 37.f } };
+// Wizard attack 1 damage frames.
+inline const std::vector<int> WIZARD_ATTACK_1_DAMAGE_FRAMES{ 2 };
+// Wizard damagebox for attack 2 (thrust).
+inline constexpr sf::FloatRect WIZARD_ATTACK_2_DAMAGEBOX{ { 76.f, 86.f }, { 48.f, 17.f } };
+// Wizard attack 2 damage frames.
+inline const std::vector<int> WIZARD_ATTACK_2_DAMAGE_FRAMES{ 2, 3 };
+
+// Wizard attack 3 (flame) damageboxes. The box changes during the clip:
+// A: frame 3, B: frame 4, C: frames 5-8, D: frame 9, E: frames 10-11.
+inline constexpr sf::FloatRect WIZARD_ATTACK_3_DAMAGEBOX_A{ { 54.f, 74.f }, { 40.f, 20.f } };
+inline constexpr sf::FloatRect WIZARD_ATTACK_3_DAMAGEBOX_B{ { 54.f, 74.f }, { 58.f, 20.f } };
+inline constexpr sf::FloatRect WIZARD_ATTACK_3_DAMAGEBOX_C{ { 68.f, 42.f }, { 66.f, 88.f } };
+inline constexpr sf::FloatRect WIZARD_ATTACK_3_DAMAGEBOX_D{ { 66.f, 62.f }, { 70.f, 44.f } };
+inline constexpr sf::FloatRect WIZARD_ATTACK_3_DAMAGEBOX_E{ { 66.f, 74.f }, { 66.f, 20.f } };
+// Wizard attack 3 damage frames.
+inline const std::vector<int> WIZARD_ATTACK_3_DAMAGE_FRAMES{ 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+// The wizard always uses attack 3 when the player's horizontal distance is in this range (world pixels).
+inline constexpr float WIZARD_ATTACK_3_MIN_DISTANCE = 110.f;
+inline constexpr float WIZARD_ATTACK_3_MAX_DISTANCE = 175.f;
+
+// Wizard shoot projectile spawn frame.
+inline constexpr int WIZARD_SHOOT_FIRE_FRAME = 6;
+// Wizard shoot projectile spawn offset in frame pixels, given for a right-facing wizard.
+inline constexpr sf::Vector2f WIZARD_SHOOT_FIRE_OFFSET{ 55.f, -15.f };
+
+// Wizard fireball hitbox.
+inline constexpr sf::FloatRect WIZARD_FIREBALL_HITBOX{ { 48.f, 29.f }, { 10.f, 9.f } };
+// Wizard fireball frame size.
+inline constexpr sf::Vector2i WIZARD_FIREBALL_FRAME_SIZE{ 64, 64 };
+// Wizard fireball scale.
+inline constexpr sf::Vector2f WIZARD_FIREBALL_SCALE{ 2.f, 2.f };
+// Wizard fireball fly animation: the first frames of the sheet's first row.
+inline constexpr int WIZARD_FIREBALL_FLY_FRAME_COUNT = 2;
+inline constexpr sf::Time WIZARD_FIREBALL_FLY_FRAME_DURATION = sf::seconds(0.1f);
+// Wizard fireball cooldown, speed and damage.
+inline constexpr sf::Time WIZARD_FIREBALL_FIRE_COOLDOWN = sf::seconds(1.f);
+inline constexpr float WIZARD_FIREBALL_SPEED = 1000.f;
+inline constexpr float WIZARD_FIREBALL_DAMAGE = 20.f;
+
+
+/* ---------------------
+		  Room 1
+ ---------------------- */
+
+// Scale of the enemies in room 1 (knight and wizard).
+inline constexpr sf::Vector2f ROOM1_SCALE{ 3.f, 3.f };

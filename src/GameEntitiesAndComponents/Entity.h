@@ -213,10 +213,15 @@ template<typename AnimID>
 inline void Entity::playAnimation(AnimID id, bool resetIfSame)
 {
 	mAnimationComp.play(id, resetIfSame);
+	mSprite.setTextureRect(mAnimationComp.getCurrentFrameRect());
+	applyFacing();
 }
 
 template<typename AnimID>
 inline void Entity::addAnimationClip(AnimID id, const AnimationClip& clip, bool playNow)
 {
 	mAnimationComp.addClip(id, clip, playNow);
+	if(playNow)
+		mSprite.setTextureRect(mAnimationComp.getCurrentFrameRect());
+	applyFacing();
 }

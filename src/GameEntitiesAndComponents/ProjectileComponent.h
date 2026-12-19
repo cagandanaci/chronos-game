@@ -16,10 +16,10 @@ struct ProjectileData
 		sf::FloatRect hitbox = { {}, {} },
 		sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE,
 		sf::Vector2f scale = DEFAULT_PROJECTILE_SCALE,
+		AnimationClip flyClip = { 0, 1, sf::seconds(0.2f), false },
 		sf::Time fireCooldown = DEFAULT_PROJECTILE_FIRE_COOLDOWN,
 		float speed = DEFAULT_PROJECTILE_SPEED,
-		float damage = DEFAULT_PROJECTILE_DAMAGE,
-		AnimationClip flyClip = { 0, 1, sf::seconds(1.f), false }
+		float damage = DEFAULT_PROJECTILE_DAMAGE
 	) : texture(texture), hitbox(hitbox), frameSize(frameSize), scale(scale), fireCooldown(fireCooldown), speed(speed), damage(damage), flyClip(flyClip)
 	{}
 
@@ -53,6 +53,7 @@ public:
 	bool canFire() const;
 
 	// Creates a Projectile at the owner's world position.
+	// spawnOffset is in the owner's frame pixels, given for a right-facing owner. It is scaled with the owner.
 	void fire(sf::Vector2f spawnOffset = DEFAULT_PROJECTILE_OFFSET);
 
 	// Moves the pointer to the projectile fired in the game tick. Returns nullptr if no projectile was fired.

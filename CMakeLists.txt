@@ -31,8 +31,10 @@ set(SOURCES
     src/GameEntitiesAndComponents/Pawn.cpp
     src/GameEntitiesAndComponents/Projectile.cpp
     src/GameEntitiesAndComponents/ProjectileComponent.cpp
+
     src/GameEntitiesAndComponents/Enemies/Enemy.cpp
     src/GameEntitiesAndComponents/Enemies/Knight.cpp
+    src/GameEntitiesAndComponents/Enemies/Wizard.cpp
     src/GameEntitiesAndComponents/Enemies/Robot.cpp
 
     src/GUI/GUI_Bar.cpp

@@ -27,7 +27,7 @@ public:
 	enum class AnimID
 	{
 		Idle,
-		Walk,
+		Move,
 		Shoot1,
 		Shoot2,
 		Hurt,

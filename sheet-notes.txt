@@ -27,16 +27,17 @@ Index-12 : Died			13 frames
 
 FOR THE DAMAGEBOX:
 
-attack 1 : pos = 53,33; size = 55,20
+attack 1 : pos = 53,33; size = 45,20
 active frames (index-0 based) : 3,4,5
 
-attack 2 : pos = 35,8; size = 55,56
+attack 2 : pos = 35,8; size = 50,56
 active frames (index-0 based) : 3,4
 
-attack 3 : pos = 25,7; size = 78,49
+attack 3 : pos = 25,7; size = 70,49
 active frames (index-0 based) : 3,4
 
 The player slides towards its facing direction during the first active frame of each attack.
+The slide stops if the attack hits a shielded pawn from the front.
 
 Sprite and its animation created by : MonoPixelArt
 https://monopixelart.itch.io/
@@ -49,15 +50,46 @@ Hitbox: pos = 15,65; size = 26,63
 Zone Origin (center of all zones) : 28,68
 
 Index-0  : Walk,		8 frames
-Index-1  : Attack,		5 frames (0th attack)
+Index-1  : Attack,		6 frames (1st attack)
 Index-2  : Hurt,		2 frames
 Index-3  : Dead,		6 frames
 Index-4  : Idle,		4 frames
+Index-5  : ShieldUp,	5 frames
 
 FOR THE DAMAGEBOX:
 
 attack : pos = 15,48; size = 86,80
 active frames (index-0 based) : 4
+
+WIZARD ENEMY
+Frame Width  : 128.f
+Frame Height : 128.f
+
+Hitbox: pos = 32,62; size = 33,66
+Zone Origin (center of all zones) : 28,68
+
+Index-0	: Idle, 7 frames
+Index-1 : Walk, 6 frames
+Index-2 : Attack1, 4 frames (damagebox: pos=68,75; size=47,37; frames=2)
+Index-3 : Attack2, 4 frames (damagebox: pos=76,86; size=48,17; frames=2,3)
+Index-4 : Shoot, 8 frames (projectile spawn frame = 7, spawn offset = 55,-15)
+Index-5 : Attack3, 14 frames (flame, the damagebox changes during the clip)
+          A: pos = 54,74; size = 40,20; frames = 3
+          B: pos = 54,74; size = 58,20; frames = 4
+          C: pos = 68,42; size = 66,88; frames = 5,6,7,8
+          D: pos = 66,62; size = 70,44; frames = 9
+          E: pos = 66,74; size = 66,20; frames = 10,11
+Index-6 : Hurt, 3 frames
+Index-7 : Dead, 6 frames
+Index-8 : TempShield, 2 frames (temporary)
+
+WIZARD FIREBALL
+Frame Width  : 64.f
+Frame Height : 64.f
+
+Hitbox: pos = 48,29; size = 10,9
+
+Index-0 : 12 frames (fly animation uses frames 0,1)
 
 ROBOT ENEMY:
 Frame Width  : 160.f
@@ -68,9 +100,9 @@ Zone Origin (center of all zones) : 79,36
 
 Index-0	: Idle, 2 frames
 Index-1 : Move, 4 frames
-Index-2 : Shoot1, 8 frames (projectile spawn frame = 3, spawn offset = 0,-55)
+Index-2 : Shoot1, 8 frames (projectile spawn frame = 3, spawn offset = 0,-14)
 Index-3 : ShieldRaise, 7 frames
-Index-4 : Shoot2, 7 frames (projectile spawn frame = 3, spawn offset = -50,18)
+Index-4 : Shoot2, 7 frames (projectile spawn frame = 3, spawn offset = -13,5)
 Index-5 : Hurt, 5 frames
 Index-6 : Dead, 10 frames
 Index-7 : DeathRay, 5 frames (TBD)

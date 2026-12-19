@@ -2,6 +2,7 @@
 #include "Pawn.h"
 #include "SceneNode.h"
 
+#include <cmath>
 #include <memory>
 #include <utility>
 
@@ -51,8 +52,12 @@ void ProjectileComponent::fire(sf::Vector2f spawnOffset)
 		damage
 	);
 
+	// The offset is in the owner's frame pixels, so it is scaled with the owner.
+	const sf::Vector2f ownerScale = mOwner.getScale();
+	const sf::Vector2f scaledOffset(spawnOffset.x * std::abs(ownerScale.x) * dir, spawnOffset.y * std::abs(ownerScale.y));
+
 	// Use owner's world position because projectiles live in their own scene layer
-	sf::Vector2f spawnPos = mOwner.getWorldPosition() + sf::Vector2f(spawnOffset.x * dir, spawnOffset.y);
+	sf::Vector2f spawnPos = mOwner.getWorldPosition() + scaledOffset;
 	projectile->setPosition(spawnPos);
 	projectile->setScale(mScale);
 

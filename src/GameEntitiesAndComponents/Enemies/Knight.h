@@ -29,7 +29,8 @@ public:
 		Attack,
 		Hurt,
 		Dead,
-		Idle
+		Idle,
+		ShieldUp,
 	};
 
 private:

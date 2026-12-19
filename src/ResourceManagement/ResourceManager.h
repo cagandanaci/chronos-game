@@ -40,8 +40,10 @@ enum class TextureID
 	
 	Player,
 	Knight,
+	Wizard,
 	Robot,
 
+	Fireball,
 	RobotBullet,
 
 	// Buttons

@@ -14,6 +14,11 @@ Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hit
 {
 }
 
+bool Pawn::wasPushedIntoWall() const
+{
+	return mPushedIntoWall;
+}
+
 Pawn::ActionState Pawn::getActionState() const
 {
 	return mActionState;
@@ -47,7 +52,7 @@ void Pawn::heal(float healAmount)
 
 bool Pawn::canAttack() const
 {
-	return mCooldownTimer == sf::Time::Zero;
+	return mCooldownTimer == sf::Time::Zero && mActionState != ActionState::Attacking;
 }
 
 void Pawn::resetAttackCooldown()
@@ -57,7 +62,12 @@ void Pawn::resetAttackCooldown()
 
 void Pawn::onAttackStart()
 {
-	mCurrentAttackVariant = randomInt(0, attackVariation - 1);
+	mCurrentAttackVariant = chooseAttackVariant();
+}
+
+int Pawn::chooseAttackVariant() const
+{
+	return randomInt(1, attackVariation);
 }
 
 int Pawn::getAttackVariant() const
@@ -67,7 +77,7 @@ int Pawn::getAttackVariant() const
 
 void Pawn::onFireStart()
 {
-	mCurrentFireVariant = randomInt(0, fireVariation - 1);
+	mCurrentFireVariant = randomInt(1, fireVariation);
 }
 
 int Pawn::getFireVariant() const
@@ -98,6 +108,11 @@ void Pawn::setResistance(float resistance)
 	mResistance = resistance;
 }
 
+float Pawn::getDamage() const
+{
+	return mDamage;
+}
+
 bool Pawn::isInFront(const SceneNode& causer) const
 {
 	return (causer.getWorldPosition().x - getWorldPosition().x) * getFacingDirection() >= 0.f;
@@ -105,7 +120,7 @@ bool Pawn::isInFront(const SceneNode& causer) const
 
 void Pawn::takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockbackVelocity)
 {
-	assert(damage > 0 && "Damage must be positive");
+	assert(damage >= 0 && "Damage can't be negative");
 
 	if (invincible)
 		return;
@@ -148,6 +163,15 @@ void Pawn::onHit(Pawn& other, bool isDamageboxHit)
 		auto foundInHitList = std::find(mHitListPerSwing.begin(), mHitListPerSwing.end(), other.getID());
 		if (foundInHitList != mHitListPerSwing.end())
 			return;
+
+		// Hitting a shield from the front stops the attack slide. 
+		// Hit pawn being pushed into wall stops the attack slide.	
+		if ((other.getActionState() == ActionState::Shielded && other.isInFront(*this))
+			|| other.wasPushedIntoWall()) 
+		{
+			mSlideBlocked = true;
+			velocity.x = 0.f;
+		}
 	}
 	else
 	{
@@ -158,7 +182,7 @@ void Pawn::onHit(Pawn& other, bool isDamageboxHit)
 	}
 
 	// knockbackVelocity is set for a right-facing pawn, so its x is flipped when facing left.
-	other.takeDamage(damage, *this, { knockbackVelocity.x * getFacingDirection(), knockbackVelocity.y });
+	other.takeDamage(mDamage * damageMultiplier, *this, { knockbackVelocity.x * getFacingDirection(), knockbackVelocity.y });
 	mHitListPerSwing.push_back(other.getID());
 }
 
@@ -181,18 +205,26 @@ void Pawn::executeAction(ActionID id)
 	found->second();
 }
 
+void Pawn::onCollision(SceneNode& other, CollisionSide side)
+{
+	Entity::onCollision(other, side);
+
+	if (getCollisionTypeWith(other) == CollisionType::Block
+		&& (side == CollisionSide::Right || side == CollisionSide::Left))
+	{
+		mPushedIntoWall = true;
+	}
+}
+
 void Pawn::updateCurrent(sf::Time dt)
 {
 	mExecutedAction = std::nullopt;
 
+	updateTimers(dt);
+
 	// Action handling is disabled if the timer isn't zero.
-	if (mActionTimer <= sf::Time::Zero)
-	{
-		if (isAlive())
-			handleActions();
-	}
-	else
-		mActionTimer -= (dt < mActionTimer) ? dt : mActionTimer;
+	if (mActionTimer == sf::Time::Zero && isAlive())
+		handleActions();
 	
 	// Horizontal acceleration is set to zero in air when there is no move input
 	if (!isGrounded() && mExecutedAction != ActionID::MoveLeft && mExecutedAction != ActionID::MoveRight)
@@ -201,14 +233,11 @@ void Pawn::updateCurrent(sf::Time dt)
 	// Attack slide: accelerates towards the facing direction during the first damage frame of an attack.
 	// The looping check skips the clip that was playing before the attack clip starts.
 	if (mActionState == ActionState::Attacking && !mDamageFrames.empty() && !isAnimationLooping())
-		acceleration.x = (getCurrentFrameIndex() == mDamageFrames.front()) ? getFacingDirection() * attackSlideAcceleration : 0.f;
-
-	// Updating cooldown timer.
-	if (mCooldownTimer > sf::Time::Zero)
-		mCooldownTimer -= (dt < mCooldownTimer) ? dt : mCooldownTimer;
+		acceleration.x = (!mSlideBlocked && getCurrentFrameIndex() == mDamageFrames.front()) ? getFacingDirection() * attackSlideAcceleration : 0.f;
 
 	Entity::updateCurrent(dt);
 
+	// Projectile spawning.
 	if (mActionState == ActionState::Firing && getCurrentFrameIndex() == mFireFrame && !mFiredInThisClip)
 	{
 		projectileComp.fire(mFireOffset);
@@ -217,20 +246,25 @@ void Pawn::updateCurrent(sf::Time dt)
 
 	projectileComp.update(dt);
 
-	updateActionState();
-
 	// If an animation is finished:
 	if (isAnimationFinished())
 	{
-		mFireFrame = -1;
-		mHitListPerSwing.clear();
-		mFiredInThisClip = false;
+		if (mActionState == ActionState::Attacking)
+			resetAttackCooldown();
+
+		resetClipFlags();
 	}
+
+	updateActionState();
+
+	// Reset pushed into wall.
+	if (velocity.x != 0.f)
+		mPushedIntoWall = false;
 }
 
 void Pawn::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
 {
-	if (drawDamagebox)
+	if (mActionState == ActionState::Attacking && drawDamagebox)
 	{
 		sf::RectangleShape damageboxShape(mDamagebox.size);
 		damageboxShape.setPosition(mDamagebox.position);
@@ -251,6 +285,25 @@ void Pawn::addAction(ActionID id, Action action)
 	assert(found == mActions.end() && "ID is already assigned to an action.");
 
 	mActions.insert({ id, action });
+}
+
+void Pawn::updateTimers(sf::Time dt)
+{
+	// Hitstun timer.
+	if (mActionTimer > sf::Time::Zero)
+		mActionTimer -= (dt < mActionTimer) ? dt : mActionTimer;
+
+	// Attack cooldown timer.
+	if (mCooldownTimer > sf::Time::Zero)
+		mCooldownTimer -= (dt < mCooldownTimer) ? dt : mCooldownTimer;
+}
+
+void Pawn::resetClipFlags()
+{
+	mFireFrame = -1;
+	mHitListPerSwing.clear();
+	mFiredInThisClip = false;
+	mSlideBlocked = false;
 }
 
 void Pawn::updateActionState()

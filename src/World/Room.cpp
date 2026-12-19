@@ -216,7 +216,7 @@ void Room::buildScene(RoomData& data)
 	testEntity->setPosition(mPlayerSpawn);
 	testEntity->setScale(PLAYER_SCALE);
 	mTestEntity = testEntity.get();
-	mTestEntity->invincible = true;
+	mTestEntity->invincible = false;
 	mTestEntity->drawHitbox = false;
 	mTestEntity->drawDamagebox = true;
 	mEntities.push_back(testEntity.get());
@@ -226,11 +226,27 @@ void Room::buildScene(RoomData& data)
 	// Test enemies
 	
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mTestEntity);
-	testEnemy->setPosition({ 500.f, -32.f });
-	testEnemy->setScale(KNIGHT_SCALE);
-	mEntities.push_back(testEnemy.get());
-	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+	testEnemy->setPosition({ 700.f, -32.f });
+	testEnemy->setScale(ROOM1_SCALE);
+//	mEntities.push_back(testEnemy.get());
+//	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
 	
+	ProjectileData fireball{
+		&mTextureManager.get(TextureID::Fireball),
+		WIZARD_FIREBALL_HITBOX,
+		WIZARD_FIREBALL_FRAME_SIZE,
+		WIZARD_FIREBALL_SCALE,
+		AnimationClip(0, WIZARD_FIREBALL_FLY_FRAME_COUNT, WIZARD_FIREBALL_FLY_FRAME_DURATION),
+		WIZARD_FIREBALL_FIRE_COOLDOWN,
+		WIZARD_FIREBALL_SPEED,
+		WIZARD_FIREBALL_DAMAGE
+	};
+
+	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mTestEntity, fireball);
+	testWizard->setPosition({ 800.f, -32.f });
+	testWizard->setScale(ROOM1_SCALE);
+	mEntities.push_back(testWizard.get());
+	mSceneLayers[Objects]->attachChild(std::move(testWizard));
 
 	ProjectileData robotBullet{
 		&mTextureManager.get(TextureID::RobotBullet),
@@ -240,7 +256,7 @@ void Room::buildScene(RoomData& data)
 	};
 
 	auto testRobot = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mTestEntity, robotBullet);
-	testRobot->setPosition({ 1200.f, -32.f });
+	testRobot->setPosition({ 1220.f, -32.f });
 	testRobot->setScale(ROBOT_SCALE);
 	// mEntities.push_back(testRobot.get());
 	// mSceneLayers[Objects]->attachChild(std::move(testRobot));

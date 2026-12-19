@@ -3,8 +3,10 @@
 #include "ResourceManager.h"
 #include "SpriteNode.h"
 #include "Pawn.h"
-#include "Robot.h"
 #include "Knight.h"
+#include "Wizard.h"
+#include "Robot.h"
+
 
 #include <array>
 #include <memory>

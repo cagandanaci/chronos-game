@@ -8,7 +8,7 @@ Robot::Robot(const sf::Texture& texture,
 	: Enemy(texture, player, ROBOT_FRAME_SIZE, ROBOT_HITBOX, ROBOT_ZONE_ORIGIN, ROBOT_MAX_HEALTH, projectileData, name)
 {
 	addAnimationClip(AnimID::Idle, AnimationClip(0, 2, sf::seconds(0.15f)));
-	addAnimationClip(AnimID::Walk, AnimationClip(1, 4, sf::seconds(0.1f)), true);
+	addAnimationClip(AnimID::Move, AnimationClip(1, 4, sf::seconds(0.1f)), true);
 	addAnimationClip(AnimID::Shoot1, AnimationClip(2, 8, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::Shoot2, AnimationClip(4, 7, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::Hurt, AnimationClip(5, 5, hitstunDuration / 5.f, false));
@@ -17,6 +17,7 @@ Robot::Robot(const sf::Texture& texture,
 	addAnimationClip(AnimID::ShieldUp, AnimationClip(8, 3, sf::seconds(0.15f)));
 
 	fireVariation = 2;
+	patrolRadius = ROBOT_PATROL_RADIUS;
 
 	meleeEnabled = false;
 	rangedEnabled = true;
@@ -30,12 +31,12 @@ void Robot::onFireStart()
 
 	switch (getFireVariant())
 	{
-	case 0:
+	case 1:
 		mFireFrame = ROBOT_SHOOT_1_FIRE_FRAME;
 		mFireOffset = ROBOT_SHOOT_1_FIRE_OFFSET;
 
 		break;
-	case 1:
+	case 2:
 		mFireFrame = ROBOT_SHOOT_2_FIRE_FRAME;
 		mFireOffset = ROBOT_SHOOT_2_FIRE_OFFSET;
 	
@@ -52,7 +53,7 @@ void Robot::updateAnimations()
 
 		break;
 	case ActionState::Moving:
-		playAnimation(AnimID::Walk);
+		playAnimation(AnimID::Move);
 
 		break;
 	case ActionState::Hurt:
@@ -74,11 +75,11 @@ void Robot::updateAnimations()
 	case ActionState::Firing:
 		switch (getFireVariant())
 		{
-		case 0:
+		case 1:
 			playAnimation(AnimID::Shoot1);
 
 			break;
-		case 1:
+		case 2:
 			playAnimation(AnimID::Shoot2);
 
 			break;

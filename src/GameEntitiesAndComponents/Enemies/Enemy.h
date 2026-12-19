@@ -51,16 +51,19 @@ public:
 	void setZoneOrigin(sf::Vector2f origin);
 
 	// Sets the size of the detection zone. Code is asserted so that it will follow the rule:
-	// Attack Zone <= Detection Zone <= Ranged Zone < EngageZone
+	// Attack Zone <= Shield Zone <= Detection Zone <= Ranged Zone < Engage Zone
 	void setDetectionZoneSize(sf::Vector2f size);
 	// Sets the size of the engage zone. Code is asserted so that it will follow the rule:
-	// Attack Zone <= Detection Zone <= Ranged Zone < EngageZone
-	void setEngagetZoneSize(sf::Vector2f size);
+	// Attack Zone <= Shield Zone <= Detection Zone <= Ranged Zone < Engage Zone
+	void setEngageZoneSize(sf::Vector2f size);
 	// Sets the size of the attack zone. Code is asserted so that it will follow the rule:
-	// Attack Zone <= Detection Zone <= Ranged Zone < EngageZone
+	// Attack Zone <= Shield Zone <= Detection Zone <= Ranged Zone < Engage Zone
 	void setAttackZoneSize(sf::Vector2f size);
+	// Sets the size of the shield zone. Code is asserted so that it will follow the rule:
+	// Attack Zone <= Shield Zone <= Detection Zone <= Ranged Zone < Engage Zone
+	void setShieldZoneSize(sf::Vector2f size);
 	// Sets the size of the ranged zone. Code is asserted so that it will follow the rule:
-	// Attack Zone <= Detection Zone <= Ranged Zone < EngageZone
+	// Attack Zone <= Shield Zone <= Detection Zone <= Ranged Zone < Engage Zone
 	void setRangedZoneSize(sf::Vector2f size);
 
 	// Returns the detection zone.
@@ -68,11 +71,14 @@ public:
 	sf::FloatRect getDetectionZone() const;
 	// Returns the engage zone.
 	// If player can't be found in this zone while enemy's BehaviorState is Engage, it becomes Patrol.
-	sf::FloatRect getEngagetZone() const;
+	sf::FloatRect getEngageZone() const;
 	// Returns the attack zone.
 	// When player enters this zone it enters Attack state, and enters 
 	// either Engage or Patrol depending on if it's in Engage Zone or not.
 	sf::FloatRect getAttackZone() const;
+	// Returns the shield zone.
+	// While player is in this zone, if shieldEnabled is true, enemy can raise its shield.
+	sf::FloatRect getShieldZone() const;
 	// Returns the ranged zone.
 	// While player is in this zone, if rangedEnabled is true, enemy attacks player with projectiles.
 	sf::FloatRect getRangedZone() const;
@@ -83,11 +89,14 @@ public:
 	// Returns true if player in the direction enemy is facing towards and if player is in the zone.
 	bool isPlayerInSight(sf::FloatRect zone) const;
 
+	// Returns the horizontal distance between the enemy and the player. Returns -1 if there is no player.
+	float getPlayerDistanceX() const;
+
 	// Updates the entity. Call Pawn::updateCurrent in derived classes if overridden.
 	virtual void updateCurrent(sf::Time dt) override;
 
 private:
-	// Asserts the zone rule on both axes: Attack Zone <= Detection Zone <= Ranged Zone < Engage Zone.
+	// Asserts the zone rule on both axes: Attack Zone <= Shield Zone <= Detection Zone <= Ranged Zone < Engage Zone.
 	// Called in beginPlayCurrent and in every zone size setter.
 	void assertZoneRule() const;
 
@@ -97,16 +106,28 @@ private:
 	virtual void beginPlayCurrent() override;
 
 	// Updates the behavior of the enemy.
-	void updateBehavior(sf::Time dt);
+	void updateBehavior();
 
 	// Returns true if the enemy can enter the Shield behavior state now.
-	// It returns false if shield is disabled,
-	// Player is in attack zone,
-	// Action state is not firing and
-	// If melee is disabled, until melee and shield mechanics are properly implemented.
+	// Requires the player to be attacking inside the shield zone.
 	bool shouldEnterShield() const;
 
+	// Returns true if the enemy should cancel its attack and switch to Shield:
+	// the enemy is attacking, the shield reaction timer is zero, the player is attacking
+	// and the enemy's attack hasn't reached its first damage frame yet.
+	bool shouldBypassToShield() const;
+
+	// Returns true if the enemy should lower its shield:
+	// the shield lower timer is zero and the player isn't in the shield zone.
+	bool shouldLowerShield() const;
+
+	// Returns true while an attack or a shot is playing. Behavior changes wait for it to finish, except the shield ones.
+	bool isAttackingOrFiring() const;
+
 	virtual void handleActions() override;
+
+	// Counts down the pawn timers and the shield timers.
+	virtual void updateTimers(sf::Time dt) override;
 
 /*==================================================================
 *							MEMBER DATA
@@ -122,13 +143,15 @@ public:
 	bool meleeEnabled = true;
 	// Allows the enemy to shoot projectiles if player is in sight and in ranged zone.
 	bool rangedEnabled = false;
-	// Allows the enemy to raise a shield when the player is in its attack zone. Only works if meleeEnabled is false for now.
+	// Allows the enemy to raise a shield when the player is in its shield zone. Only works if meleeEnabled is false for now.
 	bool shieldEnabled = false;
 	// If true, the shield raise animation plays before the shield is up. If false, the shield is up right away.
 	bool hasShieldRaiseAnimation = false;
-	// The time it takes for the enemy to start raising its shield after the player enters its attack zone.
+	// The time it takes for the enemy to start raising its shield after the player enters its shield zone.
 	// The timer only resets when the enemy enters Patrol.
 	sf::Time shieldReactionTime = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
+	// The time the enemy keeps its shield up after the player leaves its shield zone.
+	sf::Time shieldLowerTime = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
 	// The position of enemy patrol zone's center. It's initialized to enemy's spawn position.
 	float patrolCenter;
 	// The radius of enemy patrol zone.
@@ -149,6 +172,8 @@ private:
 	// When player enters this zone it enters Attack state, and enters 
 	// either Engage or Patrol depending on if it's in Engage Zone or not.
 	sf::FloatRect mAttackZone = DEFAULT_ENEMY_ATTACK_ZONE;
+	// While player is in this zone, if enemy's shieldEnabled is true, enemy can raise its shield.
+	sf::FloatRect mShieldZone = DEFAULT_ENEMY_SHIELD_ZONE;
 	// While player is in this zone, if enemy's rangedEnabled is true, 
 	// enemy attacks player with projectiles.
 	sf::FloatRect mRangedZone = DEFAULT_ENEMY_RANGED_ZONE;
@@ -156,6 +181,10 @@ private:
 	// The pointer to the player for enemy to track its movement.
 	const Player* mPlayer;
 
-	// Counts down while the player is in the attack zone. When it reaches zero, the enemy can shield.
+	// Counts down while the player is in the shield zone. When it reaches zero, the enemy can shield.
 	sf::Time mShieldReactionTimer = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
+	// Counts down while the shield is up and the player is out of the shield zone. When it reaches zero, the enemy can lower its shield.
+	sf::Time mShieldLowerTimer = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
+	// True if the enemy was raising or holding its shield in the last tick. Used to reset the shield lower timer when the shield is lowered.
+	bool mWasShielding = false;
 };

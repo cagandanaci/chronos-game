@@ -32,17 +32,19 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::HealthBarInside, "assets/textures/gui/health-bar-inside.png");
 
 	// Rooms
-	mTextureManager.load(TextureID::Room1Background, "assets/textures/background/room1.png");
+	mTextureManager.load(TextureID::Room1Background, "assets/textures/background/med-room1.png");
 	mTextureManager.get(TextureID::Room1Background).setRepeated(true);
-	mTextureManager.load(TextureID::BackgroundFiller1, "assets/textures/background/filler-background1.png");
+	mTextureManager.load(TextureID::BackgroundFiller1, "assets/textures/background/med-filler-background1.png");
 	mTextureManager.get(TextureID::BackgroundFiller1).setRepeated(true);
 
 	// Pawns
 	mTextureManager.load(TextureID::Player, "assets/textures/sheets/player-sheet.png");
 	mTextureManager.load(TextureID::Knight, "assets/textures/sheets/knight-sheet.png");
+	mTextureManager.load(TextureID::Wizard, "assets/textures/sheets/wizard-sheet.png");
 	mTextureManager.load(TextureID::Robot, "assets/textures/sheets/robot-sheet.png");
 
 	// Projectiles
+	mTextureManager.load(TextureID::Fireball, "assets/textures/projectiles/fireball-sheet.png");
 	mTextureManager.load(TextureID::RobotBullet, "assets/textures/projectiles/robot-bullet.png");
 
 	// Textures loaded after this comment are temporary and will be changed.
