@@ -37,6 +37,8 @@ public:
 
 	virtual void onCollision(SceneNode& other, CollisionSide side) override;
 
+	virtual void takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockbackVelocity = sf::Vector2f()) override;
+
 	/*===========================================
 	*				ENEMY BEHAVIOR
 	===========================================*/
@@ -152,6 +154,8 @@ public:
 	sf::Time shieldReactionTime = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
 	// The time the enemy keeps its shield up after the player leaves its shield zone.
 	sf::Time shieldLowerTime = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
+	// The time the enemy stays red after it gets hit.
+	sf::Time hitColorDuration = DEFAULT_ENEMY_HIT_COLOR_DURATION;
 	// The position of enemy patrol zone's center. It's initialized to enemy's spawn position.
 	float patrolCenter;
 	// The radius of enemy patrol zone.
@@ -185,6 +189,8 @@ private:
 	sf::Time mShieldReactionTimer = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
 	// Counts down while the shield is up and the player is out of the shield zone. When it reaches zero, the enemy can lower its shield.
 	sf::Time mShieldLowerTimer = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
+	// Counts down while the enemy is red. The enemy's color is reset when it reaches zero.
+	sf::Time mHitColorTimer = sf::Time::Zero;
 	// True if the enemy was raising or holding its shield in the last tick. Used to reset the shield lower timer when the shield is lowered.
 	bool mWasShielding = false;
 };

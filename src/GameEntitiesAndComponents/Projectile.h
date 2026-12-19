@@ -23,18 +23,20 @@ public:
 
 	enum class AnimID
 	{
-		Fly
+		Fly,
+		Collision
 	};
 
 	Projectile(
 		const sf::Texture& texture,
 		sf::Vector2i frameSize,
 		sf::FloatRect hitbox,
-		const AnimationClip& flyClip,
 		OwnerType ownerType,
 		float direction,
 		float speed = DEFAULT_PROJECTILE_SPEED,
 		float damage = DEFAULT_PROJECTILE_DAMAGE,
+		const AnimationClip& flyClip = DEFAULT_PROJECTILE_FLY_CLIP,
+		const AnimationClip& collisionClip = DEFAULT_PROJECTILE_COLLISION_CLIP,
 		const std::string& name = "projectile"
 	);
 
@@ -47,14 +49,31 @@ public:
 	float getDamage() const;
 	OwnerType getOwnerType() const;
 
+	// Returns the projectile's velocity. Change the speed to change how fast it flies.
+	sf::Vector2f getVelocity() const;
+
 private:
+	// Keeps the velocity in line with the speed and the facing direction.
+	virtual void updateCurrent(sf::Time dt) override;
+
 	virtual void updateAnimations() override;
+
+	// Hides the velocity inherited from Entity when accessed through a Projectile. Only the speed is meant to be changed.
+	using Entity::velocity;
 
 	/*==================================================================
 	*							MEMBER DATA
 	*=================================================================*/
+
+public:
+	// Projectile's speed on horizontal axis.
+	float speed = DEFAULT_PROJECTILE_SPEED;
+
+private:
 	OwnerType mOwnerType;
-	float mSpeed = DEFAULT_PROJECTILE_SPEED;
 	float mDamage = DEFAULT_PROJECTILE_DAMAGE;
+	
+	bool mHasCollisionAnimation = false;
+	bool mCollided = false;
 	bool mMarkedForRemoval = false;
 };

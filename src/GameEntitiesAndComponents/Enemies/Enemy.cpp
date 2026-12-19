@@ -90,6 +90,18 @@ void Enemy::onCollision(SceneNode& other, CollisionSide side)
 	}
 }
 
+void Enemy::takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockbackVelocity)
+{
+	Pawn::takeDamage(damage, causer, knockbackVelocity);
+
+	// Only a hit that got through turns the enemy red, not a blocked hit or one taken while invincible.
+	if (mActionState == ActionState::Hurt || mActionState == ActionState::Dead)
+	{
+		setColor(sf::Color::Red);
+		mHitColorTimer = hitColorDuration;
+	}
+}
+
 Enemy::BehaviorState Enemy::getBehavior() const
 {
 	return mBehaviorState;
@@ -240,6 +252,14 @@ bool Enemy::shouldLowerShield() const
 void Enemy::updateTimers(sf::Time dt)
 {
 	Pawn::updateTimers(dt);
+
+	// The enemy goes back to its normal color when the hit color timer reaches zero.
+	if (mHitColorTimer > sf::Time::Zero)
+	{
+		mHitColorTimer -= (dt < mHitColorTimer) ? dt : mHitColorTimer;
+		if (mHitColorTimer == sf::Time::Zero)
+			setColor(sf::Color::White);
+	}
 
 	// The shield lower timer resets whenever the shield is lowered, i.e. the action state left RaisingShield/Shielded in the last tick.
 	// At this point mActionState still holds the last tick's final state.

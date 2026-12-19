@@ -9,15 +9,8 @@
 ProjectileComponent::ProjectileComponent(
 	const Pawn& owner,
 	ProjectileData data)
-	: speed(data.speed)
-	, damage(data.damage)
-	, cooldownDuration(data.fireCooldown)
+	: data(data)
 	, mOwner(owner)
-	, mTexture(data.texture)
-	, mScale(data.scale)
-	, mFrameSize(data.frameSize)
-	, mHitbox(data.hitbox)
-	, mFlyClip(data.flyClip)
 {
 }
 
@@ -31,7 +24,7 @@ void ProjectileComponent::update(sf::Time dt)
 
 bool ProjectileComponent::canFire() const
 {
-	return mTexture && mCooldownTimer <= sf::Time::Zero;
+	return data.texture && mCooldownTimer <= sf::Time::Zero;
 }
 
 void ProjectileComponent::fire(sf::Vector2f spawnOffset)
@@ -42,14 +35,15 @@ void ProjectileComponent::fire(sf::Vector2f spawnOffset)
 	float dir = mOwner.getFacingDirection();
 
 	auto projectile = std::make_unique<Projectile>(
-		*mTexture,
-		mFrameSize,
-		mHitbox,
-		mFlyClip,
+		*data.texture,
+		data.frameSize,
+		data.hitbox,
 		mOwner.getType(),
 		dir,
-		speed,
-		damage
+		data.speed,
+		data.damage,
+		data.flyClip,
+		data.collideClip
 	);
 
 	// The offset is in the owner's frame pixels, so it is scaled with the owner.
@@ -59,10 +53,10 @@ void ProjectileComponent::fire(sf::Vector2f spawnOffset)
 	// Use owner's world position because projectiles live in their own scene layer
 	sf::Vector2f spawnPos = mOwner.getWorldPosition() + scaledOffset;
 	projectile->setPosition(spawnPos);
-	projectile->setScale(mScale);
+	projectile->setScale(data.scale);
 
 	mCurrentProjectile = std::move(projectile);
-	mCooldownTimer = cooldownDuration;
+	mCooldownTimer = data.fireCooldown;
 }
 
 Projectile::Ptr ProjectileComponent::takeCurrentProjectile()

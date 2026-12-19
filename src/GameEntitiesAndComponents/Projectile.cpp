@@ -1,36 +1,46 @@
 #include "Projectile.h"
 #include "Pawn.h"
 
+#include <cassert>
+
 Projectile::Projectile(
 	const sf::Texture& texture,
 	sf::Vector2i frameSize,
 	sf::FloatRect hitbox,
-	const AnimationClip& flyClip,
 	OwnerType ownerType,
 	float direction,
 	float speed,
 	float damage,
+	const AnimationClip& flyClip,
+	const AnimationClip& collisionClip,
 	const std::string& name)
 	: Entity(texture, frameSize, hitbox, name)
 	, mOwnerType(ownerType)
-	, mSpeed(speed)
+	, speed(speed)
 	, mDamage(damage)
 {
+	assert(flyClip.isLooping && "Projectile's fly clip must loop.");
+	assert(!collisionClip.isLooping && "Projectile's collision clip must not loop.");
+
 	collisionGroup = CollisionGroup::Projectile;
 
 	properties.gravityEnabled = false;
 	properties.runningEnabled = false;
 	properties.groundDeceleration = 0.f;
 	properties.airDeceleration = 0.f;
-	properties.maxMovementSpeed = mSpeed;
+	properties.maxMovementSpeed = speed;
 
 	setFacingDirection(direction);
 	float normalizedDir = getFacingDirection();
 
 	acceleration = sf::Vector2f(0.f, 0.f);
-	velocity = sf::Vector2f(normalizedDir * mSpeed, 0.f);
+	velocity = sf::Vector2f(normalizedDir * speed, 0.f);
 
 	addAnimationClip(AnimID::Fly, flyClip, true);
+	addAnimationClip(AnimID::Collision, collisionClip, true);
+
+	if (collisionClip.frameCount > 1)
+		mHasCollisionAnimation = true;
 }
 
 void Projectile::onCollision(SceneNode& other, CollisionSide side)
@@ -48,7 +58,31 @@ void Projectile::onCollision(SceneNode& other, CollisionSide side)
 		pawn->takeDamage(mDamage, *this);
 	}
 
-	mMarkedForRemoval = true;
+	if (mHasCollisionAnimation)
+	{
+		mCollided = true;
+		mDamage = 0.f;
+		velocity = {};
+	}
+	else
+		mMarkedForRemoval = true;
+}
+
+sf::Vector2f Projectile::getVelocity() const
+{
+	return velocity;
+}
+
+void Projectile::updateCurrent(sf::Time dt)
+{
+	// A collided projectile stays where it hit.
+	if (!mCollided)
+	{
+		properties.maxMovementSpeed = speed;
+		velocity.x = getFacingDirection() * speed;
+	}
+
+	Entity::updateCurrent(dt);
 }
 
 bool Projectile::isMarkedForRemoval() const
@@ -68,5 +102,11 @@ Projectile::OwnerType Projectile::getOwnerType() const
 
 void Projectile::updateAnimations()
 {
-	playAnimation(AnimID::Fly);
+	if (mHasCollisionAnimation && mCollided)
+		playAnimation(AnimID::Collision);
+	else
+		playAnimation(AnimID::Fly);
+
+	if (isAnimationFinished() && mHasCollisionAnimation && mCollided)
+		mMarkedForRemoval = true;	
 }

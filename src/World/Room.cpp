@@ -218,7 +218,7 @@ void Room::buildScene(RoomData& data)
 	mTestEntity = testEntity.get();
 	mTestEntity->invincible = false;
 	mTestEntity->drawHitbox = false;
-	mTestEntity->drawDamagebox = true;
+	mTestEntity->drawDamagebox = false;
 	mEntities.push_back(testEntity.get());
 	mSceneLayers[Player]->attachChild(std::move(testEntity));
 	
@@ -236,10 +236,11 @@ void Room::buildScene(RoomData& data)
 		WIZARD_FIREBALL_HITBOX,
 		WIZARD_FIREBALL_FRAME_SIZE,
 		WIZARD_FIREBALL_SCALE,
-		AnimationClip(0, WIZARD_FIREBALL_FLY_FRAME_COUNT, WIZARD_FIREBALL_FLY_FRAME_DURATION),
 		WIZARD_FIREBALL_FIRE_COOLDOWN,
 		WIZARD_FIREBALL_SPEED,
-		WIZARD_FIREBALL_DAMAGE
+		WIZARD_FIREBALL_DAMAGE,
+		AnimationClip(0, WIZARD_FIREBALL_FLY_FRAME_COUNT, WIZARD_FIREBALL_FLY_FRAME_DURATION),
+		AnimationClip(0, WIZARD_FIREBALL_COLLIDE_FRAME_COUNT, WIZARD_FIREBALL_COLLIDE_FRAME_DURATION, false)
 	};
 
 	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mTestEntity, fireball);

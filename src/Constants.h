@@ -5,6 +5,8 @@
 
 #include <SFML/Graphics.hpp>
 
+#include "AnimationComponent.h"
+
 inline constexpr std::string_view DEFAULT_STRING = "default";
 
 /* ---------------------
@@ -107,6 +109,12 @@ inline constexpr sf::Vector2f DEFAULT_PROJECTILE_OFFSET{ 20.f, 0.f };
 inline constexpr sf::Vector2f DEFAULT_PROJECTILE_SCALE{ 1.f, 1.f };
 // Default time between two shots.
 inline constexpr sf::Time DEFAULT_PROJECTILE_FIRE_COOLDOWN = sf::seconds(1.f);
+// Default frame duration of the projectile clips.
+inline constexpr sf::Time DEFAULT_PROJECTILE_CLIP_FRAME_DURATION = sf::seconds(0.2f);
+// Default fly clip of a projectile. Must loop.
+inline const AnimationClip DEFAULT_PROJECTILE_FLY_CLIP{ 0, 1, DEFAULT_PROJECTILE_CLIP_FRAME_DURATION, true };
+// Default collision clip of a projectile. Must not loop.
+inline const AnimationClip DEFAULT_PROJECTILE_COLLISION_CLIP{ 0, 1, DEFAULT_PROJECTILE_CLIP_FRAME_DURATION, false };
 
 /* ---------------------
 		  Player
@@ -115,7 +123,7 @@ inline constexpr sf::Time DEFAULT_PROJECTILE_FIRE_COOLDOWN = sf::seconds(1.f);
 // The frame size for player sprite sheet.
 inline constexpr sf::Vector2i PLAYER_FRAME_SIZE{ 96, 64 };
 // Size of the player hitbox.
-inline constexpr sf::FloatRect PLAYER_HITBOX{ { 46.f, 22.f }, { 6.f, 42.f } };
+inline constexpr sf::FloatRect PLAYER_HITBOX{ { 46.f, 22.f }, { 5.f, 42.f } };
 // Player maximum health.
 inline constexpr float PLAYER_MAX_HEALTH = 100.f;
 // Player knockback.
@@ -137,7 +145,7 @@ inline constexpr sf::FloatRect PLAYER_ATTACK_2_DAMAGEBOX{ { 35.f, 8.f }, { 50.f,
 // Player attack 2 damage frames.
 inline const std::vector<int> PLAYER_ATTACK_2_DAMAGE_FRAMES{ 3, 4 };
 // Player attack 3 damage box.
-inline constexpr sf::FloatRect PLAYER_ATTACK_3_DAMAGEBOX{ { 25.f, 7.f }, { 70.f, 49.f } };
+inline constexpr sf::FloatRect PLAYER_ATTACK_3_DAMAGEBOX{ { 25.f, 7.f }, { 70.f, 57.f } };
 // Player attack 3 damage frames.
 inline const std::vector<int> PLAYER_ATTACK_3_DAMAGE_FRAMES{ 3, 4 };
 
@@ -171,6 +179,8 @@ inline constexpr sf::Vector2f DEFAULT_ENEMY_KNOCKBACK_VELOCITY{ 800.f, -500.f };
 inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_REACTION_TIME = sf::seconds(0.1f);
 // Default time an enemy keeps its shield up after the player leaves its shield zone.
 inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_LOWER_TIME = sf::seconds(1.f);
+// Default time an enemy stays red after it gets hit.
+inline constexpr sf::Time DEFAULT_ENEMY_HIT_COLOR_DURATION = sf::seconds(0.1f);
 
 /* ---------------------
 		Shield
@@ -246,8 +256,8 @@ inline constexpr sf::Vector2f WIZARD_ZONE_ORIGIN{ 28.f, 68.f };
 // Wizard zone sizes. Detection is 200 px wider than the default, the others are 100 px wider.
 inline constexpr sf::Vector2f WIZARD_DETECTION_ZONE_SIZE{ 500.f, 150.f };
 inline constexpr sf::Vector2f WIZARD_ENGAGE_ZONE_SIZE{ 650.f, 200.f };
-inline constexpr sf::Vector2f WIZARD_ATTACK_ZONE_SIZE{ 275.f, 150.f };
-inline constexpr sf::Vector2f WIZARD_SHIELD_ZONE_SIZE{ 275.f, 150.f };
+inline constexpr sf::Vector2f WIZARD_ATTACK_ZONE_SIZE{ 175.f, 150.f };
+inline constexpr sf::Vector2f WIZARD_SHIELD_ZONE_SIZE{ 225.f, 150.f };
 inline constexpr sf::Vector2f WIZARD_RANGED_ZONE_SIZE{ 525.f, 150.f };
 
 // Wizard damagebox for attack 1 (slash).
@@ -269,7 +279,7 @@ inline constexpr sf::FloatRect WIZARD_ATTACK_3_DAMAGEBOX_E{ { 66.f, 74.f }, { 66
 // Wizard attack 3 damage frames.
 inline const std::vector<int> WIZARD_ATTACK_3_DAMAGE_FRAMES{ 3, 4, 5, 6, 7, 8, 9, 10, 11 };
 // The wizard always uses attack 3 when the player's horizontal distance is in this range (world pixels).
-inline constexpr float WIZARD_ATTACK_3_MIN_DISTANCE = 110.f;
+inline constexpr float WIZARD_ATTACK_3_MIN_DISTANCE = 100.f;
 inline constexpr float WIZARD_ATTACK_3_MAX_DISTANCE = 175.f;
 
 // Wizard shoot projectile spawn frame.
@@ -285,7 +295,9 @@ inline constexpr sf::Vector2i WIZARD_FIREBALL_FRAME_SIZE{ 64, 64 };
 inline constexpr sf::Vector2f WIZARD_FIREBALL_SCALE{ 2.f, 2.f };
 // Wizard fireball fly animation: the first frames of the sheet's first row.
 inline constexpr int WIZARD_FIREBALL_FLY_FRAME_COUNT = 2;
+inline constexpr int WIZARD_FIREBALL_COLLIDE_FRAME_COUNT = 12;
 inline constexpr sf::Time WIZARD_FIREBALL_FLY_FRAME_DURATION = sf::seconds(0.1f);
+inline constexpr sf::Time WIZARD_FIREBALL_COLLIDE_FRAME_DURATION = sf::seconds(0.025f);
 // Wizard fireball cooldown, speed and damage.
 inline constexpr sf::Time WIZARD_FIREBALL_FIRE_COOLDOWN = sf::seconds(1.f);
 inline constexpr float WIZARD_FIREBALL_SPEED = 1000.f;

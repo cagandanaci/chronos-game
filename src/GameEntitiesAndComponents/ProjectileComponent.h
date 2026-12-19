@@ -16,11 +16,12 @@ struct ProjectileData
 		sf::FloatRect hitbox = { {}, {} },
 		sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE,
 		sf::Vector2f scale = DEFAULT_PROJECTILE_SCALE,
-		AnimationClip flyClip = { 0, 1, sf::seconds(0.2f), false },
 		sf::Time fireCooldown = DEFAULT_PROJECTILE_FIRE_COOLDOWN,
 		float speed = DEFAULT_PROJECTILE_SPEED,
-		float damage = DEFAULT_PROJECTILE_DAMAGE
-	) : texture(texture), hitbox(hitbox), frameSize(frameSize), scale(scale), fireCooldown(fireCooldown), speed(speed), damage(damage), flyClip(flyClip)
+		float damage = DEFAULT_PROJECTILE_DAMAGE,
+		AnimationClip flyClip = DEFAULT_PROJECTILE_FLY_CLIP,
+		AnimationClip collideClip = DEFAULT_PROJECTILE_COLLISION_CLIP
+	) : texture(texture), hitbox(hitbox), frameSize(frameSize), scale(scale), fireCooldown(fireCooldown), speed(speed), damage(damage), flyClip(flyClip), collideClip(collideClip)
 	{}
 
 	const sf::Texture* texture = nullptr;
@@ -30,7 +31,8 @@ struct ProjectileData
 	sf::Time fireCooldown = DEFAULT_PROJECTILE_FIRE_COOLDOWN;
 	float speed = DEFAULT_PROJECTILE_SPEED;
 	float damage = DEFAULT_PROJECTILE_DAMAGE;
-	AnimationClip flyClip{ 0, 1, sf::seconds(1.f), false };
+	AnimationClip flyClip = DEFAULT_PROJECTILE_FLY_CLIP;
+	AnimationClip collideClip = DEFAULT_PROJECTILE_COLLISION_CLIP;
 };
 
 /*
@@ -63,20 +65,12 @@ public:
 	*							MEMBER DATA
 	*=================================================================*/
 public:
-	float speed;
-	float damage;
-	sf::Time cooldownDuration;
+	// The data every fired projectile is made from. Changes affect the projectiles fired after them.
+	ProjectileData data;
 
 private:
 	const Pawn& mOwner;
-	const sf::Texture* mTexture;
 	Projectile::Ptr mCurrentProjectile;
-
-	sf::Vector2i mFrameSize;
-	sf::FloatRect mHitbox;
-
-	sf::Vector2f mScale;
-	AnimationClip mFlyClip;
 
 	sf::Time mCooldownTimer = sf::Time::Zero;
 };

@@ -8,7 +8,7 @@ Start Y Pos for Animation Index-I : Frame Height x I
 Frame Width  : 96.f
 Frame Height : 64.f
 
-Hitbox: pos = 46,22; size = 6,42
+Hitbox: pos = 46,22; size = 5,42
 
 Index-0  : Idle,		8 frames
 Index-1  : Running,		8 frames
@@ -33,7 +33,7 @@ active frames (index-0 based) : 3,4,5
 attack 2 : pos = 35,8; size = 50,56
 active frames (index-0 based) : 3,4
 
-attack 3 : pos = 25,7; size = 70,49
+attack 3 : pos = 25,7; size = 70,57
 active frames (index-0 based) : 3,4
 
 The player slides towards its facing direction during the first active frame of each attack.
