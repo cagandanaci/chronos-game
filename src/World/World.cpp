@@ -19,7 +19,7 @@ namespace
 		// Transparent collidable platforms.
 		auto addPlatform = [&](sf::Vector2f position, sf::Vector2f scale)
 			{
-				auto platform = std::make_unique<SpriteNode>(textureManager.get(TextureID::Empty), true);
+				auto platform = std::make_unique<SpriteNode>(textureManager.get(TextureID::Empty), SceneNode::CollisionGroup::Platform);
 				platform->setPosition(position);
 				platform->setScale(scale);
 				data.platforms.push_back(std::move(platform));
