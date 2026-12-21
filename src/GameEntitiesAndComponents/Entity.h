@@ -53,6 +53,9 @@ protected:
 	// Returns the transform of the sprite relative to the entity. 
 	sf::Transform getSpriteTransform() const;
 
+	// Changes the hitbox, in local coordinates. The sprite's origin stays where the constructor's hitbox put it.
+	void setHitbox(sf::FloatRect hitbox);
+
 public:
 
 	/*=======================================================

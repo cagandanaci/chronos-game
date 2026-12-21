@@ -32,12 +32,14 @@ public:
 		Shoot2,
 		Hurt,
 		Dead,
-		DeathRay,
 		ShieldRaise,
 		ShieldUp
 	};
 
 private:
+	// Widens the hitbox while the shield is up.
+	virtual void updateCurrent(sf::Time dt) override;
+
 	virtual void onFireStart() override;
 
 	virtual void updateAnimations() override;

@@ -29,6 +29,11 @@ sf::FloatRect Entity::getHitbox() const
 	return mHitbox;
 }
 
+void Entity::setHitbox(sf::FloatRect hitbox)
+{
+	mHitbox = hitbox;
+}
+
 void Entity::onCollision(SceneNode& other, CollisionSide side)
 {
 	if (getCollisionTypeWith(other) == CollisionType::Block)

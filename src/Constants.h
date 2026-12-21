@@ -219,6 +219,8 @@ inline constexpr float ROBOT_MAX_HEALTH = 200.f;
 inline constexpr sf::Vector2i ROBOT_FRAME_SIZE{ 160, 96 };
 // Robot hitbox
 inline constexpr sf::FloatRect ROBOT_HITBOX{ { 41.f, 28.f },{ 76.f, 68.f } };
+// Robot hitbox while its shield is up. Wider on the front so it covers the shield.
+inline constexpr sf::FloatRect ROBOT_SHIELD_UP_HITBOX{ { 41.f, 28.f },{ 82.f, 68.f } };
 // Robot patrol radius
 inline constexpr float ROBOT_PATROL_RADIUS = 300.f;
 // Robot zone origin, at zone center.

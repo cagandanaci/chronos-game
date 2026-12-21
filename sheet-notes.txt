@@ -96,6 +96,7 @@ Frame Width  : 160.f
 Frame Height : 96.f
 
 Hitbox: pos = 41,28; size = 76,68
+Hitbox while ShieldUp: pos = 41,28; size = 82,68
 Zone Origin (center of all zones) : 79,36
 
 Index-0	: Idle, 2 frames

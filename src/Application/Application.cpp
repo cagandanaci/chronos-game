@@ -42,6 +42,7 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::Knight, "assets/textures/sheets/knight-sheet.png");
 	mTextureManager.load(TextureID::Wizard, "assets/textures/sheets/wizard-sheet.png");
 	mTextureManager.load(TextureID::Robot, "assets/textures/sheets/robot-sheet.png");
+	mTextureManager.load(TextureID::BossRobot, "assets/textures/sheets/boss-robot-sheet.png");
 
 	// Projectiles
 	mTextureManager.load(TextureID::Fireball, "assets/textures/projectiles/fireball-sheet.png");

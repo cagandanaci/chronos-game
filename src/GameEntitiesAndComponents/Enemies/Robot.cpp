@@ -25,6 +25,14 @@ Robot::Robot(const sf::Texture& texture,
 	hasShieldRaiseAnimation = true;
 }
 
+void Robot::updateCurrent(sf::Time dt)
+{
+	Enemy::updateCurrent(dt);
+
+	// The hitbox covers the shield while it's up, so touching the shield counts as touching the robot.
+	setHitbox(mActionState == ActionState::Shielded ? ROBOT_SHIELD_UP_HITBOX : ROBOT_HITBOX);
+}
+
 void Robot::onFireStart()
 {
 	Enemy::onFireStart();

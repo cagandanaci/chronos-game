@@ -42,6 +42,7 @@ enum class TextureID
 	Knight,
 	Wizard,
 	Robot,
+	BossRobot,
 
 	Fireball,
 	RobotBullet,
