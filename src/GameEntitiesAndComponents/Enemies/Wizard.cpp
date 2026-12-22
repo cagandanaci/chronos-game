@@ -12,13 +12,14 @@ Wizard::Wizard(const sf::Texture& texture,
 	addAnimationClip(AnimID::Attack2, AnimationClip(3, 4, sf::seconds(0.15f), false));
 	addAnimationClip(AnimID::Shoot, AnimationClip(4, 8, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::Attack3, AnimationClip(5, 14, sf::seconds(0.1f), false));
-	addAnimationClip(AnimID::Hurt, AnimationClip(6, 3, hitstunDuration / 3.f, false));
+	addAnimationClip(AnimID::Hurt, AnimationClip(6, 3, hitstun / 3.f, false));
 	addAnimationClip(AnimID::Dead, AnimationClip(7, 6, sf::seconds(0.15f), false));
 
 	// temp
 	addAnimationClip(AnimID::TempShield, AnimationClip(8, 2, sf::seconds(0.08f)), false);
 
 	attackCooldown = sf::seconds(0.7f);
+	fireCooldown = WIZARD_FIRE_COOLDOWN;
 	attackVariation = 3;
 	meleeEnabled = true;
 	rangedEnabled = true;
@@ -35,7 +36,7 @@ void Wizard::onFireStart()
 {
 	Enemy::onFireStart();
 
-	mFireFrame = WIZARD_SHOOT_FIRE_FRAME;
+	mFireFrames = WIZARD_SHOOT_FIRE_FRAMES;
 	mFireOffset = WIZARD_SHOOT_FIRE_OFFSET;
 }
 
@@ -140,7 +141,7 @@ void Wizard::updateAnimations()
 
 		break;
 	case ActionState::Hurt:
-		playAnimation(AnimID::Hurt);
+		playAnimation(AnimID::Hurt, mRestartHurtAnimation);
 
 		break;
 	case ActionState::Dead:

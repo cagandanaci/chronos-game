@@ -29,10 +29,10 @@ public:
 		Idle,
 		Move,
 		Shoot1,
+		ShieldRaise,
 		Shoot2,
 		Hurt,
 		Dead,
-		ShieldRaise,
 		ShieldUp
 	};
 

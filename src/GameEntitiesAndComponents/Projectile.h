@@ -49,6 +49,10 @@ public:
 	float getDamage() const;
 	OwnerType getOwnerType() const;
 
+	// The volley the projectile belongs to. Set by the ProjectileComponent that fires it.
+	unsigned int getVolleyID() const;
+	void setVolleyID(unsigned int volleyID);
+
 	// Returns the projectile's velocity. Change the speed to change how fast it flies.
 	sf::Vector2f getVelocity() const;
 
@@ -61,9 +65,9 @@ private:
 	// Hides the velocity inherited from Entity when accessed through a Projectile. Only the speed is meant to be changed.
 	using Entity::velocity;
 
-	/*==================================================================
-	*							MEMBER DATA
-	*=================================================================*/
+/*==================================================================
+*							MEMBER DATA
+*=================================================================*/
 
 public:
 	// Projectile's speed on horizontal axis.
@@ -72,6 +76,7 @@ public:
 private:
 	OwnerType mOwnerType;
 	float mDamage = DEFAULT_PROJECTILE_DAMAGE;
+	unsigned int mVolleyID = 0;
 	
 	bool mHasCollisionAnimation = false;
 	bool mCollided = false;

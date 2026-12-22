@@ -86,6 +86,10 @@ inline constexpr float DEFAULT_ENTITY_AIR_ACCELERATION_FACTOR = 0.6f;
 inline constexpr float DEFAULT_PAWN_DAMAGE = 20.f;
 // Default cooldown between two contact damages of a pawn.
 inline constexpr sf::Time DEFAULT_PAWN_CONTACT_DAMAGE_COOLDOWN = sf::seconds(1.f);
+// Default damage a pawn deals by touching another pawn.
+inline constexpr float DEFAULT_PAWN_CONTACT_DAMAGE = 10.f;
+// Default time after a fire animation finishes before the pawn can fire again.
+inline constexpr sf::Time DEFAULT_PAWN_FIRE_COOLDOWN = sf::seconds(1.f);
 
 /* ---------------------
 		  World
@@ -107,8 +111,6 @@ inline constexpr sf::Vector2i DEFAULT_PROJECTILE_FRAME_SIZE{ 32, 32 };
 inline constexpr sf::Vector2f DEFAULT_PROJECTILE_OFFSET{ 20.f, 0.f };
 // Default projectile scale.
 inline constexpr sf::Vector2f DEFAULT_PROJECTILE_SCALE{ 1.f, 1.f };
-// Default time between two shots.
-inline constexpr sf::Time DEFAULT_PROJECTILE_FIRE_COOLDOWN = sf::seconds(1.f);
 // Default frame duration of the projectile clips.
 inline constexpr sf::Time DEFAULT_PROJECTILE_CLIP_FRAME_DURATION = sf::seconds(0.2f);
 // Default fly clip of a projectile. Must loop.
@@ -129,7 +131,7 @@ inline constexpr float PLAYER_MAX_HEALTH = 100.f;
 // Player knockback.
 inline constexpr sf::Vector2f PLAYER_KNOCKBACK_VELOCITY{ 500.f, -400.f };
 // Player hitstun duration.
-inline constexpr sf::Time PLAYER_HITSTUN_DURATION = sf::seconds(0.3f);
+inline constexpr sf::Time PLAYER_HITSTUN_DURATION = sf::seconds(0.5f);
 // Player horizontal acceleration while moving.
 inline constexpr float PLAYER_ACCELERATION = 4000.f;
 // Player scale in the world.
@@ -220,19 +222,19 @@ inline constexpr sf::Vector2i ROBOT_FRAME_SIZE{ 160, 96 };
 // Robot hitbox
 inline constexpr sf::FloatRect ROBOT_HITBOX{ { 41.f, 28.f },{ 76.f, 68.f } };
 // Robot hitbox while its shield is up. Wider on the front so it covers the shield.
-inline constexpr sf::FloatRect ROBOT_SHIELD_UP_HITBOX{ { 41.f, 28.f },{ 82.f, 68.f } };
+inline constexpr sf::FloatRect ROBOT_SHIELD_UP_HITBOX{ { 41.f, 28.f },{ 80.f, 68.f } };
 // Robot patrol radius
 inline constexpr float ROBOT_PATROL_RADIUS = 300.f;
 // Robot zone origin, at zone center.
 inline constexpr sf::Vector2f ROBOT_ZONE_ORIGIN{ 79.f, 36.f };
 // Robot scale in the world.
-inline constexpr sf::Vector2f ROBOT_SCALE{ 4.f, 4.f };
-// Robot shoot 1 projectile spawn frame.
-inline constexpr int ROBOT_SHOOT_1_FIRE_FRAME = 3;
+inline constexpr sf::Vector2f ROBOT_SCALE{ 3.5f, 3.5f };
+// Robot shoot 1 projectile spawn frames.
+inline const std::vector<int> ROBOT_SHOOT_1_FIRE_FRAMES{ 3 };
 // Robot shoot 1 projectile spawn offset in frame pixels, given for a right-facing robot.
 inline constexpr sf::Vector2f ROBOT_SHOOT_1_FIRE_OFFSET{ 0.f, -14.f };
-// Robot shoot 2 projectile spawn frame.
-inline constexpr int ROBOT_SHOOT_2_FIRE_FRAME = 3;
+// Robot shoot 2 projectile spawn frames.
+inline const std::vector<int> ROBOT_SHOOT_2_FIRE_FRAMES{ 3, 5 };
 // Robot shoot 2 projectile spawn offset in frame pixels, given for a right-facing robot.
 inline constexpr sf::Vector2f ROBOT_SHOOT_2_FIRE_OFFSET{ -13.f, 5.f };
 // Robot bullet hitbox.
@@ -241,6 +243,54 @@ inline constexpr sf::FloatRect ROBOT_BULLET_HITBOX{ { -1.f, -1.f }, { 6.f, 6.f }
 inline constexpr sf::Vector2i ROBOT_BULLET_FRAME_SIZE{ 4, 4 };
 // Robot bullet scale.
 inline constexpr sf::Vector2f ROBOT_BULLET_SCALE{ 4.f, 4.f };
+
+/* ---------------------
+		Boss Robot
+----------------------- */
+
+// Boss robot scale.
+inline constexpr sf::Vector2f BOSS_ROBOT_SCALE{ 4.f, 4.f };
+// Boss robot hitbox. Covers the head, torso and legs, without the forearms.
+inline constexpr sf::FloatRect BOSS_ROBOT_HITBOX{ { 58.f, 30.f }, { 44.f, 66.f } };
+// Boss robot death ray damage.
+inline constexpr float BOSS_ROBOT_DAMAGE = 70.f;
+// Boss robot bullet damage.
+inline constexpr float BOSS_ROBOT_BULLET_DAMAGE = 8.f;
+// Boss robot time after a shoot animation finishes before it can shoot again.
+inline constexpr sf::Time BOSS_ROBOT_FIRE_COOLDOWN = sf::seconds(1.f);
+// Boss robot time after a death ray finishes before it can fire another.
+inline constexpr sf::Time BOSS_ROBOT_ATTACK_COOLDOWN = sf::seconds(10.f);
+// Boss robot knockback velocity, given for a right-facing boss.
+inline constexpr sf::Vector2f BOSS_ROBOT_KNOCKBACK_VELOCITY{ 1000.f, -400.f };
+// Boss robot shoot animation's projectile spawn frames.
+inline const std::vector<int> BOSS_ROBOT_SHOOT_FIRE_FRAMES{ 3, 5, 7, 9, 11 };
+
+// The time the boss robot keeps its shield up before it jumps out of it.
+inline constexpr sf::Time BOSS_ROBOT_JUMP_REACTION_TIME = sf::seconds(0.5f);
+// The distance of the boss robot's jump points from the room's left and right walls.
+inline constexpr float BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE = 100.f;
+
+// The frame of the boss robot's death ray animation where the death ray nodes start playing.
+inline constexpr int BOSS_ROBOT_DEATH_RAY_PLAY_FRAME = 3;
+// Top left position of the death ray start, in the boss robot's frame pixels (sheet notes).
+inline constexpr sf::Vector2f BOSS_ROBOT_DEATH_RAY_POSITION{ 66.f, 27.f };
+// Boss robot death ray damagebox. Its width is practically infinite.
+inline constexpr sf::FloatRect BOSS_ROBOT_DEATH_RAY_DAMAGEBOX{ { 102.f, 44.f }, { 200000.f, 31.f } };
+// Boss robot death ray damage frames.
+inline const std::vector<int> BOSS_ROBOT_DEATH_RAY_DAMAGE_FRAMES{ 10, 11, 12 };
+
+/* ---------------------
+		Death Ray
+----------------------- */
+
+// Death ray start frame size.
+inline constexpr sf::Vector2i DEATH_RAY_START_FRAME_SIZE{ 64, 64 };
+// Death ray frame size. The ray is tiled by this width.
+inline constexpr sf::Vector2i DEATH_RAY_FRAME_SIZE{ 32, 64 };
+// Frame count of both death ray sheets.
+inline constexpr int DEATH_RAY_FRAME_COUNT = 13;
+// Frame duration of both death ray animations.
+inline constexpr sf::Time DEATH_RAY_FRAME_DURATION = sf::seconds(0.1f);
 
 /* ---------------------
 		  Wizard
@@ -284,10 +334,12 @@ inline const std::vector<int> WIZARD_ATTACK_3_DAMAGE_FRAMES{ 3, 4, 5, 6, 7, 8, 9
 inline constexpr float WIZARD_ATTACK_3_MIN_DISTANCE = 100.f;
 inline constexpr float WIZARD_ATTACK_3_MAX_DISTANCE = 175.f;
 
-// Wizard shoot projectile spawn frame.
-inline constexpr int WIZARD_SHOOT_FIRE_FRAME = 6;
+// Wizard shoot projectile spawn frames.
+inline const std::vector<int> WIZARD_SHOOT_FIRE_FRAMES{ 6 };
 // Wizard shoot projectile spawn offset in frame pixels, given for a right-facing wizard.
 inline constexpr sf::Vector2f WIZARD_SHOOT_FIRE_OFFSET{ 55.f, -15.f };
+// Wizard's time after a shoot animation finishes before it can shoot again.
+inline constexpr sf::Time WIZARD_FIRE_COOLDOWN = sf::seconds(1.f);
 
 // Wizard fireball hitbox.
 inline constexpr sf::FloatRect WIZARD_FIREBALL_HITBOX{ { 48.f, 29.f }, { 10.f, 9.f } };
@@ -300,8 +352,7 @@ inline constexpr int WIZARD_FIREBALL_FLY_FRAME_COUNT = 2;
 inline constexpr int WIZARD_FIREBALL_COLLIDE_FRAME_COUNT = 12;
 inline constexpr sf::Time WIZARD_FIREBALL_FLY_FRAME_DURATION = sf::seconds(0.1f);
 inline constexpr sf::Time WIZARD_FIREBALL_COLLIDE_FRAME_DURATION = sf::seconds(0.025f);
-// Wizard fireball cooldown, speed and damage.
-inline constexpr sf::Time WIZARD_FIREBALL_FIRE_COOLDOWN = sf::seconds(1.f);
+// Wizard fireball speed and damage.
 inline constexpr float WIZARD_FIREBALL_SPEED = 1000.f;
 inline constexpr float WIZARD_FIREBALL_DAMAGE = 20.f;
 

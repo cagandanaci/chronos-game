@@ -9,9 +9,9 @@ Robot::Robot(const sf::Texture& texture,
 {
 	addAnimationClip(AnimID::Idle, AnimationClip(0, 2, sf::seconds(0.15f)));
 	addAnimationClip(AnimID::Move, AnimationClip(1, 4, sf::seconds(0.1f)), true);
-	addAnimationClip(AnimID::Shoot1, AnimationClip(2, 8, sf::seconds(0.1f), false));
-	addAnimationClip(AnimID::Shoot2, AnimationClip(4, 7, sf::seconds(0.1f), false));
-	addAnimationClip(AnimID::Hurt, AnimationClip(5, 5, hitstunDuration / 5.f, false));
+	addAnimationClip(AnimID::Shoot1, AnimationClip(2, 8, sf::seconds(0.12f), false));
+	addAnimationClip(AnimID::Shoot2, AnimationClip(4, 7, sf::seconds(0.12f), false));
+	addAnimationClip(AnimID::Hurt, AnimationClip(5, 5, hitstun / 5.f, false));
 	addAnimationClip(AnimID::Dead, AnimationClip(6, 10, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::ShieldRaise, AnimationClip(3, 7, sf::seconds(0.05f), false));
 	addAnimationClip(AnimID::ShieldUp, AnimationClip(8, 3, sf::seconds(0.15f)));
@@ -40,12 +40,14 @@ void Robot::onFireStart()
 	switch (getFireVariant())
 	{
 	case 1:
-		mFireFrame = ROBOT_SHOOT_1_FIRE_FRAME;
+		projectileComp.data.damage = 20.f;
+		mFireFrames = ROBOT_SHOOT_1_FIRE_FRAMES;
 		mFireOffset = ROBOT_SHOOT_1_FIRE_OFFSET;
 
 		break;
 	case 2:
-		mFireFrame = ROBOT_SHOOT_2_FIRE_FRAME;
+		projectileComp.data.damage = 10.f;
+		mFireFrames = ROBOT_SHOOT_2_FIRE_FRAMES;
 		mFireOffset = ROBOT_SHOOT_2_FIRE_OFFSET;
 	
 		break;
@@ -65,7 +67,7 @@ void Robot::updateAnimations()
 
 		break;
 	case ActionState::Hurt:
-		playAnimation(AnimID::Hurt);
+		playAnimation(AnimID::Hurt, mRestartHurtAnimation);
 
 		break;
 	case ActionState::Dead:

@@ -1,4 +1,8 @@
 #include "Room.h"
+#include "Knight.h"
+#include "Wizard.h"
+#include "Robot.h"
+#include "BossRobot.h"
 #include "Constants.h"
 
 #include <algorithm>
@@ -84,10 +88,11 @@ namespace
 
 		if (playerDamageboxHits)
 			player.onHit(enemy);
-		// Contact damage only counts if the damagebox didn't hit, so the player isn't hit twice in a frame.
+		// Contact damage only counts if no damagebox hit this frame, so the player isn't hit twice in a frame.
+		// This includes the player's damagebox hitting a hurting shield, which already hurts the player in takeDamage.
 		if (enemy.isAlive() && enemyDamageboxHits)
 			enemy.onHit(player);
-		else if (enemy.isAlive() && enemyHits)
+		else if (enemy.isAlive() && enemyHits && !playerDamageboxHits)
 			enemy.onHit(player, false);
 	}
 
@@ -236,7 +241,6 @@ void Room::buildScene(RoomData& data)
 		WIZARD_FIREBALL_HITBOX,
 		WIZARD_FIREBALL_FRAME_SIZE,
 		WIZARD_FIREBALL_SCALE,
-		WIZARD_FIREBALL_FIRE_COOLDOWN,
 		WIZARD_FIREBALL_SPEED,
 		WIZARD_FIREBALL_DAMAGE,
 		AnimationClip(0, WIZARD_FIREBALL_FLY_FRAME_COUNT, WIZARD_FIREBALL_FLY_FRAME_DURATION),
@@ -246,8 +250,8 @@ void Room::buildScene(RoomData& data)
 	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mTestEntity, fireball);
 	testWizard->setPosition({ 800.f, -32.f });
 	testWizard->setScale(ROOM1_SCALE);
-	mEntities.push_back(testWizard.get());
-	mSceneLayers[Objects]->attachChild(std::move(testWizard));
+	// mEntities.push_back(testWizard.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testWizard));
 
 	ProjectileData robotBullet{
 		&mTextureManager.get(TextureID::RobotBullet),
@@ -261,6 +265,14 @@ void Room::buildScene(RoomData& data)
 	testRobot->setScale(ROBOT_SCALE);
 	// mEntities.push_back(testRobot.get());
 	// mSceneLayers[Objects]->attachChild(std::move(testRobot));
+
+	// The boss's jump points are BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE inside the left and right room walls.
+	auto testBossRobot = std::make_unique<BossRobot>(mTextureManager.get(TextureID::BossRobot), mTextureManager.get(TextureID::DeathRayStart), mTextureManager.get(TextureID::DeathRay), mTestEntity,
+		std::make_pair(mRoomBounds.position.x + BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE, mRoomBounds.position.x + mRoomBounds.size.x - BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE), robotBullet);
+	testBossRobot->setPosition({ 1220.f, -32.f });
+	testBossRobot->setScale(BOSS_ROBOT_SCALE);
+	mEntities.push_back(testBossRobot.get());
+	mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
 }
 
 void Room::checkCollisions()

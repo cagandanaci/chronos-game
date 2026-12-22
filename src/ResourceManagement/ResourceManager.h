@@ -47,6 +47,9 @@ enum class TextureID
 	Fireball,
 	RobotBullet,
 
+	DeathRayStart,
+	DeathRay,
+
 	// Buttons
 	NormalButton,
 	PressedButton,

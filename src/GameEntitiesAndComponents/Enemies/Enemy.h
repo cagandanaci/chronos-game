@@ -37,7 +37,7 @@ public:
 
 	virtual void onCollision(SceneNode& other, CollisionSide side) override;
 
-	virtual void takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockbackVelocity = sf::Vector2f()) override;
+	virtual void takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity = sf::Vector2f()) override;
 
 	/*===========================================
 	*				ENEMY BEHAVIOR
@@ -96,6 +96,26 @@ public:
 
 	// Updates the entity. Call Pawn::updateCurrent in derived classes if overridden.
 	virtual void updateCurrent(sf::Time dt) override;
+	
+protected:
+
+	// Draws the enemy, in white while the hit flash timer runs.
+	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const override;
+
+	// Counts down the pawn timers and the shield timers.
+	virtual void updateTimers(sf::Time dt) override;
+
+	// Updates the behavior of the enemy. Called at the start of handleActions.
+	// Override it to change the priorities, and call Enemy::updateBehavior in the override.
+	virtual void updateBehavior();
+
+	// Returns true while an attack or a shot is playing. Behavior changes wait for it to finish, except the shield ones.
+	bool isAttackingOrFiring() const;
+
+	// Returns true if the enemy should lower its shield:
+	// the shield lower timer is zero and the player isn't in the shield zone.
+	// Override it to change when the shield is lowered.
+	virtual bool shouldLowerShield() const;
 
 private:
 	// Asserts the zone rule on both axes: Attack Zone <= Shield Zone <= Detection Zone <= Ranged Zone < Engage Zone.
@@ -105,10 +125,10 @@ private:
 	// Returns true if player is in the zone.
 	bool isPlayerInZone(sf::FloatRect zone) const;
 
-	virtual void beginPlayCurrent() override;
+	// Returns true if the enemy keeps track of the player: canSeePlayerFromEverywhere is true or the player is in the engage zone.
+	bool isPlayerTracked() const;
 
-	// Updates the behavior of the enemy.
-	void updateBehavior();
+	virtual void beginPlayCurrent() override;
 
 	// Returns true if the enemy can enter the Shield behavior state now.
 	// Requires the player to be attacking inside the shield zone.
@@ -119,17 +139,8 @@ private:
 	// and the enemy's attack hasn't reached its first damage frame yet.
 	bool shouldBypassToShield() const;
 
-	// Returns true if the enemy should lower its shield:
-	// the shield lower timer is zero and the player isn't in the shield zone.
-	bool shouldLowerShield() const;
-
-	// Returns true while an attack or a shot is playing. Behavior changes wait for it to finish, except the shield ones.
-	bool isAttackingOrFiring() const;
-
+	// Handles which action to execute depending on the behavior.
 	virtual void handleActions() override;
-
-	// Counts down the pawn timers and the shield timers.
-	virtual void updateTimers(sf::Time dt) override;
 
 /*==================================================================
 *							MEMBER DATA
@@ -139,7 +150,8 @@ public:
 	// Enum class that defines the behavior states.
 	// (RangedAttack is only for some enemies and its relation to other states is TBD)
 	// (Shield is only for enemies with shieldEnabled true and meleeEnabled false, shield for melee enemies is TBD)
-	enum class BehaviorState { Patrol, Engage, Attack, RangedAttack, Shield };
+	// (Idle is only for enemies with canSeePlayerFromEverywhere true: they stand still instead of patrolling when there is no player to fight)
+	enum class BehaviorState { Idle, Patrol, Engage, Attack, RangedAttack, Shield };
 
 	// Allows the enemy to attack at close range if the player is in attack zone.
 	bool meleeEnabled = true;
@@ -147,6 +159,9 @@ public:
 	bool rangedEnabled = false;
 	// Allows the enemy to raise a shield when the player is in its shield zone. Only works if meleeEnabled is false for now.
 	bool shieldEnabled = false;
+	// The enemy always knows where the player is: it skips the detection check and never loses the player out of its engage zone.
+	// The attack, shield and ranged zones still work normally. It never patrols: with no living player, it stands where it is.
+	bool canSeePlayerFromEverywhere = false;
 	// If true, the shield raise animation plays before the shield is up. If false, the shield is up right away.
 	bool hasShieldRaiseAnimation = false;
 	// The time it takes for the enemy to start raising its shield after the player enters its shield zone.
@@ -154,16 +169,24 @@ public:
 	sf::Time shieldReactionTime = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
 	// The time the enemy keeps its shield up after the player leaves its shield zone.
 	sf::Time shieldLowerTime = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
-	// The time the enemy stays red after it gets hit.
-	sf::Time hitColorDuration = DEFAULT_ENEMY_HIT_COLOR_DURATION;
+	// The time the enemy flashes white after it gets hit.
+	sf::Time hitColorTime = DEFAULT_ENEMY_HIT_COLOR_DURATION;
 	// The position of enemy patrol zone's center. It's initialized to enemy's spawn position.
 	float patrolCenter;
 	// The radius of enemy patrol zone.
 	float patrolRadius = DEFAULT_ENEMY_PATROL_RADIUS;
 
-private:
+protected:
 	// mBehaviorState holds the behavior enemy tracks
 	BehaviorState mBehaviorState = BehaviorState::Patrol;
+
+	// The pointer to the player for enemy to track its movement.
+	const Player* mPlayer;
+
+	// The horizontal velocity the Jump action sets. Set it right before executing the action. Zero jumps in place.
+	float mJumpVelocityX = 0.f;
+
+private:
 
 	// The center of all zones enemy uses for its AI. It uses local coordinates.
 	sf::Vector2f mZoneOrigin;
@@ -182,15 +205,14 @@ private:
 	// enemy attacks player with projectiles.
 	sf::FloatRect mRangedZone = DEFAULT_ENEMY_RANGED_ZONE;
 
-	// The pointer to the player for enemy to track its movement.
-	const Player* mPlayer;
-
 	// Counts down while the player is in the shield zone. When it reaches zero, the enemy can shield.
 	sf::Time mShieldReactionTimer = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
 	// Counts down while the shield is up and the player is out of the shield zone. When it reaches zero, the enemy can lower its shield.
 	sf::Time mShieldLowerTimer = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
-	// Counts down while the enemy is red. The enemy's color is reset when it reaches zero.
+	// Counts down while the enemy flashes white. The enemy's color is reset when it reaches zero.
 	sf::Time mHitColorTimer = sf::Time::Zero;
+	// True if the enemy was attacking in the last tick.
+	bool mWasAttacking = false;
 	// True if the enemy was raising or holding its shield in the last tick. Used to reset the shield lower timer when the shield is lowered.
 	bool mWasShielding = false;
 };

@@ -48,6 +48,9 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::Fireball, "assets/textures/projectiles/fireball-sheet.png");
 	mTextureManager.load(TextureID::RobotBullet, "assets/textures/projectiles/robot-bullet.png");
 
+	mTextureManager.load(TextureID::DeathRayStart, "assets/textures/projectiles/death-ray-start.png");
+	mTextureManager.load(TextureID::DeathRay, "assets/textures/projectiles/death-ray.png");
+
 	// Textures loaded after this comment are temporary and will be changed.
 
 	mTextureManager.load(TextureID::MenuBackground, "assets/textures/temp/menu-background.png");

@@ -14,17 +14,9 @@ ProjectileComponent::ProjectileComponent(
 {
 }
 
-void ProjectileComponent::update(sf::Time dt)
-{
-	if (mCooldownTimer > sf::Time::Zero)
-	{
-		mCooldownTimer -= (dt < mCooldownTimer) ? dt : mCooldownTimer;
-	}
-}
-
 bool ProjectileComponent::canFire() const
 {
-	return data.texture && mCooldownTimer <= sf::Time::Zero;
+	return data.texture != nullptr;
 }
 
 void ProjectileComponent::fire(sf::Vector2f spawnOffset)
@@ -54,9 +46,9 @@ void ProjectileComponent::fire(sf::Vector2f spawnOffset)
 	sf::Vector2f spawnPos = mOwner.getWorldPosition() + scaledOffset;
 	projectile->setPosition(spawnPos);
 	projectile->setScale(data.scale);
+	projectile->setVolleyID(mOwner.getVolleyID());
 
 	mCurrentProjectile = std::move(projectile);
-	mCooldownTimer = data.fireCooldown;
 }
 
 Projectile::Ptr ProjectileComponent::takeCurrentProjectile()

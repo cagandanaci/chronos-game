@@ -119,19 +119,33 @@ public:
 	// Makes pawn take damage. Knocks back the pawn by replacing its speed with knockbackVelocity if it isn't a zero vector.
 	// causer is the node that physically hit the pawn (the attacking pawn or a projectile).
 	// While Shielded, a hit whose causer is in front of the pawn is blocked: no damage, a shorter hitstun and a weaker horizontal knockback.
-	virtual void takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockbackVelocity = sf::Vector2f());
+	// If shieldHurts is true, a blocked hit from a pawn also damages and knocks back that pawn. Blocked projectiles hurt no one.
+	virtual void takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity = sf::Vector2f());
 
 	// Returns true if the causer is on the side the pawn is facing.
 	bool isInFront(const SceneNode& causer) const;
 
-	// Returns true if attack cooldown is zero.
-	bool canAttack() const;
+	// Returns true if the attack cooldown is zero and the pawn isn't already attacking.
+	// Override it to add conditions, and call the base version in the override.
+	virtual bool canAttack() const;
 
 	// Sets cooldown timer to cooldown duration.
 	void resetAttackCooldown();
 
+	// Returns true if there is a projectile texture, the fire cooldown is zero and the pawn isn't already firing.
+	// Override it to add conditions, and call the base version in the override.
+	virtual bool canFire() const;
+
 	// Returns the current fire variant, from 1 to fireVariation. 0 before the first shot.
 	int getFireVariant() const;
+
+	// Returns the ID of the current volley: every projectile fired in one fire clip shares it. 0 before the first shot.
+	unsigned int getVolleyID() const;
+
+	// The volley whose projectile last hurt the pawn. 0 if the last hurt wasn't from a projectile.
+	// While Hurt, only projectiles of this volley hit the pawn; the rest fly through it.
+	unsigned int getHurtVolley() const;
+	void setHurtVolley(unsigned int volleyID);
 
 protected:
 	// Should be called when pawn starts attacking.
@@ -224,18 +238,24 @@ private:
 
 public:
 	// The time it takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
-	sf::Time hitstunDuration = sf::Time::Zero;
+	sf::Time hitstun = sf::Time::Zero;
 	// The time it must pass before the pawn can attack again.
 	sf::Time attackCooldown = sf::Time::Zero;
+	// The time it must pass after a fire animation finishes before the pawn can fire again.
+	sf::Time fireCooldown = DEFAULT_PAWN_FIRE_COOLDOWN;
 	// The pawn's maximum health.
 	float maxHealth;
 	// Multiplies the base damage when the pawn hits another pawn. Zero means no damage.
 	float damageMultiplier = 1.f;
+	// The damage the pawn deals by touching another pawn, instead of its base damage. Also multiplied by damageMultiplier.
+	float contactDamage = DEFAULT_PAWN_CONTACT_DAMAGE;
 	// The velocity that the pawn sets other pawns' velocity as on hit, given for a right-facing pawn.
 	// Its x is flipped automatically when the pawn faces left.
 	sf::Vector2f knockbackVelocity = {};
 	// Disables entity from taking damage.
 	bool invincible = false;
+	// If true, a pawn whose hit this pawn blocks with its shield takes this pawn's damage and knockback.
+	bool shieldHurts = false;
 	// Number of attacks pawn can do.
 	int attackVariation = 1;
 	// Number of types of firing pawn can fire.
@@ -266,10 +286,12 @@ protected:
 	// It is cleared automatically by pawn when an animation is finished.
 	std::vector<unsigned int> mHitListPerSwing;
 	
-	// The frame where the projectile is spawned.
-	int mFireFrame = -1;
+	// The frames where a projectile is spawned, in ascending order. Each fire frame spawns one projectile.
+	std::vector<int> mFireFrames;
 	// The spawn offset of the projectile in frame pixels, given for a right-facing pawn. It is scaled with the pawn.
 	sf::Vector2f mFireOffset = DEFAULT_PROJECTILE_OFFSET;
+	// True for one animation update after an unblocked hit. Pass it to playAnimation for the Hurt clip, so a new hit restarts the clip.
+	bool mRestartHurtAnimation = false;
 
 private:
 	// Stores the executed action in the last game tick.
@@ -284,11 +306,15 @@ private:
 	sf::Time mActionTimer = sf::Time::Zero;
 	// The timer that counts down attack cooldown.
 	sf::Time mCooldownTimer = sf::Time::Zero;
+	// The timer that counts down contact damage cooldown. Separate from the attack cooldown.
+	sf::Time mContactCooldownTimer = sf::Time::Zero;
+	// True if the pawn was attacking in the last tick. Used to start the attack cooldown when the pawn leaves Attacking.
+	bool mWasAttacking = false;
+	// The timer that counts down fire cooldown. Starts when a fire animation finishes.
+	sf::Time mFireCooldownTimer = sf::Time::Zero;
 	// Map that stores every action while assigning a key to it.
 	std::unordered_map<ActionID, Action> mActions;
 
-	// True if the current clip fired a shot.
-	bool mFiredInThisClip = false;
 	// True if the current attack hit a shielded pawn from the front. Stops the attack slide until the clip finishes.
 	bool mSlideBlocked = false;
 	// True if the pawn is being pushed into a wall in this tick.
@@ -297,6 +323,14 @@ private:
 	int mCurrentAttackVariant = 0;
 	// The fire variant currently being executed if firing.
 	int mCurrentFireVariant = 0;
+	// The fire frame that last spawned a projectile in the current clip. -1 if none.
+	int mLastFiredFrame = -1;
+	// The ID of the current volley. Set when a fire clip starts.
+	unsigned int mVolleyID = 0;
+	// The volley whose projectile last hurt the pawn. 0 if the last hurt wasn't from a projectile.
+	unsigned int mHurtVolley = 0;
+	// The next volley ID, shared by every pawn so that no two volleys get the same ID. 0 is never used.
+	static inline unsigned int sNextVolleyID = 1;
 };
 
 // AnimIDs that can be used are: Idle, Running, Attack1, Attack2, Attack3

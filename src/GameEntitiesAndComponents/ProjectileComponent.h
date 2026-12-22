@@ -16,19 +16,17 @@ struct ProjectileData
 		sf::FloatRect hitbox = { {}, {} },
 		sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE,
 		sf::Vector2f scale = DEFAULT_PROJECTILE_SCALE,
-		sf::Time fireCooldown = DEFAULT_PROJECTILE_FIRE_COOLDOWN,
 		float speed = DEFAULT_PROJECTILE_SPEED,
 		float damage = DEFAULT_PROJECTILE_DAMAGE,
 		AnimationClip flyClip = DEFAULT_PROJECTILE_FLY_CLIP,
 		AnimationClip collideClip = DEFAULT_PROJECTILE_COLLISION_CLIP
-	) : texture(texture), hitbox(hitbox), frameSize(frameSize), scale(scale), fireCooldown(fireCooldown), speed(speed), damage(damage), flyClip(flyClip), collideClip(collideClip)
+	) : texture(texture), hitbox(hitbox), frameSize(frameSize), scale(scale), speed(speed), damage(damage), flyClip(flyClip), collideClip(collideClip)
 	{}
 
 	const sf::Texture* texture = nullptr;
 	sf::FloatRect hitbox;
 	sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE;
 	sf::Vector2f scale = DEFAULT_PROJECTILE_SCALE;
-	sf::Time fireCooldown = DEFAULT_PROJECTILE_FIRE_COOLDOWN;
 	float speed = DEFAULT_PROJECTILE_SPEED;
 	float damage = DEFAULT_PROJECTILE_DAMAGE;
 	AnimationClip flyClip = DEFAULT_PROJECTILE_FLY_CLIP;
@@ -49,9 +47,7 @@ public:
 		ProjectileData data
 	);
 
-	void update(sf::Time dt);
-	
-	// Returns false while on cooldown, or if there is no projectile texture.
+	// Returns false if there is no projectile texture. The fire cooldown is the pawn's (Pawn::canFire).
 	bool canFire() const;
 
 	// Creates a Projectile at the owner's world position.
@@ -71,6 +67,4 @@ public:
 private:
 	const Pawn& mOwner;
 	Projectile::Ptr mCurrentProjectile;
-
-	sf::Time mCooldownTimer = sf::Time::Zero;
 };

@@ -55,6 +55,11 @@ bool Pawn::canAttack() const
 	return mCooldownTimer == sf::Time::Zero && mActionState != ActionState::Attacking;
 }
 
+bool Pawn::canFire() const
+{
+	return projectileComp.canFire() && mFireCooldownTimer == sf::Time::Zero && mActionState != ActionState::Firing;
+}
+
 void Pawn::resetAttackCooldown()
 {
 	mCooldownTimer = attackCooldown;
@@ -78,11 +83,27 @@ int Pawn::getAttackVariant() const
 void Pawn::onFireStart()
 {
 	mCurrentFireVariant = randomInt(1, fireVariation);
+	mVolleyID = sNextVolleyID++;
 }
 
 int Pawn::getFireVariant() const
 {
 	return mCurrentFireVariant;
+}
+
+unsigned int Pawn::getVolleyID() const
+{
+	return mVolleyID;
+}
+
+unsigned int Pawn::getHurtVolley() const
+{
+	return mHurtVolley;
+}
+
+void Pawn::setHurtVolley(unsigned int volleyID)
+{
+	mHurtVolley = volleyID;
 }
 
 sf::FloatRect Pawn::getDamagebox() const
@@ -118,7 +139,7 @@ bool Pawn::isInFront(const SceneNode& causer) const
 	return (causer.getWorldPosition().x - getWorldPosition().x) * getFacingDirection() >= 0.f;
 }
 
-void Pawn::takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockbackVelocity)
+void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity)
 {
 	assert(damage >= 0 && "Damage can't be negative");
 
@@ -131,7 +152,15 @@ void Pawn::takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockb
 		if (knockbackVelocity != sf::Vector2f())
 			velocity = knockbackVelocity * BLOCKED_HIT_KNOCKBACK_MULTIPLIER;
 
-		mActionTimer = hitstunDuration * BLOCKED_HIT_HITSTUN_MULTIPLIER;
+		mActionTimer = hitstun * BLOCKED_HIT_HITSTUN_MULTIPLIER;
+
+		// A hurting shield damages the pawn that hit it. The attacker is in front, so the knockback goes the way this pawn faces.
+		if (shieldHurts)
+		{
+			if (auto* attacker = dynamic_cast<Pawn*>(&causer))
+				attacker->takeDamage(mDamage * damageMultiplier, *this, { this->knockbackVelocity.x * getFacingDirection(), this->knockbackVelocity.y });
+		}
+
 		return;
 	}
 
@@ -139,7 +168,10 @@ void Pawn::takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockb
 		velocity = knockbackVelocity;
 	
 	mActionState = ActionState::Hurt;
-	mActionTimer = hitstunDuration;
+	mActionTimer = hitstun;
+	mRestartHurtAnimation = true;
+	// A projectile sets its volley right after this call. Any other hurt lets every projectile through.
+	mHurtVolley = 0;
 
 	// Divide damage by resistance.
 	damage /= mResistance;
@@ -175,14 +207,20 @@ void Pawn::onHit(Pawn& other, bool isDamageboxHit)
 	}
 	else
 	{
-		if (mCooldownTimer != sf::Time::Zero)
+		if (getType() == PawnType::Enemy && mActionState == ActionState::Jumping)
 			return;
 
-		mCooldownTimer = mContactCooldown;
+		if (mContactCooldownTimer != sf::Time::Zero)
+			return;
+
+		mContactCooldownTimer = mContactCooldown;
 	}
 
+	// A damagebox hit deals the base damage, a contact hit deals the contact damage.
+	const float damage = isDamageboxHit ? mDamage : contactDamage;
+
 	// knockbackVelocity is set for a right-facing pawn, so its x is flipped when facing left.
-	other.takeDamage(mDamage * damageMultiplier, *this, { knockbackVelocity.x * getFacingDirection(), knockbackVelocity.y });
+	other.takeDamage(damage * damageMultiplier, *this, { knockbackVelocity.x * getFacingDirection(), knockbackVelocity.y });
 	mHitListPerSwing.push_back(other.getID());
 }
 
@@ -237,20 +275,26 @@ void Pawn::updateCurrent(sf::Time dt)
 
 	Entity::updateCurrent(dt);
 
-	// Projectile spawning.
-	if (mActionState == ActionState::Firing && getCurrentFrameIndex() == mFireFrame && !mFiredInThisClip)
+	// updateAnimations has run inside Entity::updateCurrent, so the Hurt clip has already been restarted.
+	mRestartHurtAnimation = false;
+
+	// Projectile spawning. Each fire frame spawns once, even though it lasts several ticks.
+	const int frame = getCurrentFrameIndex();
+	if (mActionState == ActionState::Firing && frame != mLastFiredFrame
+		&& std::find(mFireFrames.begin(), mFireFrames.end(), frame) != mFireFrames.end())
 	{
 		projectileComp.fire(mFireOffset);
-		mFiredInThisClip = true;
+		mLastFiredFrame = frame;
 	}
-
-	projectileComp.update(dt);
 
 	// If an animation is finished:
 	if (isAnimationFinished())
 	{
+		// The pawn can't fire right after an attack either.
 		if (mActionState == ActionState::Attacking)
-			resetAttackCooldown();
+			mFireCooldownTimer = fireCooldown;
+		else if (mActionState == ActionState::Firing)
+			mFireCooldownTimer = fireCooldown;
 
 		resetClipFlags();
 	}
@@ -296,13 +340,30 @@ void Pawn::updateTimers(sf::Time dt)
 	// Attack cooldown timer.
 	if (mCooldownTimer > sf::Time::Zero)
 		mCooldownTimer -= (dt < mCooldownTimer) ? dt : mCooldownTimer;
+
+	// The attack cooldown starts whenever the pawn leaves Attacking: a finished attack, or one cut off by a jump, a hit or death.
+	// At this point mActionState still holds the last tick's final state.
+	const bool isAttacking = mActionState == ActionState::Attacking;
+	if (mWasAttacking && !isAttacking)
+		resetAttackCooldown();
+	mWasAttacking = isAttacking;
+
+	// Contact damage cooldown timer.
+	if (mContactCooldownTimer > sf::Time::Zero)
+		mContactCooldownTimer -= (dt < mContactCooldownTimer) ? dt : mContactCooldownTimer;
+
+	// Fire cooldown timer. Paused while attacking, hurt or shielding.
+	const bool firePaused = mActionState == ActionState::Attacking || mActionState == ActionState::Hurt
+		|| mActionState == ActionState::RaisingShield || mActionState == ActionState::Shielded;
+	if (!firePaused && mFireCooldownTimer > sf::Time::Zero)
+		mFireCooldownTimer -= (dt < mFireCooldownTimer) ? dt : mFireCooldownTimer;
 }
 
 void Pawn::resetClipFlags()
 {
-	mFireFrame = -1;
+	mFireFrames.clear();
+	mLastFiredFrame = -1;
 	mHitListPerSwing.clear();
-	mFiredInThisClip = false;
 	mSlideBlocked = false;
 }
 
@@ -360,7 +421,7 @@ TestEntity::TestEntity(const sf::Texture& texture)
 	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, {}, DEFAULT_STRING.data())
 {
 	collisionGroup = CollisionGroup::Player;
-	hitstunDuration = PLAYER_HITSTUN_DURATION;
+	hitstun = PLAYER_HITSTUN_DURATION;
 
 	knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY;
 	attackSlideAcceleration = PLAYER_ATTACK_SLIDE_ACCELERATION;
@@ -370,7 +431,7 @@ TestEntity::TestEntity(const sf::Texture& texture)
 	addAnimationClip(TestAnimID::Attack1, AnimationClip(8, 7, sf::seconds(0.065f), false));
 	addAnimationClip(TestAnimID::Attack2, AnimationClip(9, 8, sf::seconds(0.065f), false));
 	addAnimationClip(TestAnimID::Attack3, AnimationClip(10, 9, sf::seconds(0.065f), false));
-	addAnimationClip(TestAnimID::Hurt, AnimationClip(11, 3, hitstunDuration / 3.f, false));
+	addAnimationClip(TestAnimID::Hurt, AnimationClip(11, 3, hitstun / 3.f, false));
 	addAnimationClip(TestAnimID::Dead, AnimationClip(12, 13, sf::seconds(0.1f), false));
 
 	addAction(ActionID::MoveLeft, [this]()
@@ -481,7 +542,7 @@ void TestEntity::updateAnimations()
 	}
 
 	if (mActionState == ActionState::Hurt)
-		playAnimation(TestAnimID::Hurt);
+		playAnimation(TestAnimID::Hurt, mRestartHurtAnimation);
 
 	if (mActionState == ActionState::Dead)
 		playAnimation(TestAnimID::Dead);

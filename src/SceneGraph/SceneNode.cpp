@@ -97,18 +97,32 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	if (otherGroup == CollisionGroup::DetectionZone)
 		return collisionGroup == CollisionGroup::Player ? CollisionType::Overlap : CollisionType::NoCollision;
 
-	// Projectile-Upgrade
-	if (collisionGroup == CollisionGroup::Projectile && otherGroup == CollisionGroup::Upgrade)
+	auto isProjectile = [](CollisionGroup group) {
+		return group == CollisionGroup::PlayerProjectile || group == CollisionGroup::EnemyProjectile;
+	};
+
+	// Projectile-Shooter's faction
+	if (collisionGroup == CollisionGroup::PlayerProjectile && otherGroup == CollisionGroup::Player)
 		return CollisionType::NoCollision;
-	if (collisionGroup == CollisionGroup::Upgrade && otherGroup == CollisionGroup::Projectile)
+	if (collisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::PlayerProjectile)
+		return CollisionType::NoCollision;
+	if (collisionGroup == CollisionGroup::EnemyProjectile && otherGroup == CollisionGroup::Enemy)
+		return CollisionType::NoCollision;
+	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::EnemyProjectile)
+		return CollisionType::NoCollision;
+
+	// Projectile-Upgrade
+	if (isProjectile(collisionGroup) && otherGroup == CollisionGroup::Upgrade)
+		return CollisionType::NoCollision;
+	if (collisionGroup == CollisionGroup::Upgrade && isProjectile(otherGroup))
 		return CollisionType::NoCollision;
 
 	// Projectile-Projectile
-	if (collisionGroup == CollisionGroup::Projectile && otherGroup == CollisionGroup::Projectile)
+	if (isProjectile(collisionGroup) && isProjectile(otherGroup))
 		return CollisionType::NoCollision;
 
 	// Projectile Rest
-	if (collisionGroup == CollisionGroup::Projectile || otherGroup == CollisionGroup::Projectile)
+	if (isProjectile(collisionGroup) || isProjectile(otherGroup))
 		return CollisionType::Overlap;
 
 	// Default

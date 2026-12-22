@@ -12,7 +12,7 @@ Knight::Knight(
 
 	addAnimationClip(AnimID::Walk, AnimationClip(0, 8, sf::seconds(0.1f)), true);
 	addAnimationClip(AnimID::Attack, AnimationClip(1, 6, sf::seconds(0.15f), false));
-	addAnimationClip(AnimID::Hurt, AnimationClip(2, 2, hitstunDuration / 2.f, false));
+	addAnimationClip(AnimID::Hurt, AnimationClip(2, 2, hitstun / 2.f, false));
 	addAnimationClip(AnimID::Dead, AnimationClip(3, 6, sf::seconds(0.2f), false));
 	addAnimationClip(AnimID::Idle, AnimationClip(4, 4, sf::seconds(0.15f)));
 	addAnimationClip(AnimID::ShieldUp, AnimationClip(5, 5, sf::seconds(0.1f)));
@@ -43,7 +43,7 @@ void Knight::updateAnimations()
 
 		break;
 	case ActionState::Hurt:
-		playAnimation(AnimID::Hurt);
+		playAnimation(AnimID::Hurt, mRestartHurtAnimation);
 
 		break;
 	case ActionState::Dead:

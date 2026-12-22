@@ -6,6 +6,31 @@
 
 namespace
 {
+	// Draws every visible pixel of the texture in white, keeping its transparency.
+	constexpr std::string_view HIT_FLASH_SHADER = R"(
+		uniform sampler2D texture;
+
+		void main()
+		{
+			vec4 pixel = texture2D(texture, gl_TexCoord[0].xy);
+			gl_FragColor = vec4(1.0, 1.0, 1.0, pixel.a * gl_Color.a);
+		}
+	)";
+
+	// Returns the hit flash shader, loaded on the first call. Returns nullptr if shaders aren't available.
+	const sf::Shader* getHitFlashShader()
+	{
+		static sf::Shader shader;
+		static const bool loaded = [] {
+			if (!sf::Shader::isAvailable() || !shader.loadFromMemory(HIT_FLASH_SHADER, sf::Shader::Type::Fragment))
+				return false;
+			shader.setUniform("texture", sf::Shader::CurrentTexture);
+			return true;
+		}();
+
+		return loaded ? &shader : nullptr;
+	}
+
 	void centerRectOn(sf::FloatRect& rect, sf::Vector2f center)
 	{
 		rect.position.x = center.x - rect.size.x / 2.f;
@@ -26,7 +51,7 @@ Enemy::Enemy(
 	mPlayer(player), mZoneOrigin(zoneOrigin)
 {
 	collisionGroup = CollisionGroup::Enemy;
-	hitstunDuration = DEFAULT_ENEMY_HITSTUN_DURATION;
+	hitstun = DEFAULT_ENEMY_HITSTUN_DURATION;
 	attackCooldown = DEFAULT_ENEMY_ATTACK_COOLDOWN;
 	properties.maxMovementSpeed = DEFAULT_ENEMY_MOVEMENT_SPEED;
 	knockbackVelocity = DEFAULT_ENEMY_KNOCKBACK_VELOCITY;
@@ -62,6 +87,25 @@ Enemy::Enemy(
 			velocity.x = 0;
 		}
 	);
+	// The jump sets the velocity once. The enemy does nothing else until it lands.
+	addAction(ActionID::Jump, [this]() {
+			if (!isGrounded())
+				return;
+
+#ifdef _DEBUG
+
+			if (mJumpVelocityX == 0.f)
+				DEBUG_LOG_ONCE("The x jump velocity is zero.");
+
+#endif // _DEBUG
+
+			mActionState = ActionState::Jumping;
+			velocity.y = -properties.jumpingSpeed;
+			velocity.x = mJumpVelocityX;
+			// After a jump, the enemy waits the full shield reaction time before it can raise its shield again.
+			mShieldReactionTimer = shieldReactionTime;
+		}
+	);
 }
 
 void Enemy::beginPlayCurrent()
@@ -90,16 +134,21 @@ void Enemy::onCollision(SceneNode& other, CollisionSide side)
 	}
 }
 
-void Enemy::takeDamage(float damage, const SceneNode& causer, sf::Vector2f knockbackVelocity)
+void Enemy::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity)
 {
 	Pawn::takeDamage(damage, causer, knockbackVelocity);
 
-	// Only a hit that got through turns the enemy red, not a blocked hit or one taken while invincible.
+	// Only a hit that got through makes the enemy flash white, not a blocked hit or one taken while invincible.
 	if (mActionState == ActionState::Hurt || mActionState == ActionState::Dead)
-	{
-		setColor(sf::Color::Red);
-		mHitColorTimer = hitColorDuration;
-	}
+		mHitColorTimer = hitColorTime;
+}
+
+void Enemy::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
+{
+	if (mHitColorTimer > sf::Time::Zero)
+		states.shader = getHitFlashShader();
+
+	Pawn::drawCurrent(target, states);
 }
 
 Enemy::BehaviorState Enemy::getBehavior() const
@@ -209,8 +258,18 @@ bool Enemy::isPlayerInZone(sf::FloatRect zone) const
 	return mPlayer->getCollisionBounds().findIntersection(getZoneInWorld(zone)).has_value();
 }
 
+bool Enemy::isPlayerTracked() const
+{
+	return canSeePlayerFromEverywhere || isPlayerInZone(mEngageZone);
+}
+
 void Enemy::updateCurrent(sf::Time dt)
 {
+	// The jump ends when the enemy is back on the ground. Checked before the update, where the grounded state is from the last collision check.
+	// The velocity check skips the takeoff tick, where the enemy is still grounded but already moving up.
+	if (mActionState == ActionState::Jumping && isGrounded() && velocity.y >= 0.f)
+		mActionState = ActionState::Idle;
+
 	Pawn::updateCurrent(dt);
 		
 #ifdef _DEBUG
@@ -231,14 +290,15 @@ bool Enemy::shouldEnterShield() const
 		&& mShieldReactionTimer == sf::Time::Zero
 		&& mPlayer->getActionState() == ActionState::Attacking
 		&& isPlayerInZone(mShieldZone)
-		&& (mActionState != ActionState::Attacking && !(mActionState == ActionState::Firing && getCurrentFrameIndex() >= mFireFrame));
+		&& (mActionState != ActionState::Attacking && !(mActionState == ActionState::Firing && (mFireFrames.empty() || getCurrentFrameIndex() >= mFireFrames.front())));
 }
 
 bool Enemy::shouldBypassToShield() const
 {
 	return shieldEnabled
-		&& mActionState == ActionState::Attacking
+		&& !hasShieldRaiseAnimation
 		&& mShieldReactionTimer == sf::Time::Zero
+		&& mActionState == ActionState::Attacking
 		&& mPlayer->getActionState() == ActionState::Attacking
 		&& getCurrentFrameIndex() < mDamageFrames.front();
 }
@@ -278,8 +338,8 @@ void Enemy::updateTimers(sf::Time dt)
 	if (mBehaviorState == BehaviorState::Patrol)
 		mShieldReactionTimer = shieldReactionTime;
 
-	// The shield reaction timer counts down while the player is in the shield zone.
-	if (shieldEnabled && mShieldReactionTimer > sf::Time::Zero && isPlayerInZone(mShieldZone))
+	// The shield reaction timer counts down while the player is in the shield zone, but not while jumping.
+	if (shieldEnabled && mShieldReactionTimer > sf::Time::Zero && isPlayerInZone(mShieldZone) && mActionState != ActionState::Jumping)
 		mShieldReactionTimer -= (dt < mShieldReactionTimer) ? dt : mShieldReactionTimer;
 
 	// The shield lower timer counts down while the shield is up and the player is out of the shield zone.
@@ -308,12 +368,13 @@ void Enemy::updateBehavior()
 
 	if (!mPlayer || mPlayer->getActionState() == ActionState::Dead)
 	{
-		mBehaviorState = BehaviorState::Patrol;
+		mBehaviorState = canSeePlayerFromEverywhere ? BehaviorState::Idle : BehaviorState::Patrol;
 		return;
 	}
 
 	switch (mBehaviorState)
 	{
+	case BehaviorState::Idle:
 	case BehaviorState::Patrol:
 		if (isPlayerInZone(mAttackZone) && meleeEnabled)
 			mBehaviorState = BehaviorState::Attack;
@@ -321,9 +382,9 @@ void Enemy::updateBehavior()
 		else if (shouldEnterShield())
 			mBehaviorState = BehaviorState::Shield;
 
-		else if (isPlayerInSight(mDetectionZone))
+		else if (canSeePlayerFromEverywhere || isPlayerInSight(mDetectionZone))
 		{
-			if (rangedEnabled)
+			if (rangedEnabled && isPlayerInZone(mRangedZone))
 				mBehaviorState = BehaviorState::RangedAttack;
 			else
 				mBehaviorState = BehaviorState::Engage;
@@ -331,7 +392,7 @@ void Enemy::updateBehavior()
 
 		break;
 	case BehaviorState::Engage:
-		if (!isPlayerInZone(mEngageZone))
+		if (!isPlayerTracked())
 			mBehaviorState = BehaviorState::Patrol;
 
 		else if (isPlayerInZone(mAttackZone) && meleeEnabled)
@@ -347,7 +408,7 @@ void Enemy::updateBehavior()
 	case BehaviorState::Attack:
 		if (!isPlayerInZone(mAttackZone))
 		{
-			if (isPlayerInZone(mEngageZone))
+			if (isPlayerTracked())
 			{
 				if (isPlayerInSight(mRangedZone) && rangedEnabled)
 					mBehaviorState = BehaviorState::RangedAttack;
@@ -368,7 +429,7 @@ void Enemy::updateBehavior()
 
 		else if (!isPlayerInZone(mRangedZone))
 		{
-			if (isPlayerInZone(mEngageZone))
+			if (isPlayerTracked())
 				mBehaviorState = BehaviorState::Engage;
 			else
 				mBehaviorState = BehaviorState::Patrol;
@@ -381,7 +442,7 @@ void Enemy::updateBehavior()
 		{
 			if (isPlayerInZone(mRangedZone) && rangedEnabled)
 				mBehaviorState = BehaviorState::RangedAttack;
-			else if (isPlayerInZone(mEngageZone))
+			else if (isPlayerTracked())
 				mBehaviorState = BehaviorState::Engage;
 			else
 				mBehaviorState = BehaviorState::Patrol;
@@ -396,11 +457,18 @@ void Enemy::updateBehavior()
 
 void Enemy::handleActions()
 {
+	// The enemy does nothing while jumping: no behavior update and no actions until it lands.
+	if (mActionState == ActionState::Jumping)
+		return;
+
 	// The behavior only updates when actions can be handled, so it doesn't change during hitstun.
 	updateBehavior();
 
 	switch (mBehaviorState)
 	{
+	case BehaviorState::Idle:
+		// Stands where it is.
+		break;
 	case BehaviorState::Patrol:
 	{	const float distance = patrolCenter - getPosition().x;
 		if (!isInPatrolZone() && getFacingDirection() * distance < 0)
@@ -425,7 +493,7 @@ void Enemy::handleActions()
 	case BehaviorState::RangedAttack:
 		setFacingDirection(mPlayer->getPosition().x - getPosition().x);
 
-		if (projectileComp.canFire() && mActionState != ActionState::Firing)
+		if (canFire())
 			executeAction(ActionID::Fire);
 
 		break;

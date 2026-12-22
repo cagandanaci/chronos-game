@@ -106,5 +106,12 @@ Index-3 : ShieldRaise, 7 frames
 Index-4 : Shoot2, 7 frames (projectile spawn frame = 3, spawn offset = -13,5)
 Index-5 : Hurt, 5 frames
 Index-6 : Dead, 10 frames
-Index-7 : DeathRay, 5 frames (TBD)
+Index-7 : DeathRay, 5 frames (used for boss robot)
 Index-8 : ShieldUp, 3 frames
+
+DEATH RAY:
+
+top left position = 66, 27
+damagebox:
+ pos = 102, 44
+ size = x should be practically infinite, y is 31

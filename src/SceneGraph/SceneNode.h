@@ -26,7 +26,7 @@ class SceneNode : public sf::Transformable, public sf::Drawable
 {
 public:
 	using Ptr = std::unique_ptr<SceneNode>;
-	enum class CollisionGroup { Player, Enemy, WorldStatic, Projectile, Platform, Upgrade, Animation, DetectionZone, DefaultNode };
+	enum class CollisionGroup { Player, Enemy, WorldStatic, PlayerProjectile, EnemyProjectile, Platform, Upgrade, Animation, DetectionZone, DefaultNode };
 	enum class CollisionType { NoCollision, Block, Overlap };
 
 	explicit SceneNode(const std::string& name = DEFAULT_STRING.data());
@@ -53,22 +53,18 @@ public:
 	// Returns the collision type of the group of this node and the other node's group entered as the argument.
 	// * Collision with DefaultNodes and Animations are NoCollision.
 	// * Collision between Player-Enemy is Overlap.
-	// * Collision between Enemy-Enemy is Overlap.
-	// * Collision with Projectiles are Overlap.
+	// * Collision between Enemy-Enemy is NoCollision.
 	// * Collision between Player-Upgrade is Overlap.
 	// * Collision between Enemy-Upgrade is NoCollision.
 	// * Collision between Player-DetectionZone is Overlap, DetectionZone with anything else is NoCollision.
+	// * Collision between PlayerProjectile-Player and EnemyProjectile-Enemy is NoCollision.
+	// * Collision between two projectiles, and between a projectile and an Upgrade, is NoCollision.
+	// * Collision of a projectile with anything else is Overlap.
 	// Everything else is Block.
 	virtual CollisionType getCollisionTypeWith(CollisionGroup otherGroup) const;
 
 	// Returns the collision type of the group of this node and the other node's group, the other node entered as the argument.
-	// * Collision with DefaultNodes are NoCollision.
-	// * Collision between Player-Enemy is Overlap.
-	// * Collision between Enemy-Enemy is Overlap.
-	// * Collision with Projectiles are Overlap.
-	// * Collision between Player-Upgrade is Overlap.
-	// * Collision between Enemy-Upgrade is NoCollision.
-	// Everything else is Block.
+	// Same rules as getCollisionTypeWith(CollisionGroup).
 	virtual CollisionType getCollisionTypeWith(const SceneNode& otherNode) const;
 
 	// Function called when scene node collides with another collidable node. 

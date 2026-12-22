@@ -22,7 +22,7 @@ Projectile::Projectile(
 	assert(flyClip.isLooping && "Projectile's fly clip must loop.");
 	assert(!collisionClip.isLooping && "Projectile's collision clip must not loop.");
 
-	collisionGroup = CollisionGroup::Projectile;
+	collisionGroup = (ownerType == OwnerType::Player) ? CollisionGroup::PlayerProjectile : CollisionGroup::EnemyProjectile;
 
 	properties.gravityEnabled = false;
 	properties.runningEnabled = false;
@@ -47,6 +47,10 @@ void Projectile::onCollision(SceneNode& other, CollisionSide side)
 {
 	Entity::onCollision(other, side);
 
+	// A projectile that already hit something only plays its collision animation.
+	if (mCollided)
+		return;
+
 	// Ignore collision with pawns of the same faction as the shooter
 	if (auto* pawn = dynamic_cast<Pawn*>(&other))
 	{
@@ -55,7 +59,12 @@ void Projectile::onCollision(SceneNode& other, CollisionSide side)
 		if (sameFaction)
 			return;
 
+		// A pawn in hitstun lets projectiles fly through it, unless they are of the volley that hurt it.
+		if (pawn->getActionState() == Pawn::ActionState::Hurt && pawn->getHurtVolley() != mVolleyID)
+			return;
+
 		pawn->takeDamage(mDamage, *this);
+		pawn->setHurtVolley(mVolleyID);
 	}
 
 	if (mHasCollisionAnimation)
@@ -98,6 +107,16 @@ float Projectile::getDamage() const
 Projectile::OwnerType Projectile::getOwnerType() const
 {
 	return mOwnerType;
+}
+
+unsigned int Projectile::getVolleyID() const
+{
+	return mVolleyID;
+}
+
+void Projectile::setVolleyID(unsigned int volleyID)
+{
+	mVolleyID = volleyID;
 }
 
 void Projectile::updateAnimations()
