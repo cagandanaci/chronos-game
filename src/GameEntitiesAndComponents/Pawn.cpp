@@ -341,10 +341,11 @@ void Pawn::updateTimers(sf::Time dt)
 	if (mCooldownTimer > sf::Time::Zero)
 		mCooldownTimer -= (dt < mCooldownTimer) ? dt : mCooldownTimer;
 
-	// The attack cooldown starts whenever the pawn leaves Attacking: a finished attack, or one cut off by a jump, a hit or death.
+	// The attack cooldown starts whenever the pawn leaves Attacking: a finished attack, or one cut off by a jump or death.
+	// An attack interrupted by a hit doesn't start it.
 	// At this point mActionState still holds the last tick's final state.
 	const bool isAttacking = mActionState == ActionState::Attacking;
-	if (mWasAttacking && !isAttacking)
+	if (mWasAttacking && !isAttacking && mActionState != ActionState::Hurt)
 		resetAttackCooldown();
 	mWasAttacking = isAttacking;
 

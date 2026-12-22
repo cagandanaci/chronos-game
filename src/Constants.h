@@ -51,6 +51,8 @@ inline constexpr unsigned WINDOW_HEIGHT			= 600;
 
 // The period of one fade in and out for blinking text.
 inline constexpr float FADE_PERIOD = 2.f;
+// The time between the player's death and the "you died" screen.
+inline constexpr sf::Time YOU_DIED_SCREEN_DELAY = sf::seconds(1.f);
 // Offset for the bar at 1:1 scale; if the bar is scaled up, the offset is scaled up automatically.
 inline constexpr sf::Vector2f DEFAULT_HEALTH_BAR_OFFSET = { 3.f, 3.f };		 
 

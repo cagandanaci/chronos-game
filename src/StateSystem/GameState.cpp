@@ -25,17 +25,16 @@ GameState::GameState(StateStack& stack, Context context)
 
 bool GameState::processEvents(const sf::Event& event)
 {
-	if (event.is<sf::Event::FocusLost>())
+	if (event.is<sf::Event::FocusLost>() && mWorld.isPlayerAlive())
 		requestStackPush(StateID::Pause);
 
 	else if (const auto keyPressed = event.getIf<sf::Event::KeyPressed>())
 	{
-		if (keyPressed->scancode == sf::Keyboard::Scan::Escape)
+		if (keyPressed->scancode == sf::Keyboard::Scan::Escape && mWorld.isPlayerAlive())
 		{
 			requestStackPush(StateID::Pause);
 		}
 	}
-
 
 	mWorld.processEvents(event);
 	return false;
@@ -45,6 +44,17 @@ bool GameState::update(sf::Time dt)
 {
 	mWorld.update(dt);
 	mGUI_Container.update(dt);
+
+	if (mWorld.isPlayerDeathFinished() && !mYouDiedPushed)
+	{
+		mDeathTimer += dt;
+		if (mDeathTimer >= YOU_DIED_SCREEN_DELAY)
+		{
+			requestStackPush(StateID::YouDied);
+			mYouDiedPushed = true;
+		}
+	}
+
 	return false;
 }
 

@@ -9,6 +9,7 @@ class GameState : public State
 {
 public:
 	GameState(StateStack& stack, Context context);
+	virtual ~GameState() = default;
 
 	virtual bool processEvents(const sf::Event& event) override;
 	virtual bool update(sf::Time dt) override;
@@ -17,4 +18,9 @@ public:
 private:
 	GUI::Container mGUI_Container;
 	World mWorld;
+
+	// Counts the time since the player died. The "you died" screen is pushed once it reaches YOU_DIED_SCREEN_DELAY.
+	sf::Time mDeathTimer = sf::Time::Zero;
+	// True once the "you died" screen is pushed, so it's only pushed once.
+	bool mYouDiedPushed = false;
 };

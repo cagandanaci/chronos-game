@@ -8,6 +8,7 @@ class MenuState : public State
 {
 public:
 	MenuState(StateStack& stack, Context context);
+	virtual ~MenuState() = default;
 
 	virtual bool processEvents(const sf::Event& event) override;
 	virtual bool update(sf::Time dt) override;

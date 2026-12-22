@@ -25,6 +25,7 @@ enum class StateID
 	MainMenu,
 	Game,
 	Pause,
+	YouDied,
 	Null
 };
 

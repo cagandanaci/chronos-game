@@ -1,4 +1,5 @@
 #include "StateStack.h"
+#include "Debug.h"
 
 StateStack::StateStack(State::Context context)
 	: mContext(context)
@@ -38,6 +39,14 @@ void StateStack::draw()
 
 void StateStack::requestAction(StackAction action, StateID id)
 {
+#ifdef _DEBUG
+
+	// Adding to the pending list while applyPendingChanges loops over it can reallocate it mid-loop.
+	if (mApplyingChanges)
+		DEBUG_LOG_ONCE("A stack action was requested while the pending changes were being applied, e.g. from a state's constructor. This is undefined behavior.");
+
+#endif // _DEBUG
+
 	mPendingList.emplace_back(action, id);
 }
 
@@ -71,6 +80,8 @@ State::Ptr StateStack::createState(StateID stateID)
 
 void StateStack::applyPendingChanges()
 {
+	mApplyingChanges = true;
+
 	for (const PendingAction change : mPendingList)
 	{
 		switch (change.action)
@@ -89,4 +100,5 @@ void StateStack::applyPendingChanges()
 	}
 
 	mPendingList.clear();
+	mApplyingChanges = false;
 }

@@ -9,7 +9,7 @@ MenuState::MenuState(StateStack& stack, Context context)
 	mBackground(getContext().textureManager->get(TextureID::MenuBackground))
 {
 	auto startButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Start Game");
-	startButton->setPosition(sf::Vector2f(getContext().window->getSize().x * 6.f / 8.f, getContext().window->getSize().y / 2.f));
+	startButton->setPosition(sf::Vector2f(getContext().window->getDefaultView().getSize().x * 6.f / 8.f, getContext().window->getDefaultView().getSize().y / 2.f));
 	startButton->move({ 20, -32.f });
 	startButton->setCallback([this]() {
 		requestStackPop();
@@ -17,7 +17,7 @@ MenuState::MenuState(StateStack& stack, Context context)
 	});
 
 	auto exitButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Exit Game");
-	exitButton->setPosition(sf::Vector2f(getContext().window->getSize().x * 6.f / 8.f, getContext().window->getSize().y / 2.f));
+	exitButton->setPosition(sf::Vector2f(getContext().window->getDefaultView().getSize().x * 6.f / 8.f, getContext().window->getDefaultView().getSize().y / 2.f));
 	exitButton->move({ 20, 32.f });
 	exitButton->setCallback([this]() {
 		requestStackClear();
@@ -29,7 +29,7 @@ MenuState::MenuState(StateStack& stack, Context context)
 	auto titleLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "CHRONOS", GUI::LabelPreset::Title);
 	titleLabel->setCharacterSize(64);
 	titleLabel->centerOrigin();
-	titleLabel->setPosition(sf::Vector2f(getContext().window->getSize().x / 2.f, getContext().window->getSize().y / 6.f));
+	titleLabel->setPosition(sf::Vector2f(getContext().window->getDefaultView().getSize().x / 2.f, getContext().window->getDefaultView().getSize().y / 6.f));
 	mGUIContainer.addToChildren(titleLabel);
 }
 

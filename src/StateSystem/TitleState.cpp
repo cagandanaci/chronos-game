@@ -6,7 +6,7 @@ TitleState::TitleState(StateStack& stack, Context context)
 	: State(stack, context),
 	mBackground(getContext().textureManager->get(TextureID::MenuBackground))
 {
-	const sf::Vector2f windowSize(getContext().window->getSize());
+	const sf::Vector2f windowSize(getContext().window->getDefaultView().getSize());
 
 	auto titleLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "Title", GUI::LabelPreset::Title);
 	titleLabel->setText("CHRONOS");

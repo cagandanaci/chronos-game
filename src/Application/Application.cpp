@@ -3,6 +3,7 @@
 #include "MenuState.h"
 #include "GameState.h"
 #include "PauseState.h"
+#include "YouDiedState.h"
 #include "Constants.h"
 
 #include <optional>
@@ -68,6 +69,7 @@ void Application::registerStates()
 	mStateStack.registerState<MenuState>(StateID::MainMenu);
 	mStateStack.registerState<GameState>(StateID::Game);
 	mStateStack.registerState<PauseState>(StateID::Pause);
+	mStateStack.registerState<YouDiedState>(StateID::YouDied);
 }
 
 void Application::run()

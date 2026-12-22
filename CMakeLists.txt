@@ -53,10 +53,11 @@ set(SOURCES
     src/StateSystem/PauseState.cpp
     src/StateSystem/StateStack.cpp
     src/StateSystem/TitleState.cpp
+    src/StateSystem/YouDiedState.cpp
 
     src/World/Room.cpp
     src/World/World.cpp
-)
+ )
 add_executable(main ${SOURCES})
 
 # This lets plain includes such as "SceneNode.h" work from any folder.

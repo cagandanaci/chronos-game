@@ -39,6 +39,14 @@ namespace GUI
 		void setOutlineThickness(float thickness);
 		void setBlinking(bool blinking);
 
+		void setFadePeriod(float seconds);
+
+		void blinkToOpaque(bool blink);
+		void blinkToTransparent(bool blink);
+
+		void setTransparent();
+		void setOpaque();
+
 		// Accessors
 
 		sf::String getText() const;
@@ -62,7 +70,11 @@ namespace GUI
 		sf::Color mFillColor = sf::Color::White;
 		sf::Color mOutlineColor = sf::Color::White;
 		sf::Time mBlinkTime = sf::Time::Zero;
+		// The period of one fade in and out, in seconds.
+		float mFadePeriod = FADE_PERIOD;
 
-		bool mIsBlinking = false;
+		bool mBlinking = false;
+		bool mBlinkingToOpaque = false;
+		bool mBlinkingToTransparent = false;
 	};
 }

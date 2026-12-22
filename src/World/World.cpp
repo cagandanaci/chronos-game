@@ -60,3 +60,13 @@ void World::render()
 	mWindow.setView(mWorldView);
 	mRoom.draw();
 }
+
+bool World::isPlayerAlive() const
+{
+	return mRoom.isPlayerAlive();
+}
+
+bool World::isPlayerDeathFinished() const
+{
+	return mRoom.isPlayerDeathFinished();
+}

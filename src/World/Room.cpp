@@ -129,6 +129,16 @@ Room::Room(sf::RenderWindow& window, const TextureManager& textureManager, RoomD
 	buildScene(data);
 }
 
+bool Room::isPlayerAlive() const
+{
+	return !mTestEntity || mTestEntity->isAlive();
+}
+
+bool Room::isPlayerDeathFinished() const
+{
+	return mTestEntity && mTestEntity->getActionState() == Pawn::ActionState::Dead && mTestEntity->isAnimationFinished();
+}
+
 sf::Vector2f Room::getPlayerCenter() const
 {
 	// Replace this with player's center.

@@ -70,6 +70,11 @@ public:
 	Room(const Room&) = delete;
 	Room& operator=(const Room&) = delete;
 
+	// Returns true while the player's health is above zero. Also true if there is no player.
+	bool isPlayerAlive() const;
+	// Returns true once the player is dead and its death animation has finished.
+	bool isPlayerDeathFinished() const;
+
 	// World will call this function to set camera to the player's position.
 	sf::Vector2f getPlayerCenter() const;
 

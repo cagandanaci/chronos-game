@@ -59,6 +59,9 @@ private:
 	std::vector<State::Ptr> mStack;
 	std::vector<PendingAction> mPendingList;
 	std::unordered_map<StateID, std::function<State::Ptr()>> mFactories;
+
+	// True while applyPendingChanges runs. A request made then, e.g. from a state's constructor, is unsafe.
+	bool mApplyingChanges = false;
 };
 
 template<typename T>

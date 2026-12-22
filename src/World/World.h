@@ -24,6 +24,11 @@ public:
 	void update(sf::Time dt);
 	void render();
 
+	// Returns true while the player's health is above zero.
+	bool isPlayerAlive() const;
+	// Returns true once the player is dead and its death animation has finished.
+	bool isPlayerDeathFinished() const;
+
 private:
 
 

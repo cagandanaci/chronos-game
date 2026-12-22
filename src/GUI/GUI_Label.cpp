@@ -73,6 +73,68 @@ void GUI::Label::setOutlineThickness(float thickness)
 	mText.setOutlineThickness(thickness);
 }
 
+void GUI::Label::blinkToOpaque(bool blink)
+{
+	sf::Color fill = mFillColor;
+	fill.a = static_cast<std::uint8_t>(static_cast<unsigned>(0.f));
+	mText.setFillColor(fill);
+	mText.setOutlineColor(fill);
+
+	mBlinkingToOpaque = blink;
+	if (blink)
+	{
+		mBlinkingToTransparent = !blink;
+		setBlinking(blink);
+	}
+}
+
+void GUI::Label::blinkToTransparent(bool blink)
+{
+	sf::Color fill = mFillColor;
+	fill.a = static_cast<std::uint8_t>(static_cast<unsigned>(255.f));
+	mText.setFillColor(fill);
+	mText.setOutlineColor(fill);
+
+	mBlinkTime = sf::seconds(mFadePeriod) / 2.f;
+
+	mBlinkingToTransparent = blink;
+	if (blink)
+	{
+		mBlinkingToOpaque = !blink;
+		mBlinking = blink;
+	}
+}
+
+void GUI::Label::setTransparent()
+{
+	mBlinking = false;
+	mBlinkingToOpaque = false;
+	mBlinkingToTransparent = false;
+
+	sf::Color fill = mFillColor;
+	fill.a = 0;
+	mText.setFillColor(fill);
+
+	sf::Color outline = mOutlineColor;
+	outline.a = 0;
+	mText.setOutlineColor(outline);
+}
+
+void GUI::Label::setOpaque()
+{
+	mBlinking = false;
+	mBlinkingToOpaque = false;
+	mBlinkingToTransparent = false;
+
+	sf::Color fill = mFillColor;
+	fill.a = 255.f;
+	mText.setFillColor(fill);
+
+	sf::Color outline = mOutlineColor;
+	outline.a = 255.f;
+	mText.setOutlineColor(outline);
+}
+
 sf::String GUI::Label::getText() const
 {
 	return mText.getString();
@@ -106,22 +168,55 @@ void GUI::Label::centerOrigin()
 
 void GUI::Label::setBlinking(bool blinking)
 {
-	mIsBlinking = blinking;
+	mBlinking = blinking;
 	mBlinkTime = sf::Time::Zero;
-	if (!mIsBlinking)
+	if (!blinking)
 	{
 		mText.setFillColor(mFillColor);
 		mText.setOutlineColor(mOutlineColor);
+	
+		mBlinkingToOpaque = false;
+		mBlinkingToTransparent = false;
 	}
+}
+
+void GUI::Label::setFadePeriod(float seconds)
+{
+	assert(seconds > 0.f && "Fade period must be positive.");
+	mFadePeriod = seconds;
 }
 
 void GUI::Label::update(sf::Time dt)
 {
-	if (!mIsBlinking)
+	assert((!mBlinkingToOpaque || !mBlinkingToTransparent) && "Label can't both blink to opaque and blink to transparent.\n");
+
+	if (!mBlinking)
+	{
+#ifdef DEBUG
+
+		if (mBlinkingToOpaque || mBlinkingToTransparent);
+		DEBUG_LOG_ONCE("Can't blink to opaque or transparent if blinking is disabled.");
+
+#endif // DEBUG
 		return;
+	}
 
 	mBlinkTime += dt;
-	const float t = (1.f - std::cos(2.f * PI * mBlinkTime.asSeconds() / FADE_PERIOD)) / 2.f;
+	if (mBlinkTime.asSeconds() >= mFadePeriod / 2.f && mBlinkingToOpaque)
+	{
+		setBlinking(false);
+		return;
+	}
+	if (mBlinkTime.asSeconds() >= mFadePeriod && mBlinkingToTransparent)
+	{
+		mText.setFillColor(sf::Color(0.f, 0.f, 0.f, 0.f));
+		mText.setOutlineColor(sf::Color(0.f, 0.f, 0.f, 0.f));
+		mBlinking = false;
+
+		return;
+	}
+
+	const float t = (1.f - std::cos(2.f * PI * mBlinkTime.asSeconds() / mFadePeriod)) / 2.f;
 	const auto alpha = static_cast<std::uint8_t>(t * 255.f);
 
 	sf::Color fill = mFillColor;
