@@ -3,6 +3,7 @@
 #include "ResourceManager.h"
 #include "SpriteNode.h"
 #include "Pawn.h"
+#include "Player.h"
 
 #include <array>
 #include <memory>
@@ -128,6 +129,6 @@ private:
 	std::vector<Projectile*> mProjectiles;
 	std::vector<SpriteNode*> mPlatforms;
 
-	// Temporary: only for testing, the player will replace this.
-	TestEntity* mTestEntity = nullptr;
+	// The player. Written as ::Player because the Layer enum also has a Player value.
+	::Player* mPlayer = nullptr;
 };

@@ -131,18 +131,18 @@ Room::Room(sf::RenderWindow& window, const TextureManager& textureManager, RoomD
 
 bool Room::isPlayerAlive() const
 {
-	return !mTestEntity || mTestEntity->isAlive();
+	return !mPlayer || mPlayer->isAlive();
 }
 
 bool Room::isPlayerDeathFinished() const
 {
-	return mTestEntity && mTestEntity->getActionState() == Pawn::ActionState::Dead && mTestEntity->isAnimationFinished();
+	return mPlayer && mPlayer->getActionState() == Pawn::ActionState::Dead && mPlayer->isAnimationFinished();
 }
 
 sf::Vector2f Room::getPlayerCenter() const
 {
 	// Replace this with player's center.
-	return mTestEntity->getPosition();
+	return mPlayer->getPosition();
 }
 
 const sf::FloatRect& Room::getBounds() const
@@ -226,25 +226,25 @@ void Room::buildScene(RoomData& data)
 		mSceneLayers[Platforms]->attachChild(std::move(platform));
 	}
 
-	// Test entity
-	auto testEntity = std::make_unique<TestEntity>(mTextureManager.get(TextureID::Player));
-	testEntity->setPosition(mPlayerSpawn);
-	testEntity->setScale(PLAYER_SCALE);
-	mTestEntity = testEntity.get();
-	mTestEntity->invincible = false;
-	mTestEntity->drawHitbox = false;
-	mTestEntity->drawDamagebox = false;
-	mEntities.push_back(testEntity.get());
-	mSceneLayers[Player]->attachChild(std::move(testEntity));
+	// Player
+	auto player = std::make_unique<::Player>(mTextureManager.get(TextureID::Player));
+	player->setPosition(mPlayerSpawn);
+	player->setScale(PLAYER_SCALE);
+	mPlayer = player.get();
+	mPlayer->invincible = false;
+	mPlayer->drawHitbox = false;
+	mPlayer->drawDamagebox = false;
+	mEntities.push_back(player.get());
+	mSceneLayers[Player]->attachChild(std::move(player));
 	
 
 	// Test enemies
 	
-	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mTestEntity);
+	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
 	testEnemy->setPosition({ 700.f, -32.f });
 	testEnemy->setScale(ROOM1_SCALE);
-//	mEntities.push_back(testEnemy.get());
-//	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+	mEntities.push_back(testEnemy.get());
+	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
 	
 	ProjectileData fireball{
 		&mTextureManager.get(TextureID::Fireball),
@@ -257,7 +257,7 @@ void Room::buildScene(RoomData& data)
 		AnimationClip(0, WIZARD_FIREBALL_COLLIDE_FRAME_COUNT, WIZARD_FIREBALL_COLLIDE_FRAME_DURATION, false)
 	};
 
-	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mTestEntity, fireball);
+	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mPlayer, fireball);
 	testWizard->setPosition({ 800.f, -32.f });
 	testWizard->setScale(ROOM1_SCALE);
 	// mEntities.push_back(testWizard.get());
@@ -270,19 +270,19 @@ void Room::buildScene(RoomData& data)
 		ROBOT_BULLET_SCALE,
 	};
 
-	auto testRobot = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mTestEntity, robotBullet);
+	auto testRobot = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mPlayer, robotBullet);
 	testRobot->setPosition({ 1220.f, -32.f });
 	testRobot->setScale(ROBOT_SCALE);
 	// mEntities.push_back(testRobot.get());
 	// mSceneLayers[Objects]->attachChild(std::move(testRobot));
 
 	// The boss's jump points are BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE inside the left and right room walls.
-	auto testBossRobot = std::make_unique<BossRobot>(mTextureManager.get(TextureID::BossRobot), mTextureManager.get(TextureID::DeathRayStart), mTextureManager.get(TextureID::DeathRay), mTestEntity,
+	auto testBossRobot = std::make_unique<BossRobot>(mTextureManager.get(TextureID::BossRobot), mTextureManager.get(TextureID::DeathRayStart), mTextureManager.get(TextureID::DeathRay), mPlayer,
 		std::make_pair(mRoomBounds.position.x + BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE, mRoomBounds.position.x + mRoomBounds.size.x - BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE), robotBullet);
 	testBossRobot->setPosition({ 1220.f, -32.f });
 	testBossRobot->setScale(BOSS_ROBOT_SCALE);
-	mEntities.push_back(testBossRobot.get());
-	mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
+	// mEntities.push_back(testBossRobot.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
 }
 
 void Room::checkCollisions()
