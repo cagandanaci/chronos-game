@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Pawn.h"
+#include "Player.h"
 #include "Constants.h"
 
 #include <string>
@@ -12,9 +13,6 @@
 *					ENEMY ABSTRACT CLASS
 *===============================================================
 */
-
-// Used until player is implemented.
-using Player = TestEntity;
 
 class Enemy : public Pawn
 {
