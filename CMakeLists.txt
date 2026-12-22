@@ -58,7 +58,7 @@ set(SOURCES
     src/World/Room.cpp
     src/World/World.cpp
  )
-add_executable(main ${SOURCES})
+add_executable(main ${SOURCES} "src/GameEntitiesAndComponents/Player.cpp")
 
 # This lets plain includes such as "SceneNode.h" work from any folder.
 target_include_directories(main PRIVATE
