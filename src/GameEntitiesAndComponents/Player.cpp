@@ -37,7 +37,7 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 	addAnimationClip(PlayerAnimID::Hurt, AnimationClip(11, 3, sf::seconds(0.08f), false));
 	addAnimationClip(PlayerAnimID::Dead, AnimationClip(12, 13, sf::seconds(0.1f), false));
 
-	// Actions
+	// Actions (no playAnimation calls here; updateAnimations handles all of them)
 	addAction(ActionID::MoveLeft, [this]()
 		{
 			acceleration.x = -PLAYER_ACCELERATION;
@@ -58,7 +58,6 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 		{
 			velocity.y = -properties.jumpingSpeed;
 			mActionState = ActionState::Jumping;
-			playAnimation(PlayerAnimID::Jump, true);
 		});
 
 	addAction(ActionID::Slide, [this]()
@@ -71,7 +70,6 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 			mSlideTimer = PLAYER_SLIDE_DURATION;
 			mSlideEnding = false;
 			mActionState = ActionState::Sliding;
-			playAnimation(PlayerAnimID::SlideStart, true);
 		});
 
 	addAction(ActionID::Attack, [this]()
@@ -89,27 +87,23 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 				mDamage = 10.f;
 				mDamagebox = PLAYER_ATTACK_1_DAMAGEBOX;
 				mDamageFrames = PLAYER_ATTACK_1_DAMAGE_FRAMES;
-				playAnimation(PlayerAnimID::Attack1, true);
 			}
 			else if (mAttackStep == 2)
 			{
 				mDamage = 15.f;
 				mDamagebox = PLAYER_ATTACK_2_DAMAGEBOX;
 				mDamageFrames = PLAYER_ATTACK_2_DAMAGE_FRAMES;
-				playAnimation(PlayerAnimID::Attack2, true);
 			}
 			else
 			{
 				mDamage = 20.f;
 				mDamagebox = PLAYER_ATTACK_3_DAMAGEBOX;
 				mDamageFrames = PLAYER_ATTACK_3_DAMAGE_FRAMES;
-				playAnimation(PlayerAnimID::Attack3, true);
 			}
 		});
 }
 
-	Entity::PawnType Player::getType() const
-
+Entity::PawnType Player::getType() const
 {
 	return PawnType::Player;
 }
@@ -139,7 +133,6 @@ void Player::updateTimers(sf::Time dt)
 			mSlideTimer = sf::Time::Zero;
 			mSlideEnding = true;
 			invincible = false;
-			playAnimation(PlayerAnimID::SlideEnd, true);
 		}
 	}
 }
@@ -149,7 +142,9 @@ void Player::updateCurrent(sf::Time dt)
 	if (isGrounded() && mActionState != ActionState::Sliding)
 		acceleration.x = 0.f;
 
-	if (mActionState == ActionState::Sliding && mSlideEnding && isAnimationFinished())
+	if (mActionState == ActionState::Sliding && mSlideEnding &&
+		getAnimationClip<PlayerAnimID>() == PlayerAnimID::SlideEnd &&
+		isAnimationFinished())
 	{
 		mSlideEnding = false;
 		properties.groundDeceleration = DEFAULT_ENTITY_GROUND_DECELERATION;
@@ -165,42 +160,29 @@ void Player::handleActions()
 	bool attackJustPressed = attackPressedNow && !mAttackPressedLastFrame;
 	mAttackPressedLastFrame = attackPressedNow;
 
-	// Lock all actions during active attack (until combo window opens) or slide
-	if ((mActionState == ActionState::Attacking && !mInComboWindow) ||
-		mActionState == ActionState::Sliding)
-	{
-		return;
-	}
+	bool canAct = (mActionState != ActionState::Attacking || mInComboWindow) &&
+		mActionState != ActionState::Sliding;
 
-	// LMB: Attack on press (grounded)
-	if (attackJustPressed && isGrounded())
-	{
-		executeAction(ActionID::Attack);
-		return;
-	}
-
-	// Ctrl: Slide if grounded and moving
 	bool ctrlPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::LControl) ||
 		sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::RControl);
-	if (ctrlPressed && isGrounded() && isMoving())
+
+	if (canAct && attackJustPressed && isGrounded())
+	{
+		executeAction(ActionID::Attack);
+	}
+	else if (canAct && ctrlPressed && isGrounded() && isMoving())
 	{
 		executeAction(ActionID::Slide);
-		return;
 	}
-
-	// Space: Jump if grounded
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Space) && isGrounded())
+	else if (canAct && sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Space) && isGrounded())
 	{
 		executeAction(ActionID::Jump);
-		return;
 	}
-
-	// A-D: Horizontal movement
-	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
+	else if (canAct && sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
 	{
 		executeAction(ActionID::MoveRight);
 	}
-	else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
+	else if (canAct && sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
 	{
 		executeAction(ActionID::MoveLeft);
 	}
@@ -218,10 +200,17 @@ void Player::updateAnimations()
 		if (isGrounded())
 			playAnimation(PlayerAnimID::Running);
 		break;
-		
+
 	case ActionState::Jumping:
-		if (isAnimationFinished())
+		if (getAnimationClip<PlayerAnimID>() != PlayerAnimID::Jump)
+		{
+			playAnimation(PlayerAnimID::Jump, true);
+		}
+		else if (isAnimationFinished())
+		{
+			mActionState = ActionState::Falling;
 			playAnimation(PlayerAnimID::Fall);
+		}
 		break;
 
 	case ActionState::Falling:
@@ -229,17 +218,39 @@ void Player::updateAnimations()
 		break;
 
 	case ActionState::Sliding:
-		if (!mSlideEnding && getAnimationClip<PlayerAnimID>() == PlayerAnimID::SlideStart && isAnimationFinished())
+		if (mSlideEnding)
+		{
+			playAnimation(PlayerAnimID::SlideEnd);
+		}
+		else if (getAnimationClip<PlayerAnimID>() == PlayerAnimID::SlideStart && isAnimationFinished())
+		{
 			playAnimation(PlayerAnimID::Slide, true);
+		}
+		else if (getAnimationClip<PlayerAnimID>() != PlayerAnimID::Slide)
+		{
+			playAnimation(PlayerAnimID::SlideStart);
+		}
 		break;
 
 	case ActionState::Attacking:
-		if (!mInComboWindow && isAnimationFinished())
+	{
+		PlayerAnimID targetAnim = PlayerAnimID::Attack1;
+		if (mAttackStep == 2)
+			targetAnim = PlayerAnimID::Attack2;
+		else if (mAttackStep == 3)
+			targetAnim = PlayerAnimID::Attack3;
+
+		if (getAnimationClip<PlayerAnimID>() != targetAnim)
+		{
+			playAnimation(targetAnim, true);
+		}
+		else if (!mInComboWindow && isAnimationFinished())
 		{
 			mInComboWindow = true;
 			mComboWindowTimer = PLAYER_ATTACK_COMBO_WINDOW;
 		}
 		break;
+	}
 
 	case ActionState::Hurt:
 		playAnimation(PlayerAnimID::Hurt, mRestartHurtAnimation);
