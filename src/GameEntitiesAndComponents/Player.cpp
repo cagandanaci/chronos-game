@@ -218,7 +218,7 @@ void Player::updateAnimations()
 		if (isGrounded())
 			playAnimation(PlayerAnimID::Running);
 		break;
-
+		
 	case ActionState::Jumping:
 		if (isAnimationFinished())
 			playAnimation(PlayerAnimID::Fall);

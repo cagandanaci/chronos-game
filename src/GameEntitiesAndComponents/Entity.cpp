@@ -29,6 +29,15 @@ sf::FloatRect Entity::getHitbox() const
 	return mHitbox;
 }
 
+sf::FloatRect Entity::getGroundProbe() const
+{
+	const sf::FloatRect probe({ mHitbox.position.x, mHitbox.position.y + mHitbox.size.y }, { mHitbox.size.x, 1.f });
+
+	sf::Transform transform = getWorldTransform();
+	transform *= mSprite.getTransform();
+	return transform.transformRect(probe);
+}
+
 void Entity::setHitbox(sf::FloatRect hitbox)
 {
 	mHitbox = hitbox;
@@ -52,7 +61,6 @@ void Entity::onCollision(SceneNode& other, CollisionSide side)
 			move({ 0, -overlap->size.y });
 			if(velocity.y > 0)
 				velocity.y = 0;
-			mGrounded = true;
 			break;
 
 		case CollisionSide::Left:
@@ -68,6 +76,30 @@ void Entity::onCollision(SceneNode& other, CollisionSide side)
 			break;
 		}
 	}
+}
+
+void Entity::updateGrounded(const std::vector<SceneNode*>& floors)
+{
+	mGrounded = false;
+
+	// No grounded check should be done if entity is moving upwards.
+	if (velocity.y < 0.f)
+		return;
+
+	for (const SceneNode* floor : floors)
+	{
+		if (checkGroundProbe(*floor))
+		{
+			mGrounded = true;
+			return;
+		}
+	}
+}
+
+bool Entity::checkGroundProbe(const SceneNode& other) const
+{
+	return getCollisionTypeWith(other) == CollisionType::Block 
+		&& getGroundProbe().findIntersection(other.getCollisionBounds()).has_value();
 }
 
 sf::Vector2f Entity::getFrameCenter() const
@@ -138,8 +170,6 @@ void Entity::updatePhysics(sf::Time dt)
 		// The ternary operator ensures that mVelocity.x doesn't change direction due to friction.
 		velocity.x -= std::abs(velocity.x) > std::abs(deltaVelByDec) ? deltaVelByDec : velocity.x;
 	}
-
-	mGrounded = false;
 }
 
 void Entity::limitPhysics()

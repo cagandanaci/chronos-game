@@ -308,6 +308,22 @@ void Room::checkCollisions()
 			notifyCollision(entity, other);
 		}
 	}
+
+	// TODO(Bedirhan): Because floors don't change after buildScene, it is worth considering
+	// moving this floors vector to a member variable.
+
+	// Grounded states are updated once every collision is resolved.
+	std::vector<SceneNode*> floors;
+	floors.reserve(mBoundaryWalls.size() + mPlatforms.size());
+
+	for (const SceneNode::Ptr& wall : mBoundaryWalls)
+		floors.push_back(wall.get());
+
+	for (SpriteNode* platform : mPlatforms)
+		floors.push_back(platform);
+
+	for (Entity* entity : mEntities)
+		entity->updateGrounded(floors);
 }
 
 void Room::collectProjectiles()

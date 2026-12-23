@@ -38,12 +38,18 @@ public:
 	// Returns entity's hitbox in local coordinates.
 	sf::FloatRect getHitbox() const;
 
+	// Returns entity's ground probe in world coordinates.
+	sf::FloatRect getGroundProbe() const;
+
 	// Function called when scene node collides with another collidable node. 
 	// "side" is the side of this node that was hit.
 	// e.g.: If A hits B with its left side, A.onCollision(...) receives left.
 	// 
 	// For every entity, if this function gets overridden, Entity::onCollision(...) must be called.
 	virtual void onCollision(SceneNode& other, CollisionSide side) override;
+
+	// Sets whether the entity is grounded, from its ground probe and the given floors. Called after collision resolution.
+	void updateGrounded(const std::vector<SceneNode*>& floors);
 
 	// Returns the center of the texture rect.
 	sf::Vector2f getFrameCenter() const;
@@ -130,6 +136,9 @@ protected:
 	void addAnimationClip(AnimID id, const AnimationClip& clip, bool playNow = false);
 
 private:
+
+	// Returns true if the ground probe overlaps the node and the node blocks the entity.
+	bool checkGroundProbe(const SceneNode& other) const;
 
 	// Applies the facing direction of the entity by changing the sign of its sprite's scale's x value. 
 	// Early returns if flipToFacing is false.

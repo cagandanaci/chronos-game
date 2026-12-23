@@ -45,8 +45,6 @@ BossRobot::BossRobot(
 
 void BossRobot::updateCurrent(sf::Time dt)
 {
-	// Runs before Enemy::updateCurrent, while the grounded state is still valid.
-	// The boss jumps out of its shield once it has been up for the jump reaction time, even while a blocked hit stuns it.
 	if (mJumpReactionTimer == sf::Time::Zero && mActionState == ActionState::Shielded && isGrounded() && mPlayer && mPlayer->isAlive())
 	{
 		// Jumps to the farther jump point.
