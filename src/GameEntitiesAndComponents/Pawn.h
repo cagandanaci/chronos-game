@@ -303,7 +303,7 @@ private:
 	// Contact damage cooldown.
 	sf::Time mContactCooldown = DEFAULT_PAWN_CONTACT_DAMAGE_COOLDOWN;
 	// The timer that counts down hitstun.
-	sf::Time mActionTimer = sf::Time::Zero;
+	sf::Time mHitstunTimer = sf::Time::Zero;
 	// The timer that counts down attack cooldown.
 	sf::Time mCooldownTimer = sf::Time::Zero;
 	// The timer that counts down contact damage cooldown. Separate from the attack cooldown.

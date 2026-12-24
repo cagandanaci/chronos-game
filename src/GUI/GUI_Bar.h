@@ -24,10 +24,10 @@ namespace GUI
 	{
 	public:
 		template <typename BoundType>
-		Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const BoundType& boundVariable, const BoundType maxBoundVariable, const std::string& name = DEFAULT_STRING.data());
+		Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const std::function<float()> boundVariableGetter, const BoundType maxBoundVariable, const std::string& name = DEFAULT_STRING.data());
 
 		template <typename BoundType>
-		Bar(const TextureManager& textureManager, const BoundType& boundVariable, const BoundType maxBoundVariable, const std::string& name = DEFAULT_STRING.data());
+		Bar(const TextureManager& textureManager, const std::function<float()> boundVariableGetter, const BoundType maxBoundVariable, const std::string& name = DEFAULT_STRING.data());
 
 		virtual ~Bar() = default;
 
@@ -57,12 +57,10 @@ namespace GUI
 	};
 
 	template<typename BoundType>
-	Bar::Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const BoundType& boundVariable, const BoundType maxBoundVariable, const std::string& name)
+	Bar::Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const std::function<float()> boundVariableGetter, const BoundType maxBoundVariable, const std::string& name)
 		: Component(name),
 		mFrameSprite(frameTexture), mInsideSprite(insideTexture),
-		mGetBoundVariable([&boundVariable] {
-				return static_cast<float>(boundVariable); 
-			}),
+		mGetBoundVariable(boundVariableGetter),
 		mMaxBoundVariable(static_cast<float>(maxBoundVariable))
 	{
 		static_assert(std::is_arithmetic_v<BoundType>, "Bar needs a numeric variable");
@@ -72,9 +70,9 @@ namespace GUI
 	}
 
 	template<typename BoundType>
-	Bar::Bar(const TextureManager& textureManager, const BoundType& boundVariable, const BoundType maxBoundVariable, const std::string& name)
+	Bar::Bar(const TextureManager& textureManager, const std::function<float()> boundVariableGetter, const BoundType maxBoundVariable, const std::string& name)
 		: Bar(textureManager.get(TextureID::HealthBarFrame),
 			textureManager.get(TextureID::HealthBarInside),
-			boundVariable, maxBoundVariable, name)
+			boundVariableGetter, maxBoundVariable, name)
 	{}
 }

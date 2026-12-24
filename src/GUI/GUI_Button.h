@@ -42,6 +42,8 @@ namespace GUI
 		void setTextOutlineColor(const sf::Color& color); 
 		void setTextOutlineThickness(float thickness);
 		void setTextOffset(const sf::Vector2f& offset);
+		void setTextCharacterSize(const float characterSize);
+
 		// Do not use setScale on a button; use setSpriteScale instead.
 		void setSpriteScale(const sf::Vector2f& scale);
 
@@ -55,6 +57,7 @@ namespace GUI
 		sf::Vector2f getTextCorner() const;
 		// Text's offset from the sprite's center.
 		sf::Vector2f getTextOffset() const;
+		float getTextCharacterSize() const;
 		sf::Vector2f getSpriteScale() const;
 
 		virtual void processEvents(const sf::Event& event) override;

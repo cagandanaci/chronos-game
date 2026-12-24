@@ -25,6 +25,8 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::Empty, "assets/textures/empty-texture.png");
 	mTextureManager.load(TextureID::BlackTexture, "assets/textures/black-texture.png");
 
+	mTextureManager.load(TextureID::MenuBackground, "assets/textures/backgrounds/menu-background.png");
+
 	// GUI
 	mTextureManager.load(TextureID::NormalButton, "assets/textures/gui/normal-button.png");
 	mTextureManager.load(TextureID::PressedButton, "assets/textures/gui/pressed-button.png");
@@ -33,9 +35,9 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::HealthBarInside, "assets/textures/gui/health-bar-inside.png");
 
 	// Rooms
-	mTextureManager.load(TextureID::Room1Background, "assets/textures/background/med-room1.png");
+	mTextureManager.load(TextureID::Room1Background, "assets/textures/backgrounds/med-room1.png");
 	mTextureManager.get(TextureID::Room1Background).setRepeated(true);
-	mTextureManager.load(TextureID::BackgroundFiller1, "assets/textures/background/med-filler-background1.png");
+	mTextureManager.load(TextureID::BackgroundFiller1, "assets/textures/backgrounds/med-filler-background1.png");
 	mTextureManager.get(TextureID::BackgroundFiller1).setRepeated(true);
 
 	// Pawns
@@ -51,15 +53,11 @@ void Application::loadTextures()
 
 	mTextureManager.load(TextureID::DeathRayStart, "assets/textures/projectiles/death-ray-start.png");
 	mTextureManager.load(TextureID::DeathRay, "assets/textures/projectiles/death-ray.png");
-
-	// Textures loaded after this comment are temporary and will be changed.
-
-	mTextureManager.load(TextureID::MenuBackground, "assets/textures/temp/menu-background.png");
-
 }
 void Application::loadFonts()
 {
 	mFontManager.load(FontID::PixelOp, "assets/fonts/pixel-operator.ttf");
+	mFontManager.get(FontID::PixelOp).setSmooth(false);
 }
 
 void Application::registerStates()

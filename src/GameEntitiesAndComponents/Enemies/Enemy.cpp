@@ -102,8 +102,6 @@ Enemy::Enemy(
 			mActionState = ActionState::Jumping;
 			velocity.y = -properties.jumpingSpeed;
 			velocity.x = mJumpVelocityX;
-			// After a jump, the enemy waits the full shield reaction time before it can raise its shield again.
-			mShieldReactionTimer = shieldReactionTime;
 		}
 	);
 }
@@ -321,22 +319,18 @@ void Enemy::updateTimers(sf::Time dt)
 			setColor(sf::Color::White);
 	}
 
-	// The shield lower timer resets whenever the shield is lowered, i.e. the action state left RaisingShield/Shielded in the last tick.
+	// The shield timers reset whenever the shield is lowered, i.e. the action state left RaisingShield/Shielded in the last tick.
 	// At this point mActionState still holds the last tick's final state.
 	const bool isShielding = mActionState == ActionState::RaisingShield || mActionState == ActionState::Shielded;
 	if (mWasShielding && !isShielding)
+	{
 		mShieldLowerTimer = shieldLowerTime;
+		mShieldReactionTimer = shieldReactionTime;
+	}
 	mWasShielding = isShielding;
 
 	if (!mPlayer || mPlayer->getActionState() == ActionState::Dead)
-	{
-		mShieldReactionTimer = shieldReactionTime;
 		return;
-	}
-
-	// The shield reaction timer only resets when the enemy is in Patrol.
-	if (mBehaviorState == BehaviorState::Patrol)
-		mShieldReactionTimer = shieldReactionTime;
 
 	// The shield reaction timer counts down while the player is in the shield zone, but not while jumping.
 	if (shieldEnabled && mShieldReactionTimer > sf::Time::Zero && isPlayerInZone(mShieldZone) && mActionState != ActionState::Jumping)

@@ -37,12 +37,14 @@ void GUI::Button::applyPreset(ButtonPreset preset)
 	case ButtonPreset::Default:
 		mIsSpriteVisible = true;
 		setSpriteScale({ 3.5f, 3.f });
+		setTextCharacterSize(32);
 		setTextColor(sf::Color::Black);
 		setTextOffset({ 0.f, -2.5f });
 		setTextOutlineThickness(0.2f);
 		break;
 	case ButtonPreset::TextOnly:
 		mIsSpriteVisible = false;
+		setTextCharacterSize(32);
 		setTextColor(sf::Color::White);
 		setTextOutlineColor(sf::Color::Black);
 		setTextOutlineThickness(0.2f);
@@ -135,6 +137,11 @@ void GUI::Button::setTextOffset(const sf::Vector2f& offset)
 	mTextOffset = offset;
 }
 
+void GUI::Button::setTextCharacterSize(const float characterSize) 
+{
+	mText.setCharacterSize(characterSize);
+}
+
 void GUI::Button::setSpriteScale(const sf::Vector2f& scale)
 {
 	mSprite.setScale(scale);
@@ -170,6 +177,11 @@ sf::Vector2f GUI::Button::getTextCorner() const
 sf::Vector2f GUI::Button::getTextOffset() const
 {
 	return mTextOffset;
+}
+
+float GUI::Button::getTextCharacterSize() const
+{
+	return mText.getCharacterSize();
 }
 
 sf::Vector2f GUI::Button::getSpriteScale() const

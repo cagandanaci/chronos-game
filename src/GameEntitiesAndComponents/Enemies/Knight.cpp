@@ -7,7 +7,7 @@ Knight::Knight(
 	: Enemy(texture, player, KNIGHT_FRAME_SIZE, KNIGHT_HITBOX, KNIGHT_ZONE_ORIGIN, KNIGHT_MAX_HEALTH, {}, name)
 {
 	mDamagebox = KNIGHT_DAMAGEBOX;
-	shieldReactionTime = sf::seconds(0.3f);
+	shieldReactionTime = sf::seconds(0.5f);
 	shieldEnabled = true;
 
 	addAnimationClip(AnimID::Walk, AnimationClip(0, 8, sf::seconds(0.1f)), true);

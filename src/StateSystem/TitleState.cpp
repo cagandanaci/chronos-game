@@ -9,6 +9,7 @@ TitleState::TitleState(StateStack& stack, Context context)
 	const sf::Vector2f windowSize(getContext().window->getDefaultView().getSize());
 
 	auto titleLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "Title", GUI::LabelPreset::Title);
+	titleLabel->setFillColor(sf::Color::White);
 	titleLabel->setText("CHRONOS");
 	titleLabel->centerOrigin();
 	titleLabel->setPosition({ windowSize.x / 2.f, windowSize.y / 4.f });

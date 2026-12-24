@@ -4,6 +4,7 @@
 #include "SpriteNode.h"
 #include "Pawn.h"
 #include "Player.h"
+#include "Enemy.h"
 
 #include <array>
 #include <memory>
@@ -71,10 +72,23 @@ public:
 	Room(const Room&) = delete;
 	Room& operator=(const Room&) = delete;
 
+	// Returns the players health. Returns 0 if player is dead.
+	// Returns PLAYER_MAX_HEALTH if mPlayer is nullptr.
+	float getPlayerHealth() const;
+	// Returns the player's max health. Returns PLAYER_MAX_HEALTH if mPlayer is nullptr.
+	float getPlayerMaxHealth() const;
 	// Returns true while the player's health is above zero. Also true if there is no player.
 	bool isPlayerAlive() const;
 	// Returns true once the player is dead and its death animation has finished.
 	bool isPlayerDeathFinished() const;
+
+	// Returns true if the room has a boss, even if the boss is dead.
+	bool hasBoss() const;
+	// Returns the bosses health. Returns -1 if boss is dead, which can be used to remove the boss health bar.
+	// Returns -1 if there is mBoss is nullptr.
+	float getBossHealth() const;
+	// Returns the boss's max health, even if the boss is dead. Returns -1 if mBoss is nullptr.
+	float getBossMaxHealth() const;
 
 	// World will call this function to set camera to the player's position.
 	sf::Vector2f getPlayerCenter() const;
@@ -131,4 +145,6 @@ private:
 
 	// The player. Written as ::Player because the Layer enum also has a Player value.
 	::Player* mPlayer = nullptr;
+	// The enemy with a boss health bar. 
+	Enemy* mBoss = nullptr;	
 };

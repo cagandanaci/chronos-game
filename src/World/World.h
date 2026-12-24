@@ -24,18 +24,29 @@ public:
 	void update(sf::Time dt);
 	void render();
 
+	// Returns the players health. Returns 0 if player is dead.
+	// Returns PLAYER_MAX_HEALTH if mPlayer is nullptr.
+	float getPlayerHealth() const;
+	// Returns the player's max health. Returns PLAYER_MAX_HEALTH if mPlayer is nullptr.
+	float getPlayerMaxHealth() const;
 	// Returns true while the player's health is above zero.
 	bool isPlayerAlive() const;
 	// Returns true once the player is dead and its death animation has finished.
 	bool isPlayerDeathFinished() const;
 
-private:
+	// Returns true if the room has a boss, even if the boss is dead.
+	bool hasBoss() const;
+	// Returns the bosses health. Returns -1 if boss is dead, which can be used to remove the boss health bar.
+	// Returns -1 if there is mBoss is nullptr.
+	float getBossHealth() const;
+	// Returns the boss's max health, even if the boss is dead. Returns -1 if mBoss is nullptr.
+	float getBossMaxHealth() const;
 
+private:
 
 	/*==================================================================
 	*							MEMBER DATA
 	*=================================================================*/
-
 
 	sf::RenderWindow& mWindow;
 	sf::View mWorldView;					// Camera

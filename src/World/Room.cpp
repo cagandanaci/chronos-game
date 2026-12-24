@@ -129,6 +129,22 @@ Room::Room(sf::RenderWindow& window, const TextureManager& textureManager, RoomD
 	buildScene(data);
 }
 
+float Room::getPlayerHealth() const
+{
+	if (!mPlayer)
+		return PLAYER_MAX_HEALTH;
+
+	return mPlayer->getHealth();
+}
+
+float Room::getPlayerMaxHealth() const
+{
+	if (!mPlayer)
+		return PLAYER_MAX_HEALTH;
+
+	return mPlayer->maxHealth;
+}
+
 bool Room::isPlayerAlive() const
 {
 	return !mPlayer || mPlayer->isAlive();
@@ -137,6 +153,27 @@ bool Room::isPlayerAlive() const
 bool Room::isPlayerDeathFinished() const
 {
 	return mPlayer && mPlayer->getActionState() == Pawn::ActionState::Dead && mPlayer->isAnimationFinished();
+}
+
+bool Room::hasBoss() const
+{
+	return mBoss != nullptr;
+}
+
+float Room::getBossHealth() const
+{
+	if (!mBoss)
+		return -1;
+
+	return mBoss->isAlive() ? mBoss->getHealth() : -1;
+}
+
+float Room::getBossMaxHealth() const
+{
+	if (!mBoss)
+		return -1;
+
+	return mBoss->maxHealth;
 }
 
 sf::Vector2f Room::getPlayerCenter() const
@@ -281,6 +318,7 @@ void Room::buildScene(RoomData& data)
 		std::make_pair(mRoomBounds.position.x + BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE, mRoomBounds.position.x + mRoomBounds.size.x - BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE), robotBullet);
 	testBossRobot->setPosition({ 1220.f, -32.f });
 	testBossRobot->setScale(BOSS_ROBOT_SCALE);
+	mBoss = testBossRobot.get();
 	// mEntities.push_back(testBossRobot.get());
 	// mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
 }

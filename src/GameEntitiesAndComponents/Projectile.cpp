@@ -25,7 +25,6 @@ Projectile::Projectile(
 	collisionGroup = (ownerType == OwnerType::Player) ? CollisionGroup::PlayerProjectile : CollisionGroup::EnemyProjectile;
 
 	properties.gravityEnabled = false;
-	properties.runningEnabled = false;
 	properties.groundDeceleration = 0.f;
 	properties.airDeceleration = 0.f;
 	properties.maxMovementSpeed = speed;

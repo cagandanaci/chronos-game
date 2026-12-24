@@ -6,31 +6,37 @@
 GameState::GameState(StateStack& stack, Context context)
 	: State(stack, context), mWorld(*context.window, *getContext().textureManager)
 {
-	/* Disabled until player is implemented.
 	auto healthBar = std::make_shared<GUI::Bar>(
 		*getContext().textureManager,
-		Implement a way for the GameState to access player health and max health.
+		[this]() { return mWorld.getPlayerHealth(); },
+		mWorld.getPlayerMaxHealth()
 	);
-	healthBar->setPosition({ 30.f, 30.f });
-	healthBar->setScale({ 3.f, 3.f });
+	healthBar->setPosition({ 20.f, 20.f });
+	healthBar->setScale({ 2.f, 2.f });
 
 	mGUI_Container.addToChildren(healthBar);
-	*/
 
 	std::string text = "Press A-D to move left or right\nPress Space for jump.\nPress LMB for attack.";
 	auto debugText = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), text);
 	debugText->setCharacterSize(16);
-	mGUI_Container.addToChildren(debugText);
+//	mGUI_Container.addToChildren(debugText);
+}
+
+void GameState::checkForBoss()
+{
+	if (mWorld.hasBoss())
+	{
+	}
 }
 
 bool GameState::processEvents(const sf::Event& event)
 {
-	if (event.is<sf::Event::FocusLost>() && mWorld.isPlayerAlive())
+	if (event.is<sf::Event::FocusLost>())
 		requestStackPush(StateID::Pause);
 
 	else if (const auto keyPressed = event.getIf<sf::Event::KeyPressed>())
 	{
-		if (keyPressed->scancode == sf::Keyboard::Scan::Escape && mWorld.isPlayerAlive())
+		if (keyPressed->scancode == sf::Keyboard::Scan::Escape)
 		{
 			requestStackPush(StateID::Pause);
 		}

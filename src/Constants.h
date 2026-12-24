@@ -67,8 +67,6 @@ inline constexpr sf::Color BUTTON_TEXT_SELECTION_COLOR = sf::Color(120, 120, 120
 
 // Default entity max movement speed.
 inline constexpr float DEFAULT_ENTITY_MAX_MOVEMENT_SPEED = 1000.f;
-// Default entity max running speed.
-inline constexpr float DEFAULT_ENTITY_MAX_RUNNING_SPEED = 1000.f;
 // Default entity max falling speed.
 inline constexpr float DEFAULT_ENTITY_MAX_TERMINAL_SPEED = 5000.f;
 // Default entity jumping speed. Positive, regardless of the axis.
@@ -250,6 +248,8 @@ inline constexpr sf::Vector2f ROBOT_BULLET_SCALE{ 4.f, 4.f };
 		Boss Robot
 ----------------------- */
 
+// Boss robot max health.
+inline constexpr float BOSS_ROBOT_MAX_HEALTH = 300.f;
 // Boss robot scale.
 inline constexpr sf::Vector2f BOSS_ROBOT_SCALE{ 4.f, 4.f };
 // Boss robot hitbox. Covers the head, torso and legs, without the forearms.

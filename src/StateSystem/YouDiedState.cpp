@@ -29,7 +29,7 @@ YouDiedState::YouDiedState(StateStack& stack, Context context)
 
 bool YouDiedState::processEvents(const sf::Event& event)
 {
-	if (event.is<sf::Event::KeyPressed>() || event.is<sf::Event::MouseButtonReleased>())
+	if ((event.is<sf::Event::KeyPressed>() || event.is<sf::Event::MouseButtonReleased>()) && mPrompt->getFillColor().a >= 255.f)
 	{
 		requestStackClear();
 		requestStackPush(StateID::Game);
@@ -42,7 +42,7 @@ bool YouDiedState::update(sf::Time dt)
 {
 	mGUI_Container.update(dt);
 	
-	if (!mTitle->getFillColor().a >= 255.f)
+	if (mTitle->getFillColor().a < 255.f)
 		mPrompt->blinkToOpaque(true);
 
 	return false;

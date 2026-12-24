@@ -16,6 +16,9 @@ public:
 	virtual void draw() override;
 
 private:
+	// Checks if the new room has a boss. Call it every time a room is built.
+	void checkForBoss();
+
 	GUI::Container mGUI_Container;
 	World mWorld;
 

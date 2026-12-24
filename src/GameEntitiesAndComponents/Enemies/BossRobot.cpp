@@ -10,7 +10,7 @@ BossRobot::BossRobot(
 	std::pair<float, float> jumpPoints,
 	ProjectileData projectileData,
 	const std::string& name)
-	: Enemy(texture, player, ROBOT_FRAME_SIZE, BOSS_ROBOT_HITBOX, ROBOT_ZONE_ORIGIN, ROBOT_MAX_HEALTH, projectileData, name),
+	: Enemy(texture, player, ROBOT_FRAME_SIZE, BOSS_ROBOT_HITBOX, ROBOT_ZONE_ORIGIN, BOSS_ROBOT_MAX_HEALTH, projectileData, name),
 	leftJumpPoint(jumpPoints.first), rightJumpPoint(jumpPoints.second),
 	mDeathRayStart(deathRayStart, DEATH_RAY_START_FRAME_SIZE, CollisionGroup::EnemyProjectile, "DeathRayStart"),
 	mDeathRay(deathRay, DEATH_RAY_FRAME_SIZE, CollisionGroup::EnemyProjectile, "DeathRay")

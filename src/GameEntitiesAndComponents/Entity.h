@@ -81,7 +81,7 @@ private:
 	// Updates the physics of entities at every game tick.
 	void updatePhysics(sf::Time dt);
 	// Clamps the horizontal velocity with the movement speed by default.
-	// Override it for additional functionality. maxRunningSpeed property can be used in properties for clamping velocity while running.
+	// Override it for additional functionality.
 	virtual void limitPhysics();
 
 	/*=========================================================
@@ -169,8 +169,6 @@ public:
 	sf::Vector2f acceleration;
 	
 	struct Properties { 
-		// Determines if the entity can "run".
-		bool runningEnabled = false;
 		// Determines if the physics will be implemented.
 		bool physicsEnabled = true;
 		// Determines if the entity will be affected by gravity.
@@ -181,7 +179,6 @@ public:
 		float jumpingSpeed = DEFAULT_ENTITY_JUMPING_SPEED;	// This value is positive, regardless of the axis.
 		
 		float maxMovementSpeed = DEFAULT_ENTITY_MAX_MOVEMENT_SPEED;
-		float maxRunningSpeed = DEFAULT_ENTITY_MAX_RUNNING_SPEED;
 		float maxTerminalSpeed = DEFAULT_ENTITY_MAX_TERMINAL_SPEED;  // a.k.a. max falling speed.
 
 		// The friction that affects grounded entities' velocity on the horizontal axis, when friction is enabled.
@@ -210,9 +207,7 @@ private:
 	// This value can only be either 1.f or -1.f.
 	float mFacingDirection = 1.f;
 
-	bool mGrounded	= false;
-	bool mMoving	= false;
-	bool mRunning	= false;
+	bool mGrounded = false;
 };
 
 template<typename AnimID>

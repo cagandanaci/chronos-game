@@ -129,7 +129,7 @@ bool Entity::isGrounded() const
 
 bool Entity::isMoving() const
 {
-	return mMoving;
+	return velocity.x != 0;
 }
 
 void Entity::updatePhysics(sf::Time dt)
@@ -140,9 +140,7 @@ void Entity::updatePhysics(sf::Time dt)
 
 	if (velocity.x * deltaVelByAcc.x >= 0)
 	{
-		float limitX = properties.runningEnabled ? properties.maxRunningSpeed : properties.maxMovementSpeed;
-	
-		float maxDelta = limitX - std::abs(velocity.x);
+		float maxDelta = properties.maxMovementSpeed - std::abs(velocity.x);
 		maxDelta = maxDelta < 0 ? 0 : maxDelta;
 
 		deltaVelByAcc.x = (maxDelta < std::abs(deltaVelByAcc.x)) ? std::copysign(maxDelta, velocity.x) : deltaVelByAcc.x;

@@ -163,7 +163,7 @@ public:
 	// If true, the shield raise animation plays before the shield is up. If false, the shield is up right away.
 	bool hasShieldRaiseAnimation = false;
 	// The time it takes for the enemy to start raising its shield after the player enters its shield zone.
-	// The timer only resets when the enemy enters Patrol.
+	// The timer resets whenever the shield is lowered.
 	sf::Time shieldReactionTime = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
 	// The time the enemy keeps its shield up after the player leaves its shield zone.
 	sf::Time shieldLowerTime = DEFAULT_ENEMY_SHIELD_LOWER_TIME;

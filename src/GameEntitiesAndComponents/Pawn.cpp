@@ -152,7 +152,7 @@ void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVel
 		if (knockbackVelocity != sf::Vector2f())
 			velocity = knockbackVelocity * BLOCKED_HIT_KNOCKBACK_MULTIPLIER;
 
-		mActionTimer = hitstun * BLOCKED_HIT_HITSTUN_MULTIPLIER;
+		mHitstunTimer = hitstun * BLOCKED_HIT_HITSTUN_MULTIPLIER;
 
 		// A hurting shield damages the pawn that hit it. The attacker is in front, so the knockback goes the way this pawn faces.
 		if (shieldHurts)
@@ -168,7 +168,7 @@ void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVel
 		velocity = knockbackVelocity;
 	
 	mActionState = ActionState::Hurt;
-	mActionTimer = hitstun;
+	mHitstunTimer = hitstun;
 	mRestartHurtAnimation = true;
 	// A projectile sets its volley right after this call. Any other hurt lets every projectile through.
 	mHurtVolley = 0;
@@ -231,7 +231,7 @@ void Pawn::executeAction(ActionID id)
 
 #ifdef _DEBUG
 
-	if (mActionTimer > sf::Time::Zero && mActionState == ActionState::Hurt)
+	if (mHitstunTimer > sf::Time::Zero && mActionState == ActionState::Hurt)
 	{
 		setColor(sf::Color::Green);
 		DEBUG_LOG_ONCE("Pawn named " << name << " is hitstun.\nCouldn't execute action.\n");
@@ -261,7 +261,7 @@ void Pawn::updateCurrent(sf::Time dt)
 	updateTimers(dt);
 
 	// Action handling is disabled if the timer isn't zero.
-	if (mActionTimer == sf::Time::Zero && isAlive())
+	if (mHitstunTimer == sf::Time::Zero && isAlive())
 		handleActions();
 	
 	// Horizontal acceleration is set to zero in air when there is no move input
@@ -334,8 +334,8 @@ void Pawn::addAction(ActionID id, Action action)
 void Pawn::updateTimers(sf::Time dt)
 {
 	// Hitstun timer.
-	if (mActionTimer > sf::Time::Zero)
-		mActionTimer -= (dt < mActionTimer) ? dt : mActionTimer;
+	if (mHitstunTimer > sf::Time::Zero)
+		mHitstunTimer -= (dt < mHitstunTimer) ? dt : mHitstunTimer;
 
 	// Attack cooldown timer.
 	if (mCooldownTimer > sf::Time::Zero)
@@ -377,11 +377,6 @@ void Pawn::updateActionState()
 			mActionState = ActionState::Idle;
 
 		break;
-	case ActionState::Sliding:
-		if (mActionTimer == sf::Time::Zero)
-			mActionState = ActionState::Idle;
-
-		break;
 	case ActionState::Jumping:
 		if (isAnimationFinished())
 			mActionState = ActionState::Falling;
@@ -408,7 +403,7 @@ void Pawn::updateActionState()
 
 		break;
 	case ActionState::Hurt:
-		if (mActionTimer == sf::Time::Zero)
+		if (mHitstunTimer == sf::Time::Zero)
 			mActionState = ActionState::Idle;
 
 		break;

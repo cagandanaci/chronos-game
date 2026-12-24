@@ -61,6 +61,16 @@ void World::render()
 	mRoom.draw();
 }
 
+float World::getPlayerHealth() const
+{
+	return mRoom.getPlayerHealth();
+}
+
+float World::getPlayerMaxHealth() const
+{
+	return mRoom.getPlayerMaxHealth();
+}
+
 bool World::isPlayerAlive() const
 {
 	return mRoom.isPlayerAlive();
@@ -69,4 +79,19 @@ bool World::isPlayerAlive() const
 bool World::isPlayerDeathFinished() const
 {
 	return mRoom.isPlayerDeathFinished();
+}
+
+bool World::hasBoss() const
+{
+	return mRoom.hasBoss();
+}
+
+float World::getBossHealth() const
+{
+	return mRoom.getBossHealth();
+}
+
+float World::getBossMaxHealth() const
+{
+	return mRoom.getBossMaxHealth();
 }
