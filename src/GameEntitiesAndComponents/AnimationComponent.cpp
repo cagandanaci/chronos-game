@@ -1,6 +1,5 @@
 #include "AnimationComponent.h"
-
-#include <iostream>
+#include "Debug.h"
 
 AnimationClip::AnimationClip(int row, int frameCount, sf::Time frameDuration, bool loop)
 	: row(row)
@@ -10,6 +9,11 @@ AnimationClip::AnimationClip(int row, int frameCount, sf::Time frameDuration, bo
 {
 	assert(frameCount > 0 && "Frame count can't be non-positive.");
 	assert(frameDuration > sf::Time::Zero && "Frame duration can't be non-positive.");
+}
+
+sf::Time AnimationClip::getClipDuration() const
+{
+	return frameDuration * static_cast<float>(frameCount);
 }
 
 AnimationComponent::AnimationComponent(sf::Vector2i frameSize)
@@ -34,9 +38,14 @@ bool AnimationComponent::isPaused() const
 
 sf::IntRect AnimationComponent::update(sf::Time dt)
 {
-	if (!mHasCurrentClip)
+	if (mCurrentClip < 0)
 	{
-		std::cerr << "Object doesn't have a clip" << std::endl;
+#ifdef _DEBUG
+
+		DEBUG_LOG_ONCE("Object doesn't have a clip");
+
+#endif // _DEBUG
+
 		return sf::IntRect();
 	}
 
@@ -82,9 +91,14 @@ int AnimationComponent::getCurrentFrameIndex() const
 
 sf::IntRect AnimationComponent::getCurrentFrameRect() const
 {
-	if (!mHasCurrentClip)
+	if (mCurrentClip < 0)
 	{
-		std::cerr << "Object doesn't have a clip" << std::endl;
+#ifdef _DEBUG
+
+		DEBUG_LOG_ONCE("Object doesn't have a clip");
+
+#endif // _DEBUG
+
 		return sf::IntRect();
 	}
 
@@ -97,6 +111,11 @@ sf::IntRect AnimationComponent::getCurrentFrameRect() const
 	int top = clip.row * mFrameSize.y;
 
 	return sf::IntRect({ left, top }, { mFrameSize.x, mFrameSize.y });
+}
+
+sf::Time AnimationComponent::getCurrentClipDuration() const
+{
+	return mCurrentClip >= 0 ? mClips.at(mCurrentClip).getClipDuration() : sf::Time::Zero;
 }
 
 bool AnimationComponent::isFinished() const

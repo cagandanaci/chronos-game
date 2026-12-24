@@ -1,6 +1,7 @@
 #include "Enemy.h"
 #include "Debug.h"
 
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 
@@ -46,9 +47,10 @@ Enemy::Enemy(
 	sf::Vector2f zoneOrigin,
 	float maxHealth, 
 	ProjectileData projectileData,
-	const std::string& name)
+	const std::string& name,
+	bool isBoss)
 	: Pawn(texture, frameSize, hitbox, maxHealth, projectileData, name),
-	mPlayer(player), mZoneOrigin(zoneOrigin)
+	mPlayer(player), mZoneOrigin(zoneOrigin), mIsBoss(isBoss)
 {
 	collisionGroup = CollisionGroup::Enemy;
 	hitstun = DEFAULT_ENEMY_HITSTUN_DURATION;
@@ -108,9 +110,10 @@ Enemy::Enemy(
 
 void Enemy::beginPlayCurrent()
 {
-	patrolCenter = getPosition().x;
+	patrolCenter = getPosition();
 	mShieldReactionTimer = shieldReactionTime;
 	mShieldLowerTimer = shieldLowerTime;
+	mBodyTimer = bodyDuration;
 	setZoneOrigin(mZoneOrigin);
 	assertZoneRule();
 }
@@ -154,9 +157,14 @@ Enemy::BehaviorState Enemy::getBehavior() const
 	return mBehaviorState;
 }
 
+bool Enemy::isMarkedForRemoval() const
+{
+	return mMarkedForRemoval;
+}
+
 bool Enemy::isInPatrolZone() const
 {
-	return std::abs(getPosition().x - patrolCenter) < patrolRadius;
+	return std::abs(getPosition().x - patrolCenter.x) < patrolRadius;
 }
 
 void Enemy::setZoneOrigin(sf::Vector2f origin)
@@ -237,6 +245,23 @@ sf::FloatRect Enemy::getRangedZone() const
 	return mRangedZone;
 }
 
+void Enemy::updateLedgeAhead(const std::vector<SceneNode*>& floors)
+{
+	mLedgeAhead = false;
+
+	if (!isGrounded())
+		return;
+
+	// The sprite's transform flips with the facing, so the front is always the right side of the hitbox.
+	const sf::FloatRect hitbox = getHitbox();
+	const sf::FloatRect ledgeProbe = getZoneInWorld({ hitbox.position + hitbox.size, { 1.f, 1.f } });
+
+	mLedgeAhead = std::none_of(floors.begin(), floors.end(), [&](const SceneNode* floor) {
+		return getCollisionTypeWith(*floor) == CollisionType::Block
+			&& ledgeProbe.findIntersection(floor->getCollisionBounds()).has_value();
+	});
+}
+
 float Enemy::getPlayerDistanceX() const
 {
 	if (!mPlayer)
@@ -268,7 +293,17 @@ void Enemy::updateCurrent(sf::Time dt)
 	if (mActionState == ActionState::Jumping && isGrounded() && velocity.y >= 0.f)
 		mActionState = ActionState::Idle;
 
+	if (isGrounded() && std::abs(getPosition().y - patrolCenter.y) > ENEMY_FLOOR_CHANGE_HEIGHT)
+		patrolCenter = getPosition();
+
 	Pawn::updateCurrent(dt);
+
+	if (!mIsBoss && mActionState == ActionState::Dead && isAnimationFinished())
+	{
+		mBodyTimer -= (dt < mBodyTimer) ? dt : mBodyTimer;
+		if (mBodyTimer == sf::Time::Zero)
+			mMarkedForRemoval = true;
+	}
 		
 #ifdef _DEBUG
 
@@ -464,8 +499,8 @@ void Enemy::handleActions()
 		// Stands where it is.
 		break;
 	case BehaviorState::Patrol:
-	{	const float distance = patrolCenter - getPosition().x;
-		if (!isInPatrolZone() && getFacingDirection() * distance < 0)
+	{	const float distance = patrolCenter.x - getPosition().x;
+		if (mLedgeAhead || (!isInPatrolZone() && getFacingDirection() * distance < 0))
 			flipFacing(); }
 
 		executeAction((getFacingDirection() == 1.f) ? ActionID::MoveRight : ActionID::MoveLeft);
@@ -473,7 +508,12 @@ void Enemy::handleActions()
 		break;
 	case BehaviorState::Engage:
 		setFacingDirection(mPlayer->getPosition().x - getPosition().x);
-		executeAction((getFacingDirection() == 1.f) ? ActionID::MoveRight : ActionID::MoveLeft);
+
+		// Waits at the ledge instead of turning around, because it faces the player again every tick.
+		if (mLedgeAhead)
+			velocity.x = 0.f;
+		else
+			executeAction((getFacingDirection() == 1.f) ? ActionID::MoveRight : ActionID::MoveLeft);
 
 		break;
 	case BehaviorState::Attack:

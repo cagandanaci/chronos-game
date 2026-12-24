@@ -43,6 +43,7 @@ void Application::loadTextures()
 	// Pawns
 	mTextureManager.load(TextureID::Player, "assets/textures/sheets/player-sheet.png");
 	mTextureManager.load(TextureID::Knight, "assets/textures/sheets/knight-sheet.png");
+	mTextureManager.load(TextureID::Minotaur, "assets/textures/sheets/minotaur-sheet.png");
 	mTextureManager.load(TextureID::Wizard, "assets/textures/sheets/wizard-sheet.png");
 	mTextureManager.load(TextureID::Robot, "assets/textures/sheets/robot-sheet.png");
 	mTextureManager.load(TextureID::BossRobot, "assets/textures/sheets/boss-robot-sheet.png");
@@ -53,6 +54,8 @@ void Application::loadTextures()
 
 	mTextureManager.load(TextureID::DeathRayStart, "assets/textures/projectiles/death-ray-start.png");
 	mTextureManager.load(TextureID::DeathRay, "assets/textures/projectiles/death-ray.png");
+
+	mTextureManager.load(TextureID::Teleporter, "assets/textures/teleporter.png");
 }
 void Application::loadFonts()
 {

@@ -10,7 +10,7 @@ BossRobot::BossRobot(
 	std::pair<float, float> jumpPoints,
 	ProjectileData projectileData,
 	const std::string& name)
-	: Enemy(texture, player, ROBOT_FRAME_SIZE, BOSS_ROBOT_HITBOX, ROBOT_ZONE_ORIGIN, BOSS_ROBOT_MAX_HEALTH, projectileData, name),
+	: Enemy(texture, player, ROBOT_FRAME_SIZE, BOSS_ROBOT_HITBOX, ROBOT_ZONE_ORIGIN, BOSS_ROBOT_MAX_HEALTH, projectileData, name, true),
 	leftJumpPoint(jumpPoints.first), rightJumpPoint(jumpPoints.second),
 	mDeathRayStart(deathRayStart, DEATH_RAY_START_FRAME_SIZE, CollisionGroup::EnemyProjectile, "DeathRayStart"),
 	mDeathRay(deathRay, DEATH_RAY_FRAME_SIZE, CollisionGroup::EnemyProjectile, "DeathRay")
@@ -92,7 +92,7 @@ void BossRobot::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) c
 {
 	Enemy::drawCurrent(target, states);
 
-	if (!isDeathRayActive())
+	if (invisible || !isDeathRayActive())
 		return;
 
 	// The nodes' positions are in the robot's frame pixels, so they are drawn with the sprite's transform.

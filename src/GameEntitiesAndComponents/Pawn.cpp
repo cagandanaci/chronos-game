@@ -196,6 +196,8 @@ void Pawn::onHit(Pawn& other, bool isDamageboxHit)
 		if (foundInHitList != mHitListPerSwing.end())
 			return;
 
+		mHitListPerSwing.push_back(other.getID());
+
 		// Hitting a shield from the front stops the attack slide. 
 		// Hit pawn being pushed into wall stops the attack slide.	
 		if ((other.getActionState() == ActionState::Shielded && other.isInFront(*this))
@@ -216,12 +218,12 @@ void Pawn::onHit(Pawn& other, bool isDamageboxHit)
 		mContactCooldownTimer = mContactCooldown;
 	}
 
-	// A damagebox hit deals the base damage, a contact hit deals the contact damage.
+	// A damagebox hit uses the base damage and knockback, a contact hit uses the contact ones.
 	const float damage = isDamageboxHit ? mDamage : contactDamage;
+	const sf::Vector2f knockback = isDamageboxHit ? knockbackVelocity : contactKnockbackVelocity;
 
-	// knockbackVelocity is set for a right-facing pawn, so its x is flipped when facing left.
-	other.takeDamage(damage * damageMultiplier, *this, { knockbackVelocity.x * getFacingDirection(), knockbackVelocity.y });
-	mHitListPerSwing.push_back(other.getID());
+	// The knockback is set for a right-facing pawn, so its x is flipped when facing left.
+	other.takeDamage(damage * damageMultiplier, *this, { knockback.x * getFacingDirection(), knockback.y });
 }
 
 void Pawn::executeAction(ActionID id)

@@ -1,0 +1,353 @@
+ROOM 1
+
+Platform drawing order matters, the rest doesn't. 
+
+ background = assets/textures/backgrounds/med-room1.png
+ bounds = { { 0.f, -1192.f }, { 5760.f, 1192.f } }
+ background texture rect = { { 0, 0 }, { 2880, 596 } }
+ background scale = { 2.f, 2.f }
+
+Player spawn:
+ position = { 176.f, -84.f }
+
+Platform 1:
+ name = platform1
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 2208.f, -320.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 2:
+ name = platform2
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 2016.f, -320.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 3:
+ name = platform3
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 1824.f, -320.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 4:
+ name = platform4
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 1632.f, -320.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 5:
+ name = platform5
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 736.f, -224.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 6:
+ name = platform6
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 2560.f, -416.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 7:
+ name = platform7
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 2848.f, -512.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 8:
+ name = platform8
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 3104.f, -608.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 9:
+ name = platform9
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 4544.f, -608.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 10:
+ name = platform10
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 4352.f, -608.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 11:
+ name = platform11
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 4160.f, -608.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 12:
+ name = platform12
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 3968.f, -608.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 13:
+ name = platform13
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 352.f, -128.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 14:
+ name = platform14
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 1184.f, -320.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 15:
+ name = platform15
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 3776.f, -480.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 16:
+ name = platform16
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 3648.f, -480.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 17:
+ name = platform17
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 3456.f, -480.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Platform 18:
+ name = platform18
+ class = SpriteNode
+ texture = assets/textures/platforms/64x6-platform.png
+ texture rect = { { 0, 0 }, { 64, 7 } }
+ collision group = Platform
+ position = { 3328.f, -480.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 28.f }
+
+Trap 1:
+ name = trap1
+ class = SpriteNode
+ texture = assets/textures/platforms/spikes.png
+ collision group = KillZone
+ position = { 3328.f, -528.f }
+ scale = { 3.f, 3.f }
+ size = { 102.f, 48.f }
+
+Trap 2:
+ name = trap2
+ class = SpriteNode
+ texture = assets/textures/platforms/spikes.png
+ collision group = KillZone
+ position = { 3424.f, -528.f }
+ scale = { 3.f, 3.f }
+ size = { 102.f, 48.f }
+
+Trap 3:
+ name = trap3
+ class = SpriteNode
+ texture = assets/textures/platforms/spikes.png
+ collision group = KillZone
+ position = { 3520.f, -528.f }
+ scale = { 3.f, 3.f }
+ size = { 102.f, 48.f }
+
+Trap 4:
+ name = trap4
+ class = SpriteNode
+ texture = assets/textures/platforms/spikes.png
+ collision group = KillZone
+ position = { 3616.f, -528.f }
+ scale = { 3.f, 3.f }
+ size = { 102.f, 48.f }
+
+Trap 5:
+ name = trap5
+ class = SpriteNode
+ texture = assets/textures/platforms/spikes.png
+ collision group = KillZone
+ position = { 3712.f, -528.f }
+ scale = { 3.f, 3.f }
+ size = { 102.f, 48.f }
+
+Trap 6:
+ name = trap6
+ class = SpriteNode
+ texture = assets/textures/platforms/spikes.png
+ collision group = KillZone
+ position = { 3808.f, -528.f }
+ scale = { 3.f, 3.f }
+ size = { 102.f, 48.f }
+
+Trap 7:
+ name = trap7
+ class = SpriteNode
+ texture = assets/textures/platforms/spikes.png
+ collision group = KillZone
+ position = { 3904.f, -528.f }
+ scale = { 3.f, 3.f }
+ size = { 102.f, 48.f }
+
+Trap 8:
+ name = trap8
+ class = SpriteNode
+ texture = assets/textures/platforms/spikes.png
+ collision group = KillZone
+ position = { 3936.f, -528.f }
+ scale = { 3.f, 3.f }
+ size = { 102.f, 48.f }
+
+Teleporter (Create it when all enemies are dead, also keep in mind that when all enemies are dead, there will be a sound effect/music change):
+ name = teleporter
+ class = AnimatedSpriteNode
+ texture = assets/textures/teleportation.png
+ texture rect = { { 0, 0 }, { 64, 64 } }
+ collision group = DetectionZone
+ position = { 5392.f, -165.f }
+ scale = { 3.f, 3.f }
+ size = { 192.f, 192.f }
+
+Enemy 1:
+ name = enemy1
+ class = Knight
+ position = { 1392.f, -94.5f }
+ scale = { 3.f, 3.f }
+
+Enemy 2:
+ name = enemy2
+ class = Wizard
+ position = { 2352.f, -419.f }
+ scale = { 3.f, 3.f }
+
+Enemy 3:
+ name = enemy3
+ class = Knight
+ position = { 2864.f, -94.5f }
+ scale = { 3.f, 3.f }
+
+Enemy 4:
+ name = enemy4
+ class = Minotaur
+ position = { 4688.f, -732.5f }
+ scale = { 3.f, 3.f }
+
+Enemy 5:
+ name = enemy5
+ class = Minotaur
+ position = { 4336.f, -124.5f }
+ scale = { 3.f, 3.f }
+
+Enemy 6:
+ name = enemy6
+ class = Wizard
+ position = { 4752.f, -99.f }
+ scale = { 3.f, 3.f }
+
+
+ROOM 2
+ background = assets/textures/backgrounds/med-room2.png
+ bounds = { { 0.f, -600.f }, { 3960.f, 600.f } }
+ background texture rect = { { 0, 0 }, { 1980, 300 } }
+ background scale = { 2.f, 2.f }
+
+Player spawn:
+ position = { 112.f, -84.f }
+
+Teleporter (Create it when all enemies are dead, also keep in mind that when all enemies are dead, there will be a sound effect/music change):
+ name = teleporter
+ class = AnimatedSpriteNode
+ texture = assets/textures/teleportation.png
+ texture rect = { { 0, 0 }, { 64, 64 } }
+ collision group = DetectionZone
+ position = { 3696.f, -176.f }
+ scale = { 3.f, 3.f }
+ size = { 192.f, 192.f }
+
+Enemy 1:
+ name = enemy1
+ class = Knight
+ position = { 1104.f, -94.5f }
+ scale = { 3.f, 3.f }
+
+Enemy 2:
+ name = enemy2
+ class = Wizard
+ position = { 1648.f, -99.f }
+ scale = { 3.f, 3.f }
+
+Enemy 3:
+ name = enemy3
+ class = Minotaur
+ position = { 2352.f, -124.5f }
+ scale = { 3.f, 3.f }
+
+Enemy 4:
+ name = enemy4
+ class = Wizard
+ position = { 3056.f, -99.f }
+ scale = { 3.f, 3.f }

@@ -93,6 +93,12 @@ public:
 	// Sets the color of the entity sprite.
 	void setColor(sf::Color color);
 
+	// Hides the sprite row by row over the duration, from the feet up. Sets invisible to true after the last row.
+	void disappear(sf::Time duration);
+
+	// Shows the sprite row by row over the duration, from the head down. Sets invisible to false.
+	void appear(sf::Time duration);
+
 	// Returns the facing direction. +1 is right, -1 is left.
 	float getFacingDirection() const;
 
@@ -139,6 +145,9 @@ private:
 
 	// Returns true if the ground probe overlaps the node and the node blocks the entity.
 	bool checkGroundProbe(const SceneNode& other) const;
+
+	// Updates the shown part of the sprite while disappearing or appearing.
+	void updateShownPart(sf::Time dt);
 
 	// Applies the facing direction of the entity by changing the sign of its sprite's scale's x value. 
 	// Early returns if flipToFacing is false.
@@ -191,6 +200,8 @@ public:
 
 	// Draws the hitbox in green behind the sprite. For debugging.
 	bool drawHitbox = false;
+	// Stops the entity from being drawn. The debug boxes are still drawn if they are on.
+	bool invisible = false;
 
 private:
 	// Sprite of the entity
@@ -208,6 +219,11 @@ private:
 	float mFacingDirection = 1.f;
 
 	bool mGrounded = false;
+
+	// The part of the hitbox's height that the sprite is shown for, from the top. Between 0 and 1.
+	float mShownPart = 1.f;
+	// How much mShownPart changes in a second. Negative while disappearing, positive while appearing, zero otherwise.
+	float mShownPartSpeed = 0.f;
 };
 
 template<typename AnimID>

@@ -65,7 +65,7 @@ WIZARD ENEMY
 Frame Width  : 128.f
 Frame Height : 128.f
 
-Hitbox: pos = 32,62; size = 33,66
+Hitbox: pos = 36,62; size = 25,66
 Zone Origin (center of all zones) : 28,68
 
 Index-0	: Idle, 7 frames
@@ -90,6 +90,24 @@ Frame Height : 64.f
 Hitbox: pos = 48,29; size = 10,9
 
 Index-0 : 12 frames (fly animation uses frames 0,1)
+
+MINOTAUR ENEMY:
+Frame Width  : 128.f
+Frame Height : 128.f
+
+Hitbox: pos = 41,45; size = 34,83
+Zone Origin (center of all zones) : 58,52
+
+Index-0  : Idle,		10 frames
+Index-1  : Walk,		12 frames
+Index-2  : Attack,		7 frames (1st attack)
+Index-3  : Hurt,		3 frames
+Index-4  : Dead,		5 frames
+
+FOR THE DAMAGEBOX:
+
+attack : pos = 70,48; size = 58,70
+active frames (index-0 based) : 3
 
 ROBOT ENEMY:
 Frame Width  : 160.f

@@ -252,6 +252,8 @@ public:
 	// The velocity that the pawn sets other pawns' velocity as on hit, given for a right-facing pawn.
 	// Its x is flipped automatically when the pawn faces left.
 	sf::Vector2f knockbackVelocity = {};
+	// Used instead of knockbackVelocity when the pawn hits another pawn by touching it. Flipped the same way.
+	sf::Vector2f contactKnockbackVelocity = DEFAULT_PAWN_CONTACT_KNOCKBACK_VELOCITY;
 	// Disables entity from taking damage.
 	bool invincible = false;
 	// If true, a pawn whose hit this pawn blocks with its shield takes this pawn's damage and knockback.

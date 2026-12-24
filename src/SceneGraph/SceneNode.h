@@ -26,7 +26,7 @@ class SceneNode : public sf::Transformable, public sf::Drawable
 {
 public:
 	using Ptr = std::unique_ptr<SceneNode>;
-	enum class CollisionGroup { Player, Enemy, WorldStatic, PlayerProjectile, EnemyProjectile, Platform, Upgrade, Animation, DetectionZone, DefaultNode };
+	enum class CollisionGroup { Player, Enemy, WorldStatic, PlayerProjectile, EnemyProjectile, Platform, Upgrade, Animation, DetectionZone, KillZone, DefaultNode };
 	enum class CollisionType { NoCollision, Block, Overlap };
 
 	explicit SceneNode(const std::string& name = DEFAULT_STRING.data());
@@ -57,6 +57,7 @@ public:
 	// * Collision between Player-Upgrade is Overlap.
 	// * Collision between Enemy-Upgrade is NoCollision.
 	// * Collision between Player-DetectionZone is Overlap, DetectionZone with anything else is NoCollision.
+	// * Collision between KillZone and Player or Enemy is Overlap, KillZone with anything else is NoCollision.
 	// * Collision between PlayerProjectile-Player and EnemyProjectile-Enemy is NoCollision.
 	// * Collision between two projectiles, and between a projectile and an Upgrade, is NoCollision.
 	// * Collision of a projectile with anything else is Overlap.

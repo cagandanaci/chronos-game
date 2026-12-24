@@ -3,12 +3,27 @@
 #include "Wizard.h"
 #include "Robot.h"
 #include "BossRobot.h"
+#include "Minotaur.h"
 #include "Constants.h"
 
 #include <algorithm>
 #include <cstddef>
 #include <optional>
 #include <utility>
+
+// TODO(Bedirhan): Use the notes to create the rooms. Before doing so:
+//
+// 1. Add a list of EnemyData as a member of RoomData. Check Enemy.h to see the EnemyData struct.
+//
+// 2. Rename platforms to sprite nodes in RoomData and the mPlatforms member in Room.h. You 
+// can use Right Click -> Rename in Visual Studio for that.
+//
+// 3. Add an assertion to Room that checks that each room has at most one boss. mBoss should point 
+// to the enemy that has isBoss = true. Rooms 1 and 2 are not 
+// planned to have a boss, only Room 4 in Level 2.
+//
+// 4. You can find the information on the implementation of the teleporter from line 347 onwards. The
+// projectile data that will be used by the wizard and the robot is on lines 308 and 325 respectively.
 
 namespace
 {
@@ -206,6 +221,7 @@ void Room::update(sf::Time dt)
 	collectProjectiles();
 	checkCollisions();
 	checkProjectiles();
+	removeDeadEnemies();
 }
 
 void Room::draw()
@@ -280,8 +296,14 @@ void Room::buildScene(RoomData& data)
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
 	testEnemy->setPosition({ 700.f, -32.f });
 	testEnemy->setScale(ROOM1_SCALE);
-	mEntities.push_back(testEnemy.get());
-	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+	// mEntities.push_back(testEnemy.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+
+	auto testMinotaur = std::make_unique<Minotaur>(mTextureManager.get(TextureID::Minotaur), mPlayer);
+	testMinotaur->setPosition({ 700.f, -32.f });
+	testMinotaur->setScale(ROOM1_SCALE);
+	// mEntities.push_back(testMinotaur.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testMinotaur));
 	
 	ProjectileData fireball{
 		&mTextureManager.get(TextureID::Fireball),
@@ -321,6 +343,28 @@ void Room::buildScene(RoomData& data)
 	mBoss = testBossRobot.get();
 	// mEntities.push_back(testBossRobot.get());
 	// mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
+
+	// INFO FOR TELEPORTER, THIS ONE IS A TEST VERSION, THIS IS NOT HOW IT SHOULD BE IMPLEMENTED.
+
+	// For the actual rooms, teleporters should be created when all enemies are dead 
+	// (and if there is a boss, the check should skip it, because its body isn't removed, 
+	// and ask mBoss if it's alive instead).
+	auto teleporter = std::make_unique<AnimatedSpriteNode>(mTextureManager.get(TextureID::Teleporter),
+		sf::Vector2i{ 64, 64 }, 
+		SceneNode::CollisionGroup::DetectionZone);
+	// The bottom left corner is the most intuitive origin for the teleporter.
+	teleporter->setOrigin({ 0, teleporter->getCollisionBounds().size.y });
+	teleporter->setPosition({ 800.f, 32.f });
+	teleporter->setScale({ 4.f, 4.f });
+	enum class TeleporterAnim { Idle, Teleportation };
+	teleporter->animationComp.addClip(TeleporterAnim::Idle, AnimationClip(0, 4, sf::seconds(0.1f)), true);
+	teleporter->animationComp.addClip(TeleporterAnim::Teleportation, AnimationClip(1, 18, sf::seconds(0.1f), false));
+	// There will only be one teleporter. Add a fitting line to detect it. DetectionZone ignores collision with everything but the player.
+	// When it detects the player, the room should call the Entity::disappear function. It will ask for a duration, which should be the Teleportation 
+	// animation clip's duration. Use animationComp.getCurrentClipDuration to get it. This function will set the player invisible after playing an
+	// animation through code. After it's invisible, it should be detached from the scene graph, moved to the World, attached 
+	// to the scene graph in the next room before it's built, and set visible (invisible = false) again.
+	mSceneLayers[Teleportation]->attachChild(std::move(teleporter));
 }
 
 void Room::checkCollisions()
@@ -361,7 +405,12 @@ void Room::checkCollisions()
 		floors.push_back(platform);
 
 	for (Entity* entity : mEntities)
+	{
 		entity->updateGrounded(floors);
+
+		if (auto* enemy = dynamic_cast<Enemy*>(entity))
+			enemy->updateLedgeAhead(floors);
+	}
 }
 
 void Room::collectProjectiles()
@@ -421,4 +470,19 @@ void Room::checkProjectiles()
 			return true;
 		});
 	mProjectiles.erase(removed, mProjectiles.end());
+}
+
+void Room::removeDeadEnemies()
+{
+	auto removed = std::remove_if(mEntities.begin(), mEntities.end(),
+		[this](Entity* entity)
+		{
+			auto* enemy = dynamic_cast<Enemy*>(entity);
+			if (!enemy || !enemy->isMarkedForRemoval())
+				return false;
+
+			mSceneLayers[Objects]->detachChild(*enemy);
+			return true;
+		});
+	mEntities.erase(removed, mEntities.end());
 }

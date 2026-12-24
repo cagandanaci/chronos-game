@@ -88,6 +88,8 @@ inline constexpr float DEFAULT_PAWN_DAMAGE = 20.f;
 inline constexpr sf::Time DEFAULT_PAWN_CONTACT_DAMAGE_COOLDOWN = sf::seconds(1.f);
 // Default damage a pawn deals by touching another pawn.
 inline constexpr float DEFAULT_PAWN_CONTACT_DAMAGE = 10.f;
+// Default knockback velocity of a contact hit, given for a right-facing pawn.
+inline constexpr sf::Vector2f DEFAULT_PAWN_CONTACT_KNOCKBACK_VELOCITY{ 800.f, -500.f };
 // Default time after a fire animation finishes before the pawn can fire again.
 inline constexpr sf::Time DEFAULT_PAWN_FIRE_COOLDOWN = sf::seconds(1.f);
 
@@ -165,6 +167,8 @@ inline constexpr sf::Time DEFAULT_ENEMY_HITSTUN_DURATION = sf::seconds(0.4f);
 inline constexpr sf::Time DEFAULT_ENEMY_ATTACK_COOLDOWN = sf::seconds(1.f);
 // Default enemy patrol radius
 inline constexpr float DEFAULT_ENEMY_PATROL_RADIUS = 200.f;
+// An enemy standing this much higher or lower than its patrol center is on another floor.
+inline constexpr float ENEMY_FLOOR_CHANGE_HEIGHT = 10.f;
 // Default detection zone.
 inline constexpr sf::FloatRect DEFAULT_ENEMY_DETECTION_ZONE{ { 0, 0 }, { 300.f, 150.f } };
 // Default pursuit zone.
@@ -183,6 +187,8 @@ inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_REACTION_TIME = sf::seconds(0.1f)
 inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_LOWER_TIME = sf::seconds(1.f);
 // Default time an enemy stays red after it gets hit.
 inline constexpr sf::Time DEFAULT_ENEMY_HIT_COLOR_DURATION = sf::seconds(0.1f);
+
+inline constexpr sf::Time DEFAULT_ENEMY_BODY_DURATION = sf::seconds(5.f);
 
 /* ---------------------
 		Shield
@@ -209,6 +215,27 @@ inline constexpr sf::Vector2f KNIGHT_ZONE_ORIGIN{ 28.f, 68.f };
 inline constexpr sf::FloatRect KNIGHT_DAMAGEBOX{ { 15.f, 48.f }, { 86.f, 80.f } };
 // Knight attack damage frames.
 inline const std::vector<int> KNIGHT_ATTACK_DAMAGE_FRAMES{ 4 };
+
+/* ---------------------
+		  Minotaur
+ ---------------------- */
+
+// Minotaur maximum health.
+inline constexpr float MINOTAUR_MAX_HEALTH = 150.f;
+// Minotaur damage.
+inline constexpr float MINOTAUR_DAMAGE = 40.f;
+// Minotaur knockback velocity, given for a right-facing minotaur.
+inline constexpr sf::Vector2f MINOTAUR_KNOCKBACK_VELOCITY{ 1000.f, -600.f };
+// Minotaur frame size
+inline constexpr sf::Vector2i MINOTAUR_FRAME_SIZE{ 128, 128 };
+// Minotaur hitbox
+inline constexpr sf::FloatRect MINOTAUR_HITBOX{ { 41.f, 45.f },{ 34.f, 83.f } };
+// Minotaur zone origin, at zone center.
+inline constexpr sf::Vector2f MINOTAUR_ZONE_ORIGIN{ 58.f, 52.f };
+// Minotaur attack damagebox.
+inline constexpr sf::FloatRect MINOTAUR_ATTACK_DAMAGEBOX{ { 70.f, 48.f }, { 62.f, 70.f } };
+// Minotaur attack damage frames.
+inline const std::vector<int> MINOTAUR_ATTACK_DAMAGE_FRAMES{ 3 };
 
 
 /* ---------------------
@@ -303,7 +330,7 @@ inline constexpr float WIZARD_MAX_HEALTH = 100.f;
 // Wizard frame size
 inline constexpr sf::Vector2i WIZARD_FRAME_SIZE{ 128, 128 };
 // Wizard hitbox
-inline constexpr sf::FloatRect WIZARD_HITBOX{ { 32.f, 62.f }, { 33.f, 66.f } };
+inline constexpr sf::FloatRect WIZARD_HITBOX{ { 36.f, 62.f }, { 25.f, 66.f } };
 // Wizard zone origin, at zone center.
 inline constexpr sf::Vector2f WIZARD_ZONE_ORIGIN{ 28.f, 68.f };
 

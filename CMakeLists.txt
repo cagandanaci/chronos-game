@@ -35,6 +35,7 @@ set(SOURCES
     src/GameEntitiesAndComponents/Enemies/Enemy.cpp
     src/GameEntitiesAndComponents/Enemies/Knight.cpp
     src/GameEntitiesAndComponents/Enemies/Wizard.cpp
+    src/GameEntitiesAndComponents/Enemies/Minotaur.cpp
     src/GameEntitiesAndComponents/Enemies/Robot.cpp
     src/GameEntitiesAndComponents/Enemies/BossRobot.cpp
 

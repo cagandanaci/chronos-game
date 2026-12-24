@@ -5,8 +5,30 @@
 #include "Constants.h"
 
 #include <string>
+#include <vector>
 
 #include <SFML/Graphics.hpp>
+
+/*
+*===============================================================
+*						ENEMY DATA STRUCT
+*===============================================================
+*/
+
+enum class EnemyType { Knight, Minotaur, Wizard, Robot, BossRobot };
+
+// Everything a room needs to create an enemy, except the player.
+struct EnemyData
+{
+	EnemyType type = EnemyType::Knight;
+
+	// The world position of the center of the enemy's hitbox.
+	sf::Vector2f position;
+	sf::Vector2f scale = { 1.f, 1.f };
+
+	// Left empty for enemies that don't shoot.
+	ProjectileData projectileData;
+};
 
 /*
 *===============================================================
@@ -27,7 +49,8 @@ public:
 		sf::Vector2f zoneOrigin,
 		float maxHealth,
 		ProjectileData projectileData = {},
-		const std::string& name = DEFAULT_STRING.data()
+		const std::string& name = DEFAULT_STRING.data(),
+		bool isBoss = false
 	);
 	virtual ~Enemy() = default;
 
@@ -43,6 +66,9 @@ public:
 
 	// Returns the behavior of the enemy.
 	BehaviorState getBehavior() const;
+
+	// Returns true once the enemy's body should be removed from the room. Never true for bosses.
+	bool isMarkedForRemoval() const;
 
 	// Returns true if enemy is in patrol zone.
 	bool isInPatrolZone() const;
@@ -88,6 +114,9 @@ public:
 
 	// Returns true if player in the direction enemy is facing towards and if player is in the zone.
 	bool isPlayerInSight(sf::FloatRect zone) const;
+
+	// Checks if there is a floor right past the enemy's front foot. Called by the room after updateGrounded.
+	void updateLedgeAhead(const std::vector<SceneNode*>& floors);
 
 	// Returns the horizontal distance between the enemy and the player. Returns -1 if there is no player.
 	float getPlayerDistanceX() const;
@@ -169,8 +198,11 @@ public:
 	sf::Time shieldLowerTime = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
 	// The time the enemy flashes white after it gets hit.
 	sf::Time hitColorTime = DEFAULT_ENEMY_HIT_COLOR_DURATION;
-	// The position of enemy patrol zone's center. It's initialized to enemy's spawn position.
-	float patrolCenter;
+	// The time the enemy's body stays after its death animation finishes.
+	sf::Time bodyDuration = DEFAULT_ENEMY_BODY_DURATION;
+	// The position of enemy patrol zone's center. It's initialized to enemy's spawn position,
+	// and moves to where the enemy lands when it ends up on a higher or lower floor.
+	sf::Vector2f patrolCenter;
 	// The radius of enemy patrol zone.
 	float patrolRadius = DEFAULT_ENEMY_PATROL_RADIUS;
 
@@ -188,6 +220,9 @@ private:
 
 	// The center of all zones enemy uses for its AI. It uses local coordinates.
 	sf::Vector2f mZoneOrigin;
+
+	// The body of a boss stays until the room changes.
+	const bool mIsBoss;
 
 	// If player is found in this zone while BehaviorState is Patrol, it becomes Engage.
 	sf::FloatRect mDetectionZone = DEFAULT_ENEMY_DETECTION_ZONE;
@@ -209,6 +244,11 @@ private:
 	sf::Time mShieldLowerTimer = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
 	// Counts down while the enemy flashes white. The enemy's color is reset when it reaches zero.
 	sf::Time mHitColorTimer = sf::Time::Zero;
+	// Counts down after the death animation finishes. The enemy is marked for removal when it reaches zero.
+	sf::Time mBodyTimer = DEFAULT_ENEMY_BODY_DURATION;
+	bool mMarkedForRemoval = false;
+	// True if the enemy is grounded and there is no floor past its front foot.
+	bool mLedgeAhead = false;
 	// True if the enemy was attacking in the last tick.
 	bool mWasAttacking = false;
 	// True if the enemy was raising or holding its shield in the last tick. Used to reset the shield lower timer when the shield is lowered.

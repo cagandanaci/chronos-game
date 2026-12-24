@@ -108,6 +108,7 @@ private:
 		Objects,
 		Player,
 		Projectiles,
+		Teleportation,
 		LayerCount
 	};
 
@@ -120,6 +121,9 @@ private:
 
 	void collectProjectiles();
 	void checkProjectiles();
+
+	// Removes the enemies marked for removal. It must be called after all the collision checks.
+	void removeDeadEnemies();
 
 	/*==================================================================
 	*							MEMBER DATA

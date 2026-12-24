@@ -117,6 +117,41 @@ void Entity::setColor(sf::Color color)
 	mSprite.setColor(color);
 }
 
+void Entity::disappear(sf::Time duration)
+{
+	assert(duration > sf::Time::Zero && "Duration must be positive.");
+
+	if (!invisible)
+		mShownPartSpeed = -1.f / duration.asSeconds();
+}
+
+void Entity::appear(sf::Time duration)
+{
+	assert(duration > sf::Time::Zero && "Duration must be positive.");
+
+	// Continues from the current row if the entity was still disappearing.
+	if (mShownPartSpeed == 0.f)
+		mShownPart = 0.f;
+
+	mShownPartSpeed = 1.f / duration.asSeconds();
+	invisible = false;
+}
+
+void Entity::updateShownPart(sf::Time dt)
+{
+	if (mShownPartSpeed == 0.f)
+		return;
+
+	mShownPart += mShownPartSpeed * dt.asSeconds();
+
+	if (mShownPart > 0.f && mShownPart < 1.f)
+		return;
+
+	invisible = mShownPartSpeed < 0.f;
+	mShownPart = 1.f;
+	mShownPartSpeed = 0.f;
+}
+
 float Entity::getFacingDirection() const
 {
 	return mFacingDirection;
@@ -266,6 +301,8 @@ void Entity::updateCurrent(sf::Time dt)
 	updateAnimations();
 	sf::IntRect textureRect = mAnimationComp.update(dt);
 	mSprite.setTextureRect(textureRect);
+
+	updateShownPart(dt);
 }
 
 void Entity::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
@@ -282,7 +319,21 @@ void Entity::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) cons
 		target.draw(hitboxShape, boxStates);
 	}
 
-	target.draw(mSprite, states);
+	if (invisible)
+		return;
+
+	if (mShownPartSpeed == 0.f)
+	{
+		target.draw(mSprite, states);
+		return;
+	}
+
+	// Draws a cropped copy, so the sprite itself keeps its whole frame.
+	sf::Sprite cropped = mSprite;
+	sf::IntRect textureRect = mSprite.getTextureRect();
+	textureRect.size.y = std::min(textureRect.size.y, static_cast<int>(mHitbox.position.y + mHitbox.size.y * mShownPart));
+	cropped.setTextureRect(textureRect);
+	target.draw(cropped, states);
 }
 
 void Entity::applyFacing()

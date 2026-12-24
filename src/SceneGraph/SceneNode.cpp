@@ -97,6 +97,16 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	if (otherGroup == CollisionGroup::DetectionZone)
 		return collisionGroup == CollisionGroup::Player ? CollisionType::Overlap : CollisionType::NoCollision;
 
+	auto isPawn = [](CollisionGroup group) {
+		return group == CollisionGroup::Player || group == CollisionGroup::Enemy;
+	};
+
+	// KillZone
+	if (collisionGroup == CollisionGroup::KillZone)
+		return isPawn(otherGroup) ? CollisionType::Overlap : CollisionType::NoCollision;
+	if (otherGroup == CollisionGroup::KillZone)
+		return isPawn(collisionGroup) ? CollisionType::Overlap : CollisionType::NoCollision;
+
 	auto isProjectile = [](CollisionGroup group) {
 		return group == CollisionGroup::PlayerProjectile || group == CollisionGroup::EnemyProjectile;
 	};

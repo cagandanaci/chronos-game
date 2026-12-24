@@ -43,12 +43,15 @@ enum class TextureID
 	Wizard,
 	Robot,
 	BossRobot,
+	Minotaur,
 
 	Fireball,
 	RobotBullet,
 
 	DeathRayStart,
 	DeathRay,
+
+	Teleporter,
 
 	// Buttons
 	NormalButton,
