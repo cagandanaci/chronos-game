@@ -51,6 +51,8 @@ enum class TextureID
 	DeathRayStart,
 	DeathRay,
 
+	Spikes,
+
 	Teleporter,
 
 	// Buttons

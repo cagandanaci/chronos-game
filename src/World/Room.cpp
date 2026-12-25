@@ -193,8 +193,7 @@ float Room::getBossMaxHealth() const
 
 sf::Vector2f Room::getPlayerCenter() const
 {
-	// Replace this with player's center.
-	return mPlayer->getPosition();
+	return mPlayer->getCollisionBounds().getCenter();
 }
 
 const sf::FloatRect& Room::getBounds() const
@@ -317,10 +316,10 @@ void Room::buildScene(RoomData& data)
 	};
 
 	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mPlayer, fireball);
-	testWizard->setPosition({ 800.f, -32.f });
+	testWizard->setPosition({ 450.f, -250.f });
 	testWizard->setScale(ROOM1_SCALE);
-	// mEntities.push_back(testWizard.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testWizard));
+	mEntities.push_back(testWizard.get());
+	mSceneLayers[Objects]->attachChild(std::move(testWizard));
 
 	ProjectileData robotBullet{
 		&mTextureManager.get(TextureID::RobotBullet),
@@ -365,6 +364,18 @@ void Room::buildScene(RoomData& data)
 	// animation through code. After it's invisible, it should be detached from the scene graph, moved to the World, attached 
 	// to the scene graph in the next room before it's built, and set visible (invisible = false) again.
 	mSceneLayers[Teleportation]->attachChild(std::move(teleporter));
+
+	auto platform = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::BlackTexture), SceneNode::CollisionGroup::Platform);
+	platform->setPosition({ 400.f, -250.f });
+	platform->setScale({ 30.f, 1.f });
+	mPlatforms.push_back(platform.get());
+	mSceneLayers[Platforms]->attachChild(std::move(platform));
+
+	auto spikes = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::Spikes), SceneNode::CollisionGroup::KillZone);
+	spikes->setPosition({ 700.f, -48.f });
+	spikes->setScale({ 3.f, 3.f });
+	mPlatforms.push_back(spikes.get());
+	mSceneLayers[Platforms]->attachChild(std::move(spikes));
 }
 
 void Room::checkCollisions()

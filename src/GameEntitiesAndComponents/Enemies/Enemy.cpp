@@ -7,31 +7,6 @@
 
 namespace
 {
-	// Draws every visible pixel of the texture in white, keeping its transparency.
-	constexpr std::string_view HIT_FLASH_SHADER = R"(
-		uniform sampler2D texture;
-
-		void main()
-		{
-			vec4 pixel = texture2D(texture, gl_TexCoord[0].xy);
-			gl_FragColor = vec4(1.0, 1.0, 1.0, pixel.a * gl_Color.a);
-		}
-	)";
-
-	// Returns the hit flash shader, loaded on the first call. Returns nullptr if shaders aren't available.
-	const sf::Shader* getHitFlashShader()
-	{
-		static sf::Shader shader;
-		static const bool loaded = [] {
-			if (!sf::Shader::isAvailable() || !shader.loadFromMemory(HIT_FLASH_SHADER, sf::Shader::Type::Fragment))
-				return false;
-			shader.setUniform("texture", sf::Shader::CurrentTexture);
-			return true;
-		}();
-
-		return loaded ? &shader : nullptr;
-	}
-
 	void centerRectOn(sf::FloatRect& rect, sf::Vector2f center)
 	{
 		rect.position.x = center.x - rect.size.x / 2.f;
@@ -139,17 +114,12 @@ void Enemy::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVe
 {
 	Pawn::takeDamage(damage, causer, knockbackVelocity);
 
-	// Only a hit that got through makes the enemy flash white, not a blocked hit or one taken while invincible.
+	// Only a hit that got through turns the enemy red, not a blocked hit or one taken while invincible.
 	if (mActionState == ActionState::Hurt || mActionState == ActionState::Dead)
+	{
+		setColor(sf::Color::Red);
 		mHitColorTimer = hitColorTime;
-}
-
-void Enemy::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
-{
-	if (mHitColorTimer > sf::Time::Zero)
-		states.shader = getHitFlashShader();
-
-	Pawn::drawCurrent(target, states);
+	}
 }
 
 Enemy::BehaviorState Enemy::getBehavior() const
@@ -213,6 +183,17 @@ void Enemy::setRangedZoneSize(sf::Vector2f size)
 	assertZoneRule();
 }
 
+void Enemy::setZoneHeights(float height, float engageHeight)
+{
+	mAttackZone.size.y = height;
+	mShieldZone.size.y = height;
+	mDetectionZone.size.y = height;
+	mRangedZone.size.y = height;
+	mEngageZone.size.y = engageHeight;
+	setZoneOrigin(mZoneOrigin);
+	assertZoneRule();
+}
+
 sf::FloatRect Enemy::getZoneInWorld(sf::FloatRect zone) const
 {
 	sf::Transform transform = getWorldTransform();
@@ -254,7 +235,8 @@ void Enemy::updateLedgeAhead(const std::vector<SceneNode*>& floors)
 
 	// The sprite's transform flips with the facing, so the front is always the right side of the hitbox.
 	const sf::FloatRect hitbox = getHitbox();
-	const sf::FloatRect ledgeProbe = getZoneInWorld({ hitbox.position + hitbox.size, { 1.f, 1.f } });
+	const sf::Vector2f frontFoot = hitbox.position + hitbox.size;
+	const sf::FloatRect ledgeProbe = getZoneInWorld({ { frontFoot.x + ENEMY_LEDGE_PROBE_DISTANCE, frontFoot.y }, { 1.f, 1.f } });
 
 	mLedgeAhead = std::none_of(floors.begin(), floors.end(), [&](const SceneNode* floor) {
 		return getCollisionTypeWith(*floor) == CollisionType::Block
@@ -525,7 +507,8 @@ void Enemy::handleActions()
 
 		break;
 	case BehaviorState::RangedAttack:
-		setFacingDirection(mPlayer->getPosition().x - getPosition().x);
+		if(mActionState != ActionState::Firing)
+			setFacingDirection(mPlayer->getPosition().x - getPosition().x);
 
 		if (canFire())
 			executeAction(ActionID::Fire);

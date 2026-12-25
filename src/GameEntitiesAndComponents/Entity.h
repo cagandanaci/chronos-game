@@ -59,6 +59,9 @@ protected:
 	// Returns the transform of the sprite relative to the entity. 
 	sf::Transform getSpriteTransform() const;
 
+	// Sets the origin of the sprite, in local coordinates. The entity's position is where the origin is drawn.
+	void setSpriteOrigin(sf::Vector2f origin);
+
 	// Changes the hitbox, in local coordinates. The sprite's origin stays where the constructor's hitbox put it.
 	void setHitbox(sf::FloatRect hitbox);
 

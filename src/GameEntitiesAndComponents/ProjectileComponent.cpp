@@ -42,8 +42,8 @@ void ProjectileComponent::fire(sf::Vector2f spawnOffset)
 	const sf::Vector2f ownerScale = mOwner.getScale();
 	const sf::Vector2f scaledOffset(spawnOffset.x * std::abs(ownerScale.x) * dir, spawnOffset.y * std::abs(ownerScale.y));
 
-	// Use owner's world position because projectiles live in their own scene layer
-	sf::Vector2f spawnPos = mOwner.getWorldPosition() + scaledOffset;
+	// Use the center of the owner's hitbox in world coordinates because projectiles live in their own scene layer
+	sf::Vector2f spawnPos = mOwner.getCollisionBounds().getCenter() + scaledOffset;
 	projectile->setPosition(spawnPos);
 	projectile->setScale(data.scale);
 	projectile->setVolleyID(mOwner.getVolleyID());

@@ -65,14 +65,14 @@ WIZARD ENEMY
 Frame Width  : 128.f
 Frame Height : 128.f
 
-Hitbox: pos = 36,62; size = 25,66
-Zone Origin (center of all zones) : 28,68
+Hitbox: pos = 38,66; size = 21,62
+Zone Origin (center of all zones) : 28,100
 
 Index-0	: Idle, 7 frames
 Index-1 : Walk, 6 frames
 Index-2 : Attack1, 4 frames (damagebox: pos=68,75; size=47,37; frames=2)
 Index-3 : Attack2, 4 frames (damagebox: pos=76,86; size=48,17; frames=2,3)
-Index-4 : Shoot, 8 frames (projectile spawn frame = 7, spawn offset = 55,-15)
+Index-4 : Shoot, 8 frames (projectile spawn frame = 7, spawn offset = 55,-17)
 Index-5 : Attack3, 14 frames (flame, the damagebox changes during the clip)
           A: pos = 54,74; size = 40,20; frames = 3
           B: pos = 54,74; size = 58,20; frames = 4
@@ -115,7 +115,7 @@ Frame Height : 96.f
 
 Hitbox: pos = 41,28; size = 76,68
 Hitbox while ShieldUp: pos = 41,28; size = 82,68
-Zone Origin (center of all zones) : 79,36
+Zone Origin (center of all zones) : 79,72 (79,36 for boss robot)
 
 Index-0	: Idle, 2 frames
 Index-1 : Move, 4 frames

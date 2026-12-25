@@ -55,6 +55,8 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::DeathRayStart, "assets/textures/projectiles/death-ray-start.png");
 	mTextureManager.load(TextureID::DeathRay, "assets/textures/projectiles/death-ray.png");
 
+	mTextureManager.load(TextureID::Spikes, "assets/textures/platforms/spikes.png");
+
 	mTextureManager.load(TextureID::Teleporter, "assets/textures/teleporter.png");
 }
 void Application::loadFonts()

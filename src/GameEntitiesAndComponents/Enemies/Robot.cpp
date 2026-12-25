@@ -23,6 +23,8 @@ Robot::Robot(const sf::Texture& texture,
 	rangedEnabled = true;
 	shieldEnabled = true;
 	hasShieldRaiseAnimation = true;
+
+	setZoneHeights(ROBOT_ZONE_HEIGHT, ROBOT_ENGAGE_ZONE_HEIGHT);
 }
 
 void Robot::updateCurrent(sf::Time dt)

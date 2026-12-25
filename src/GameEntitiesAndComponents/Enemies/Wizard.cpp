@@ -7,7 +7,7 @@ Wizard::Wizard(const sf::Texture& texture,
 	: Enemy(texture, player, WIZARD_FRAME_SIZE, WIZARD_HITBOX, WIZARD_ZONE_ORIGIN, WIZARD_MAX_HEALTH, projectileData, name)
 {
 	addAnimationClip(AnimID::Idle, AnimationClip(0, 7, sf::seconds(0.15f)), true);
-	addAnimationClip(AnimID::Walk, AnimationClip(1, 6, sf::seconds(0.1f)));
+	addAnimationClip(AnimID::Walk, AnimationClip(1, 6, sf::seconds(0.15f)));
 	addAnimationClip(AnimID::Attack1, AnimationClip(2, 4, sf::seconds(0.15f), false));
 	addAnimationClip(AnimID::Attack2, AnimationClip(3, 4, sf::seconds(0.15f), false));
 	addAnimationClip(AnimID::Shoot, AnimationClip(4, 8, sf::seconds(0.1f), false));
@@ -30,6 +30,7 @@ Wizard::Wizard(const sf::Texture& texture,
 	setDetectionZoneSize(WIZARD_DETECTION_ZONE_SIZE);
 	setShieldZoneSize(WIZARD_SHIELD_ZONE_SIZE);
 	setAttackZoneSize(WIZARD_ATTACK_ZONE_SIZE);
+	setZoneHeights(WIZARD_ZONE_HEIGHT, WIZARD_ENGAGE_ZONE_HEIGHT);
 }
 
 void Wizard::onFireStart()

@@ -38,6 +38,11 @@ sf::FloatRect Entity::getGroundProbe() const
 	return transform.transformRect(probe);
 }
 
+void Entity::setSpriteOrigin(sf::Vector2f origin)
+{
+	mSprite.setOrigin(origin);
+}
+
 void Entity::setHitbox(sf::FloatRect hitbox)
 {
 	mHitbox = hitbox;

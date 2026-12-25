@@ -12,6 +12,8 @@ Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hit
 	maxHealth(maxHealth),
 	mHealth(maxHealth)
 {
+	// The origin of pawns is at their feet, the bottom center of the hitbox.
+	setSpriteOrigin({ hitbox.position.x + hitbox.size.x / 2.f, hitbox.position.y + hitbox.size.y });
 }
 
 bool Pawn::wasPushedIntoWall() const
@@ -253,6 +255,15 @@ void Pawn::onCollision(SceneNode& other, CollisionSide side)
 		&& (side == CollisionSide::Right || side == CollisionSide::Left))
 	{
 		mPushedIntoWall = true;
+	}
+
+	if (getCollisionTypeWith(other) == CollisionType::Overlap)
+	{
+		if (other.collisionGroup == CollisionGroup::KillZone)
+		{
+			mHealth = 0.f;
+			mActionState = ActionState::Dead;
+		}
 	}
 }
 

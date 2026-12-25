@@ -1,6 +1,7 @@
 ROOM 1
 
 Platform drawing order matters, the rest doesn't. 
+Positions of the player and the enemies are at their feet, the bottom center of their hitbox.
 
  background = assets/textures/backgrounds/med-room1.png
  bounds = { { 0.f, -1192.f }, { 5760.f, 1192.f } }
@@ -8,7 +9,7 @@ Platform drawing order matters, the rest doesn't.
  background scale = { 2.f, 2.f }
 
 Player spawn:
- position = { 176.f, -84.f }
+ position = { 176.f, 0.f }
 
 Platform 1:
  name = platform1
@@ -275,37 +276,37 @@ Teleporter (Create it when all enemies are dead, also keep in mind that when all
 Enemy 1:
  name = enemy1
  class = Knight
- position = { 1392.f, -94.5f }
+ position = { 1392.f, 0.f }
  scale = { 3.f, 3.f }
 
 Enemy 2:
  name = enemy2
  class = Wizard
- position = { 2352.f, -419.f }
+ position = { 2352.f, -320.f }
  scale = { 3.f, 3.f }
 
 Enemy 3:
  name = enemy3
  class = Knight
- position = { 2864.f, -94.5f }
+ position = { 2864.f, 0.f }
  scale = { 3.f, 3.f }
 
 Enemy 4:
  name = enemy4
  class = Minotaur
- position = { 4688.f, -732.5f }
+ position = { 4688.f, -608.f }
  scale = { 3.f, 3.f }
 
 Enemy 5:
  name = enemy5
  class = Minotaur
- position = { 4336.f, -124.5f }
+ position = { 4336.f, 0.f }
  scale = { 3.f, 3.f }
 
 Enemy 6:
  name = enemy6
  class = Wizard
- position = { 4752.f, -99.f }
+ position = { 4752.f, 0.f }
  scale = { 3.f, 3.f }
 
 
@@ -316,7 +317,7 @@ ROOM 2
  background scale = { 2.f, 2.f }
 
 Player spawn:
- position = { 112.f, -84.f }
+ position = { 112.f, 0.f }
 
 Teleporter (Create it when all enemies are dead, also keep in mind that when all enemies are dead, there will be a sound effect/music change):
  name = teleporter
@@ -331,23 +332,23 @@ Teleporter (Create it when all enemies are dead, also keep in mind that when all
 Enemy 1:
  name = enemy1
  class = Knight
- position = { 1104.f, -94.5f }
+ position = { 1104.f, 0.f }
  scale = { 3.f, 3.f }
 
 Enemy 2:
  name = enemy2
  class = Wizard
- position = { 1648.f, -99.f }
+ position = { 1648.f, 0.f }
  scale = { 3.f, 3.f }
 
 Enemy 3:
  name = enemy3
  class = Minotaur
- position = { 2352.f, -124.5f }
+ position = { 2352.f, 0.f }
  scale = { 3.f, 3.f }
 
 Enemy 4:
  name = enemy4
  class = Wizard
- position = { 3056.f, -99.f }
+ position = { 3056.f, 0.f }
  scale = { 3.f, 3.f }

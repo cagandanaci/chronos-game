@@ -160,7 +160,7 @@ inline const std::vector<int> PLAYER_ATTACK_3_DAMAGE_FRAMES{ 3, 4 };
 // Default enemy max health
 inline constexpr float DEFAULT_ENEMY_MAX_HEALTH = 100.f;
 // Default enemy movement speed
-inline constexpr float DEFAULT_ENEMY_MOVEMENT_SPEED = 300.f;
+inline constexpr float DEFAULT_ENEMY_MOVEMENT_SPEED = 200.f;
 // Default enemy hitstun duration
 inline constexpr sf::Time DEFAULT_ENEMY_HITSTUN_DURATION = sf::seconds(0.4f);
 // Default enemy cooldown duration
@@ -169,6 +169,8 @@ inline constexpr sf::Time DEFAULT_ENEMY_ATTACK_COOLDOWN = sf::seconds(1.f);
 inline constexpr float DEFAULT_ENEMY_PATROL_RADIUS = 200.f;
 // An enemy standing this much higher or lower than its patrol center is on another floor.
 inline constexpr float ENEMY_FLOOR_CHANGE_HEIGHT = 10.f;
+// How far in front of its hitbox an enemy checks for a ledge, in its frame pixels.
+inline constexpr float ENEMY_LEDGE_PROBE_DISTANCE = 12.f;
 // Default detection zone.
 inline constexpr sf::FloatRect DEFAULT_ENEMY_DETECTION_ZONE{ { 0, 0 }, { 300.f, 150.f } };
 // Default pursuit zone.
@@ -252,8 +254,11 @@ inline constexpr sf::FloatRect ROBOT_HITBOX{ { 41.f, 28.f },{ 76.f, 68.f } };
 inline constexpr sf::FloatRect ROBOT_SHIELD_UP_HITBOX{ { 41.f, 28.f },{ 80.f, 68.f } };
 // Robot patrol radius
 inline constexpr float ROBOT_PATROL_RADIUS = 300.f;
-// Robot zone origin, at zone center.
-inline constexpr sf::Vector2f ROBOT_ZONE_ORIGIN{ 79.f, 36.f };
+// Robot zone origin, at zone center. Level with the middle of the player's hitbox when both are on the same floor.
+inline constexpr sf::Vector2f ROBOT_ZONE_ORIGIN{ 79.f, 72.f };
+// Robot zone heights, about 80 px in the world. The player isn't seen on floors at least 125 px higher or lower.
+inline constexpr float ROBOT_ZONE_HEIGHT = 22.f;
+inline constexpr float ROBOT_ENGAGE_ZONE_HEIGHT = 23.f;
 // Robot scale in the world.
 inline constexpr sf::Vector2f ROBOT_SCALE{ 3.5f, 3.5f };
 // Robot shoot 1 projectile spawn frames.
@@ -281,6 +286,8 @@ inline constexpr float BOSS_ROBOT_MAX_HEALTH = 300.f;
 inline constexpr sf::Vector2f BOSS_ROBOT_SCALE{ 4.f, 4.f };
 // Boss robot hitbox. Covers the head, torso and legs, without the forearms.
 inline constexpr sf::FloatRect BOSS_ROBOT_HITBOX{ { 58.f, 30.f }, { 44.f, 66.f } };
+// Boss robot zone origin, at zone center.
+inline constexpr sf::Vector2f BOSS_ROBOT_ZONE_ORIGIN{ 79.f, 36.f };
 // Boss robot death ray damage.
 inline constexpr float BOSS_ROBOT_DAMAGE = 70.f;
 // Boss robot bullet damage.
@@ -330,16 +337,20 @@ inline constexpr float WIZARD_MAX_HEALTH = 100.f;
 // Wizard frame size
 inline constexpr sf::Vector2i WIZARD_FRAME_SIZE{ 128, 128 };
 // Wizard hitbox
-inline constexpr sf::FloatRect WIZARD_HITBOX{ { 36.f, 62.f }, { 25.f, 66.f } };
-// Wizard zone origin, at zone center.
-inline constexpr sf::Vector2f WIZARD_ZONE_ORIGIN{ 28.f, 68.f };
+inline constexpr sf::FloatRect WIZARD_HITBOX{ { 38.f, 66.f }, { 21.f, 62.f } };
+// Wizard zone origin, at zone center. Level with the middle of the player's hitbox when both are on the same floor.
+inline constexpr sf::Vector2f WIZARD_ZONE_ORIGIN{ 28.f, 100.f };
 
 // Wizard zone sizes. Detection is 200 px wider than the default, the others are 100 px wider.
+// Their heights are replaced by the zone heights below.
 inline constexpr sf::Vector2f WIZARD_DETECTION_ZONE_SIZE{ 500.f, 150.f };
 inline constexpr sf::Vector2f WIZARD_ENGAGE_ZONE_SIZE{ 650.f, 200.f };
 inline constexpr sf::Vector2f WIZARD_ATTACK_ZONE_SIZE{ 175.f, 150.f };
 inline constexpr sf::Vector2f WIZARD_SHIELD_ZONE_SIZE{ 225.f, 150.f };
 inline constexpr sf::Vector2f WIZARD_RANGED_ZONE_SIZE{ 525.f, 150.f };
+// Wizard zone heights, about 80 px in the world. The player isn't seen on floors at least 125 px higher or lower.
+inline constexpr float WIZARD_ZONE_HEIGHT = 26.f;
+inline constexpr float WIZARD_ENGAGE_ZONE_HEIGHT = 27.f;
 
 // Wizard damagebox for attack 1 (slash).
 inline constexpr sf::FloatRect WIZARD_ATTACK_1_DAMAGEBOX{ { 68.f, 75.f }, { 47.f, 37.f } };
@@ -366,7 +377,7 @@ inline constexpr float WIZARD_ATTACK_3_MAX_DISTANCE = 175.f;
 // Wizard shoot projectile spawn frames.
 inline const std::vector<int> WIZARD_SHOOT_FIRE_FRAMES{ 6 };
 // Wizard shoot projectile spawn offset in frame pixels, given for a right-facing wizard.
-inline constexpr sf::Vector2f WIZARD_SHOOT_FIRE_OFFSET{ 55.f, -15.f };
+inline constexpr sf::Vector2f WIZARD_SHOOT_FIRE_OFFSET{ 55.f, -17.f };
 // Wizard's time after a shoot animation finishes before it can shoot again.
 inline constexpr sf::Time WIZARD_FIRE_COOLDOWN = sf::seconds(1.f);
 

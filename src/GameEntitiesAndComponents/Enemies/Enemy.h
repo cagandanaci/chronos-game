@@ -22,7 +22,7 @@ struct EnemyData
 {
 	EnemyType type = EnemyType::Knight;
 
-	// The world position of the center of the enemy's hitbox.
+	// The world position of the enemy's feet, the bottom center of its hitbox.
 	sf::Vector2f position;
 	sf::Vector2f scale = { 1.f, 1.f };
 
@@ -91,6 +91,8 @@ public:
 	// Sets the size of the ranged zone. Code is asserted so that it will follow the rule:
 	// Attack Zone <= Shield Zone <= Detection Zone <= Ranged Zone < Engage Zone
 	void setRangedZoneSize(sf::Vector2f size);
+	// Sets the height of every zone at once and keeps their widths. Engage zone must be taller than the others.
+	void setZoneHeights(float height, float engageHeight);
 
 	// Returns the detection zone.
 	// If player is found in this zone while BehaviorState is Patrol, it becomes Engage.
@@ -115,7 +117,7 @@ public:
 	// Returns true if player in the direction enemy is facing towards and if player is in the zone.
 	bool isPlayerInSight(sf::FloatRect zone) const;
 
-	// Checks if there is a floor right past the enemy's front foot. Called by the room after updateGrounded.
+	// Checks if there is a floor ENEMY_LEDGE_PROBE_DISTANCE past the enemy's front foot. Called by the room after updateGrounded.
 	void updateLedgeAhead(const std::vector<SceneNode*>& floors);
 
 	// Returns the horizontal distance between the enemy and the player. Returns -1 if there is no player.
@@ -125,9 +127,6 @@ public:
 	virtual void updateCurrent(sf::Time dt) override;
 	
 protected:
-
-	// Draws the enemy, in white while the hit flash timer runs.
-	virtual void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 	// Counts down the pawn timers and the shield timers.
 	virtual void updateTimers(sf::Time dt) override;
@@ -196,7 +195,7 @@ public:
 	sf::Time shieldReactionTime = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
 	// The time the enemy keeps its shield up after the player leaves its shield zone.
 	sf::Time shieldLowerTime = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
-	// The time the enemy flashes white after it gets hit.
+	// The time the enemy stays red after it gets hit.
 	sf::Time hitColorTime = DEFAULT_ENEMY_HIT_COLOR_DURATION;
 	// The time the enemy's body stays after its death animation finishes.
 	sf::Time bodyDuration = DEFAULT_ENEMY_BODY_DURATION;
@@ -242,7 +241,7 @@ private:
 	sf::Time mShieldReactionTimer = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
 	// Counts down while the shield is up and the player is out of the shield zone. When it reaches zero, the enemy can lower its shield.
 	sf::Time mShieldLowerTimer = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
-	// Counts down while the enemy flashes white. The enemy's color is reset when it reaches zero.
+	// Counts down while the enemy is red. The enemy's color is reset when it reaches zero.
 	sf::Time mHitColorTimer = sf::Time::Zero;
 	// Counts down after the death animation finishes. The enemy is marked for removal when it reaches zero.
 	sf::Time mBodyTimer = DEFAULT_ENEMY_BODY_DURATION;
