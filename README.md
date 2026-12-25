@@ -11,6 +11,7 @@ This book served as a learning resource and design reference. The following part
 - Resource management (Chapter 2)
 - Scene graph, scene nodes, entities, sprite nodes and the world and view (Chapter 3)  
 - State stack, states and application class (Chapter 5)  
+- GUI component, container, button and label classes (Chapter 6)
 
 They have been modified to work on SFML 3.1 and to fit the requirements of our project.
 
