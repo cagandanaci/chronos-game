@@ -152,6 +152,20 @@ inline const std::vector<int> PLAYER_ATTACK_2_DAMAGE_FRAMES{ 3, 4 };
 inline constexpr sf::FloatRect PLAYER_ATTACK_3_DAMAGEBOX{ { 25.f, 7.f }, { 70.f, 57.f } };
 // Player attack 3 damage frames.
 inline const std::vector<int> PLAYER_ATTACK_3_DAMAGE_FRAMES{ 3, 4 };
+// Player attack combo window duration.
+inline constexpr sf::Time PLAYER_ATTACK_COMBO_WINDOW = sf::seconds(1.f);
+// Player slide duration.
+inline constexpr sf::Time PLAYER_SLIDE_DURATION = sf::seconds(0.25f);
+// Player attack damages.
+inline constexpr float PLAYER_ATTACK_1_DAMAGE = 10.f;
+inline constexpr float PLAYER_ATTACK_2_DAMAGE = 15.f;
+inline constexpr float PLAYER_ATTACK_3_DAMAGE = 25.f;
+// Player movement speed in god mode.
+inline constexpr float PLAYER_GOD_MODE_SPEED = 450.f;
+// Player heal settings.
+inline constexpr int PLAYER_MAX_HEALS = 3;
+inline constexpr float PLAYER_HEAL_AMOUNT = 60.f;
+
 
 /* ---------------------
 		  Enemy

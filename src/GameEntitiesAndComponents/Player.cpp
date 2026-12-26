@@ -1,52 +1,6 @@
 #include "Player.h"
 #include "Constants.h"
 
-namespace
-{
-	const sf::Time PLAYER_ATTACK_COMBO_WINDOW = sf::seconds(1.f);
-	const sf::Time PLAYER_SLIDE_DURATION = sf::seconds(0.25f);
-}
-
-// TODO(Moustafa):
-// 
-// 1. I fixed the bug with isMoving(), and Pawn no longer stops slide which ended up making the 
-// player be able to slide as inteded. If you end up noticing other bugs with Entity or Pawn code, 
-// notify me.
-// 
-// 2. Properties should not be modified at by actions, so the line:
-//		properties.groundDeceleration = 0.f;
-// and
-//		properties.groundDeceleration = DEFAULT_ENTITY_GROUND_DECELERATION;
-// in the Slide action should be removed. Instead you can set the velocity.x to the slide speed
-// in every game tick.
-// 
-// One bug I assume caused by this is when player gets hit by an enemy while its Slide End animation 
-// is still playing, players deceleration isn't set to its original value.
-//
-// 3. Constants should be used for damages and other values as well. For consistency, every constant
-// used should be in Constants.h, including attack combo window and slide duration. All constants 
-// should be constexpr.
-// 
-// 4. Attack variation is for randomizing, it was used for enemies. You already use a custom 
-// attack step instead.
-// 
-// 5. Let attack 3 only have a knockback twice as much as the other ones.
-// 
-// 6. When an attack animation is finished, the player should stay in the last frame until
-// the combo timer runs out, then the attack combo should start from the first attack
-// when the player presses LMB again.
-//
-// 7. Currently wall sliding is not planned to be used, you can remove its animation.
-//
-// 8. Add a god mode for the player, switched in code, implementation is up to you. This god mode will be used for 
-// debugging during level testing only, so ignore what happens with its animations. God mode will enable
-// invincible, change the movement actions to set velocity instead of acceleration, disable gravity and allow
-// movement upwards and downwards with W-S keys, and set the collision group to the DefaultNode, which 
-// will return NoCollision with its all getCollisionTypeWith calls for it. 
-// 
-// Disabling god mode will set everything to default.
-//
-
 Player::Player(const sf::Texture& texture, const std::string& name)
 	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, ProjectileData{}, name)
 {
@@ -56,7 +10,6 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 
 	knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY;
 	hitstun = PLAYER_HITSTUN_DURATION;
-	attackVariation = 3;
 	attackSlideAcceleration = PLAYER_ATTACK_SLIDE_ACCELERATION;
 
 	properties.maxMovementSpeed = DEFAULT_ENTITY_MAX_MOVEMENT_SPEED;
@@ -66,7 +19,6 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 	addAnimationClip(PlayerAnimID::Running, AnimationClip(1, 8, sf::seconds(0.1f), true));
 	addAnimationClip(PlayerAnimID::Jump, AnimationClip(2, 6, sf::seconds(0.08f), false));
 	addAnimationClip(PlayerAnimID::Fall, AnimationClip(3, 4, sf::seconds(0.1f), true));
-	addAnimationClip(PlayerAnimID::WallSliding, AnimationClip(4, 4, sf::seconds(0.1f), true));
 	addAnimationClip(PlayerAnimID::SlideStart, AnimationClip(5, 2, sf::seconds(0.06f), false));
 	addAnimationClip(PlayerAnimID::Slide, AnimationClip(6, 4, sf::seconds(0.08f), true));
 	addAnimationClip(PlayerAnimID::SlideEnd, AnimationClip(7, 3, sf::seconds(0.06f), false));
@@ -79,7 +31,11 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 	// Actions
 	addAction(ActionID::MoveLeft, [this]()
 		{
-			acceleration.x = -PLAYER_ACCELERATION;
+			if (mGodMode)
+				velocity.x = -PLAYER_GOD_MODE_SPEED;
+			else
+				acceleration.x = -PLAYER_ACCELERATION;
+
 			setFacingDirection(-1.f);
 			if (isGrounded())
 				mActionState = ActionState::Moving;
@@ -87,7 +43,11 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 
 	addAction(ActionID::MoveRight, [this]()
 		{
-			acceleration.x = PLAYER_ACCELERATION;
+			if (mGodMode)
+				velocity.x = PLAYER_GOD_MODE_SPEED;
+			else
+				acceleration.x = PLAYER_ACCELERATION;
+
 			setFacingDirection(1.f);
 			if (isGrounded())
 				mActionState = ActionState::Moving;
@@ -104,7 +64,6 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 			float dir = getFacingDirection();
 			velocity.x = dir * properties.maxMovementSpeed;
 			acceleration.x = 0.f;
-			properties.groundDeceleration = 0.f;
 			invincible = true;
 			mSlideTimer = PLAYER_SLIDE_DURATION;
 			mSlideEnding = false;
@@ -123,21 +82,24 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 
 			if (mAttackStep == 1)
 			{
-				mDamage = 10.f;
+				mDamage = PLAYER_ATTACK_1_DAMAGE;
 				mDamagebox = PLAYER_ATTACK_1_DAMAGEBOX;
 				mDamageFrames = PLAYER_ATTACK_1_DAMAGE_FRAMES;
+				knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY;
 			}
 			else if (mAttackStep == 2)
 			{
-				mDamage = 15.f;
+				mDamage = PLAYER_ATTACK_2_DAMAGE;
 				mDamagebox = PLAYER_ATTACK_2_DAMAGEBOX;
 				mDamageFrames = PLAYER_ATTACK_2_DAMAGE_FRAMES;
+				knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY;
 			}
 			else
 			{
-				mDamage = 25.f;
+				mDamage = PLAYER_ATTACK_3_DAMAGE;
 				mDamagebox = PLAYER_ATTACK_3_DAMAGEBOX;
 				mDamageFrames = PLAYER_ATTACK_3_DAMAGE_FRAMES;
+				knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY * 2.f;
 			}
 		});
 }
@@ -147,9 +109,48 @@ Entity::PawnType Player::getType() const
 	return PawnType::Player;
 }
 
+void Player::setGodMode(bool enabled)
+{
+	mGodMode = enabled;
+	if (mGodMode)
+	{
+		invincible = true;
+		collisionGroup = CollisionGroup::DefaultNode;
+		properties.gravityEnabled = false;
+		velocity = { 0.f, 0.f };
+		acceleration = { 0.f, 0.f };
+	}
+	else
+	{
+		invincible = false;
+		collisionGroup = CollisionGroup::Player;
+		properties.gravityEnabled = true;
+		velocity = { 0.f, 0.f };
+		acceleration = { 0.f, 0.f };
+	}
+}
+
+bool Player::isGodMode() const
+{
+	return mGodMode;
+}
+
 void Player::updateTimers(sf::Time dt)
 {
 	Pawn::updateTimers(dt);
+
+	// Hurt veya Dead durumuna geçildiyse yarým kalan state bayraklarýný temizle
+	if (mActionState != ActionState::Attacking && mInComboWindow)
+	{
+		mInComboWindow = false;
+		mComboWindowTimer = sf::Time::Zero;
+		mAttackStep = 0;
+	}
+	if (mActionState != ActionState::Sliding && (mSlideEnding || mSlideTimer > sf::Time::Zero))
+	{
+		mSlideEnding = false;
+		mSlideTimer = sf::Time::Zero;
+	}
 
 	if (mInComboWindow)
 	{
@@ -160,6 +161,7 @@ void Player::updateTimers(sf::Time dt)
 			mComboWindowTimer = sf::Time::Zero;
 			mInComboWindow = false;
 			mAttackStep = 0;
+			mActionState = ActionState::Idle;
 		}
 	}
 
@@ -178,15 +180,25 @@ void Player::updateTimers(sf::Time dt)
 
 void Player::updateCurrent(sf::Time dt)
 {
-	if (isGrounded() && mActionState != ActionState::Sliding)
+	if (mGodMode)
+	{
+		velocity.x = 0.f;
+		velocity.y = 0.f;
+	}
+	else if (mActionState == ActionState::Sliding && !mSlideEnding)
+	{
+		velocity.x = getFacingDirection() * properties.maxMovementSpeed;
+	}
+	else if (isGrounded() && mActionState != ActionState::Sliding)
+	{
 		acceleration.x = 0.f;
+	}
 
 	if (mActionState == ActionState::Sliding && mSlideEnding &&
 		getAnimationClip<PlayerAnimID>() == PlayerAnimID::SlideEnd &&
 		isAnimationFinished())
 	{
 		mSlideEnding = false;
-		properties.groundDeceleration = DEFAULT_ENTITY_GROUND_DECELERATION;
 		mActionState = ActionState::Idle;
 	}
 
@@ -195,6 +207,30 @@ void Player::updateCurrent(sf::Time dt)
 
 void Player::handleActions()
 {
+	if (mGodMode)
+	{
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
+			executeAction(ActionID::MoveRight);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
+			executeAction(ActionID::MoveLeft);
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::W))
+			velocity.y = -PLAYER_GOD_MODE_SPEED;
+		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::S))
+			velocity.y = PLAYER_GOD_MODE_SPEED;
+		return;
+	}
+
+	// Heal (H tuþu)
+	bool healPressedNow = sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::H);
+	bool healJustPressed = healPressedNow && !mHealPressedLastFrame;
+	mHealPressedLastFrame = healPressedNow;
+
+	if (healJustPressed && healCount > 0 && getHealth() < maxHealth)
+	{
+		healCount--;
+		heal(PLAYER_HEAL_AMOUNT);
+	}
+
 	bool attackPressedNow = sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
 	bool attackJustPressed = attackPressedNow && !mAttackPressedLastFrame;
 	mAttackPressedLastFrame = attackPressedNow;

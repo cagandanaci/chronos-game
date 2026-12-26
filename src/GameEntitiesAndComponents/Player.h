@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Pawn.h"
+#include "Constants.h"
 
 /*
 *===============================================================
@@ -14,7 +15,6 @@ enum class PlayerAnimID
 	Running,
 	Jump,
 	Fall,
-	WallSliding,
 	SlideStart,
 	Slide,
 	SlideEnd,
@@ -39,6 +39,11 @@ public:
 
 	virtual void updateCurrent(sf::Time dt) override;
 
+	void setGodMode(bool enabled);
+	bool isGodMode() const;
+
+	int healCount = PLAYER_MAX_HEALS;
+
 protected:
 	virtual void handleActions() override;
 	virtual void updateTimers(sf::Time dt) override;
@@ -55,4 +60,8 @@ private:
 	// Slide tracking
 	sf::Time mSlideTimer = sf::Time::Zero;
 	bool mSlideEnding = false;
+
+	// God mode & heal tracking
+	bool mGodMode = false;
+	bool mHealPressedLastFrame = false;
 };
