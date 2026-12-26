@@ -40,7 +40,7 @@ class Enemy : public Pawn
 {
 public:
 	enum class BehaviorState;
-	
+
 	Enemy(
 		const sf::Texture& texture,
 		const Player* player,
@@ -53,6 +53,8 @@ public:
 		bool isBoss = false
 	);
 	virtual ~Enemy() = default;
+
+	bool isBoss() const noexcept { return mIsBoss; }
 
 	virtual PawnType getType() const override;
 
@@ -125,7 +127,7 @@ public:
 
 	// Updates the entity. Call Pawn::updateCurrent in derived classes if overridden.
 	virtual void updateCurrent(sf::Time dt) override;
-	
+
 protected:
 
 	// Counts down the pawn timers and the shield timers.
@@ -171,9 +173,9 @@ private:
 	// Handles which action to execute depending on the behavior.
 	virtual void handleActions() override;
 
-/*==================================================================
-*							MEMBER DATA
-*=================================================================*/
+	/*==================================================================
+	*							MEMBER DATA
+	*=================================================================*/
 
 public:
 	// Enum class that defines the behavior states.

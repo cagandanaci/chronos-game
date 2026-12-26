@@ -7,18 +7,15 @@
 #include "Constants.h"
 
 #include <algorithm>
+#include <cassert>
+#include <stdexcept>
 #include <cstddef>
 #include <optional>
 #include <utility>
 
-// TODO(Bedirhan): Use the notes to create the rooms. Before doing so:
-//
-// 1. Add an assertion to Room that checks that each room has at most one boss. mBoss should point 
-// to the enemy that has isBoss = true. Rooms 1 and 2 are not 
-// planned to have a boss, only Room 4 in Level 2.
-//
-// 2. You can find the information on the implementation of the teleporter from line 347 onwards. The
-// projectile data that will be used by the wizard and the robot is on lines 308 and 325 respectively.
+// TODO(Bedirhan): Use the notes to create the rooms. Only Level 2, Room 4
+// should have a boss. See the teleporter notes and the fireball and robotBullet
+// examples in buildScene below.
 
 namespace
 {
@@ -341,7 +338,6 @@ void Room::buildScene(RoomData& data)
 		std::make_pair(mRoomBounds.position.x + BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE, mRoomBounds.position.x + mRoomBounds.size.x - BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE), robotBullet);
 	testBossRobot->setPosition({ 1220.f, -32.f });
 	testBossRobot->setScale(BOSS_ROBOT_SCALE);
-	mBoss = testBossRobot.get();
 	// mEntities.push_back(testBossRobot.get());
 	// mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
 
@@ -378,6 +374,20 @@ void Room::buildScene(RoomData& data)
 	spikes->setScale({ 3.f, 3.f });
 	// mSpriteNodes.push_back(spikes.get());
 	// mSceneLayers[Platforms]->attachChild(std::move(spikes));
+
+	// Only enemies registered in the scene can be the room's boss.
+	for (Entity* entity : mEntities)
+	{
+		auto* enemy = dynamic_cast<Enemy*>(entity);
+		if (!enemy || !enemy->isBoss())
+			continue;
+
+		assert(mBoss == nullptr && "A room can have at most one boss.");
+		if (mBoss != nullptr)
+			throw std::logic_error("A room can have at most one boss.");
+
+		mBoss = enemy;
+	}
 
 	// Walls and platforms stay in the scene for the lifetime of this room.
 	mFloors.reserve(mBoundaryWalls.size() + mSpriteNodes.size());
