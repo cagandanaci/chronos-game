@@ -71,6 +71,11 @@ float World::getPlayerMaxHealth() const
 	return mRoom.getPlayerMaxHealth();
 }
 
+int World::getPlayerHealCount() const
+{
+	return mRoom.getPlayerHealCount();
+}
+
 bool World::isPlayerAlive() const
 {
 	return mRoom.isPlayerAlive();

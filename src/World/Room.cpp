@@ -160,6 +160,11 @@ float Room::getPlayerMaxHealth() const
 	return mPlayer->maxHealth;
 }
 
+int Room::getPlayerHealCount() const
+{
+	return mPlayer->healCount;
+}
+
 bool Room::isPlayerAlive() const
 {
 	return !mPlayer || mPlayer->isAlive();

@@ -34,6 +34,8 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::HealthBarFrame, "assets/textures/gui/health-bar-frame.png");
 	mTextureManager.load(TextureID::HealthBarInside, "assets/textures/gui/health-bar-inside.png");
 
+	mTextureManager.load(TextureID::SyringeSymbol, "assets/textures/syringe-symbol.png");
+
 	// Rooms
 	mTextureManager.load(TextureID::Room1Background, "assets/textures/backgrounds/med-room1.png");
 	mTextureManager.get(TextureID::Room1Background).setRepeated(true);

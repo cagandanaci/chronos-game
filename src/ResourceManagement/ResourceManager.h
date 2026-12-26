@@ -62,6 +62,9 @@ enum class TextureID
 	// Bars
 	HealthBarFrame,
 	HealthBarInside,
+
+	// Symbols
+	SyringeSymbol,
 };
 
 enum class FontID

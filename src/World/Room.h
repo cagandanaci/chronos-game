@@ -77,6 +77,8 @@ public:
 	float getPlayerHealth() const;
 	// Returns the player's max health. Returns PLAYER_MAX_HEALTH if mPlayer is nullptr.
 	float getPlayerMaxHealth() const;
+	// Returns the heal count of the player.
+	int getPlayerHealCount() const;
 	// Returns true while the player's health is above zero. Also true if there is no player.
 	bool isPlayerAlive() const;
 	// Returns true once the player is dead and its death animation has finished.

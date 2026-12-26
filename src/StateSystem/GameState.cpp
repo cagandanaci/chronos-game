@@ -9,14 +9,32 @@ GameState::GameState(StateStack& stack, Context context)
 	auto healthBar = std::make_shared<GUI::Bar>(
 		*getContext().textureManager,
 		[this]() { return mWorld.getPlayerHealth(); },
-		mWorld.getPlayerMaxHealth()
+		mWorld.getPlayerMaxHealth(),
+		"Player Health Bar"
 	);
 	healthBar->setPosition({ 20.f, 20.f });
 	healthBar->setScale({ 2.f, 2.f });
 
-	mGUI_Container.addToChildren(healthBar);
+	auto healCount = std::make_shared<GUI::BoundLabel>(
+		getContext().fontManager->get(FontID::PixelOp),
+		[this]() { return std::to_string(mWorld.getPlayerHealCount()); },
+		"Player Heal Count"
+	);
+	healCount->setPosition({ 60.f, 40.f });
+	healCount->setCharacterSize(24.f);
 
-	std::string text = "Press A-D to move left or right\nPress Space for jump.\nPress LMB for attack.";
+	auto syringe = std::make_shared<GUI::Image>(
+		getContext().textureManager->get(TextureID::SyringeSymbol),
+		"Syringe Symbol"
+	);
+	syringe->setPosition({ 25.f, 45.f });
+	syringe->setScale({ 1.5f, 1.5f });
+	
+	mGUI_Container.addToChildren(healthBar);
+	mGUI_Container.addToChildren(healCount);
+	mGUI_Container.addToChildren(syringe);
+
+	std::string text = "Press A-D to move left or right\nPress Space for jump.\nPress LMB for attack.\nPress C to heal\nPress CTRL to slide";
 	auto debugText = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), text);
 	debugText->setCharacterSize(16);
 //	mGUI_Container.addToChildren(debugText);

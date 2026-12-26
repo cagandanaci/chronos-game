@@ -40,9 +40,11 @@ set(SOURCES
     src/GameEntitiesAndComponents/Enemies/BossRobot.cpp
 
     src/GUI/GUI_Bar.cpp
+    src/GUI/GUI_BoundLabel.cpp
     src/GUI/GUI_Button.cpp
     src/GUI/GUI_Component.cpp
     src/GUI/GUI_Container.cpp
+    src/GUI/GUI_Image.cpp
     src/GUI/GUI_Label.cpp
 
     src/SceneGraph/SceneNode.cpp

@@ -2,8 +2,10 @@
 
 #include "ResourceManager.h"
 #include "GUI_Bar.h"
+#include "GUI_BoundLabel.h"
 #include "GUI_Button.h"
 #include "GUI_Container.h"
+#include "GUI_Image.h"
 #include "GUI_Label.h"
 
 #include <memory>

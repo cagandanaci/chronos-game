@@ -17,7 +17,7 @@ They have been modified to work on SFML 3.1 and to fit the requirements of our p
 
 # Credits
 
-Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, and **Elthen** for creating and publishing the free sprite pack used in our project.  
+Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, **Elthen**, **Ansimuz**, **nerijs**, and **Jayvee Enaguas** for creating and publishing the free assets used in our project.  
 
 **MonoPixelArt:**
 - Creator's itch.io Page: https://itch.io/profile/monopixelart
@@ -29,6 +29,7 @@ Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, and **Elthen** for
 - Asset Pack: https://free-game-assets.itch.io/free-castle-interior-pixel-game-backgrounds
 - Asset Pack 2: https://free-game-assets.itch.io/free-fantasy-knight
 - Asset Pack 3: https://free-game-assets.itch.io/free-wizard-sprite-sheets-pixel-art (wizard and fireball sheets)
+- Asset Pack 4: https://free-game-assets.itch.io/free-minotaur-sprite-sheet-pixel-art-pack
 - File Licences (12/12/2026): https://craftpix.net/file-licenses/
 - The files have been modified for ease of use and so that they'll fit better with our game mechanics. The license terms for the files permit modifications.
 
@@ -42,3 +43,17 @@ Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, and **Elthen** for
 - Creator's itch.io Page: https://itch.io/profile/elthen
 - Asset Pack: https://elthen.itch.io/2d-pixel-art-military-incursion-bot-sprites
 - Terms (17/12/2026): https://www.patreon.com/elthen/posts/licensing-27430241
+
+**Ansimuz:**
+- Creator's itch.io Page: https://ansimuz.itch.io
+- Asset Pack: https://ansimuz.itch.io/bulkhead-walls-environment (industrial room background)
+- License (26/12/2026): CC0 1.0 Universal
+
+**nerijs (Studio Deimos):**
+- Creator's itch.io Page: https://nerijs.itch.io
+- Asset Pack: https://nerijs.itch.io/pvfx-foundry (teleporter effect, modified from "Spirit Mend")
+- License (26/12/2026): CC0 1.0 Universal
+
+**Jayvee Enaguas (HarvettFox96):**
+- Font: https://www.dafont.com/pixel-operator.font (Pixel Operator)
+- License (26/12/2026): CC0 1.0 Universal
