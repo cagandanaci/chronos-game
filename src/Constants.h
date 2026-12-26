@@ -153,7 +153,7 @@ inline constexpr sf::FloatRect PLAYER_ATTACK_3_DAMAGEBOX{ { 25.f, 7.f }, { 70.f,
 // Player attack 3 damage frames.
 inline const std::vector<int> PLAYER_ATTACK_3_DAMAGE_FRAMES{ 3, 4 };
 // Player attack combo window duration.
-inline constexpr sf::Time PLAYER_ATTACK_COMBO_WINDOW = sf::seconds(1.f);
+inline constexpr sf::Time PLAYER_ATTACK_COMBO_WINDOW = sf::seconds(0.25f);
 // Player slide duration.
 inline constexpr sf::Time PLAYER_SLIDE_DURATION = sf::seconds(0.25f);
 // Player attack damages.
@@ -198,7 +198,7 @@ inline constexpr sf::FloatRect DEFAULT_ENEMY_RANGED_ZONE{ { 0, 0 }, { 425, 150.f
 // Default enemy knockback velocity, given for a right-facing enemy.
 inline constexpr sf::Vector2f DEFAULT_ENEMY_KNOCKBACK_VELOCITY{ 800.f, -500.f };
 // Default time it takes for an enemy to start raising its shield after the player enters its shield zone.
-inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_REACTION_TIME = sf::seconds(0.1f);
+inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_REACTION_TIME = sf::seconds(0.125f);
 // Default time an enemy keeps its shield up after the player leaves its shield zone.
 inline constexpr sf::Time DEFAULT_ENEMY_SHIELD_LOWER_TIME = sf::seconds(1.f);
 // Default time an enemy stays red after it gets hit.
@@ -231,6 +231,8 @@ inline constexpr sf::Vector2f KNIGHT_ZONE_ORIGIN{ 28.f, 68.f };
 inline constexpr sf::FloatRect KNIGHT_DAMAGEBOX{ { 15.f, 48.f }, { 86.f, 80.f } };
 // Knight attack damage frames.
 inline const std::vector<int> KNIGHT_ATTACK_DAMAGE_FRAMES{ 4 };
+// Knight shield reaction time.
+inline constexpr sf::Time KNIGHT_SHIELD_REACTION_TIME = sf::seconds(0.75f);
 
 /* ---------------------
 		  Minotaur

@@ -293,10 +293,10 @@ void Room::buildScene(RoomData& data)
 	// Test enemies
 	
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
-	testEnemy->setPosition({ 700.f, -32.f });
+	testEnemy->setPosition({ 700.f, 0.f });
 	testEnemy->setScale(ROOM1_SCALE);
-	// mEntities.push_back(testEnemy.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+	mEntities.push_back(testEnemy.get());
+	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
 
 	auto testMinotaur = std::make_unique<Minotaur>(mTextureManager.get(TextureID::Minotaur), mPlayer);
 	testMinotaur->setPosition({ 700.f, -32.f });
@@ -316,7 +316,7 @@ void Room::buildScene(RoomData& data)
 	};
 
 	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mPlayer, fireball);
-	testWizard->setPosition({ 450.f, -250.f });
+	testWizard->setPosition({ 450.f, 0.f });
 	testWizard->setScale(ROOM1_SCALE);
 	mEntities.push_back(testWizard.get());
 	mSceneLayers[Objects]->attachChild(std::move(testWizard));
@@ -374,8 +374,8 @@ void Room::buildScene(RoomData& data)
 	auto spikes = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::Spikes), SceneNode::CollisionGroup::KillZone);
 	spikes->setPosition({ 700.f, -48.f });
 	spikes->setScale({ 3.f, 3.f });
-	mPlatforms.push_back(spikes.get());
-	mSceneLayers[Platforms]->attachChild(std::move(spikes));
+	// mPlatforms.push_back(spikes.get());
+	// mSceneLayers[Platforms]->attachChild(std::move(spikes));
 }
 
 void Room::checkCollisions()

@@ -193,6 +193,7 @@ public:
 		Dead,
 	};
 
+	// Returns the current action state of the pawn.
 	ActionState getActionState() const;
 
 	// Returns the ID of the executed action in this game tick. Returns std::nullopt if no action was executed.
@@ -225,10 +226,11 @@ protected:
 	// Override it to add timers, and call Pawn::updateTimers in the override.
 	virtual void updateTimers(sf::Time dt);
 
-private:
-	// Updates the action state.
-	void updateActionState();
+	// Leaves the action states that are over. Called last in Pawn::updateCurrent. Attacking and Firing are left to the derived classes.
+	// Override it to leave other states, and call Pawn::updateActionState in the override.
+	virtual void updateActionState();
 
+private:
 	// Resets the flags that only last for one animation clip. Called when a clip finishes.
 	void resetClipFlags();
 

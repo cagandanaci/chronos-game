@@ -32,7 +32,7 @@ BossRobot::BossRobot(
 	mDeathRay.setPosition({ BOSS_ROBOT_DEATH_RAY_POSITION.x + DEATH_RAY_START_FRAME_SIZE.x, BOSS_ROBOT_DEATH_RAY_POSITION.y });
 
 	properties.jumpingSpeed = 1500.f;
-	shieldReactionTime = BOSS_ROBOT_JUMP_REACTION_TIME  * 2.5f;
+	shieldReactionTime = BOSS_ROBOT_JUMP_REACTION_TIME * 2.f;
 	mDamage = BOSS_ROBOT_DAMAGE;
 	fireCooldown = BOSS_ROBOT_FIRE_COOLDOWN;
 	knockbackVelocity = BOSS_ROBOT_KNOCKBACK_VELOCITY;

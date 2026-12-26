@@ -1,6 +1,22 @@
 #include "Player.h"
 #include "Constants.h"
 
+// TODO(Moustafa): 
+//
+// 1. Change heal to its own action, create an action ID for it called "Heal".
+// 
+// 2. Set character's color green (check Entity::setColor) when it heals, the color
+// overlay should not happen if heal fails (no heal left). It should last a short 
+// time, try 0.1 seconds, experiment with timing and color (sf::Color(r, g, b) 
+// constructor can help trying different colors. It uses RGB color coding.)
+// 
+// 3. Double the god mode speed.
+// 
+// 4. Make mGodMode public and rename it to godMode, remove its setter and 
+// getter and instead set the god mode values in updateCurrent.
+//
+// 5. Make the knockback factor 1.5, and make the factor for x only.
+
 Player::Player(const sf::Texture& texture, const std::string& name)
 	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, ProjectileData{}, name)
 {
@@ -182,8 +198,11 @@ void Player::updateCurrent(sf::Time dt)
 {
 	if (mGodMode)
 	{
+		/* delete this comment after reading it.
 		velocity.x = 0.f;
 		velocity.y = 0.f;
+		You can instead set velocity to zero like this: */
+		velocity = sf::Vector2f();
 	}
 	else if (mActionState == ActionState::Sliding && !mSlideEnding)
 	{
@@ -220,8 +239,12 @@ void Player::handleActions()
 		return;
 	}
 
-	// Heal (H tuþu)
-	bool healPressedNow = sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::H);
+	/*
+		Move the Heal to its own action, add an ActionID for it called "Heal".
+	*/
+
+	// Heal (C key)
+	bool healPressedNow = sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::C);
 	bool healJustPressed = healPressedNow && !mHealPressedLastFrame;
 	mHealPressedLastFrame = healPressedNow;
 

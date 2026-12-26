@@ -114,11 +114,12 @@ void Enemy::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVe
 {
 	Pawn::takeDamage(damage, causer, knockbackVelocity);
 
-	// Only a hit that got through turns the enemy red, not a blocked hit or one taken while invincible.
+	// Only a hit that got through turns the enemy red and resets the shield reaction timer, not a blocked hit or one taken while invincible.
 	if (mActionState == ActionState::Hurt || mActionState == ActionState::Dead)
 	{
 		setColor(sf::Color::Red);
 		mHitColorTimer = hitColorTime;
+		mShieldReactionTimer = shieldReactionTime;
 	}
 }
 
@@ -359,6 +360,14 @@ void Enemy::updateTimers(sf::Time dt)
 		mShieldLowerTimer = shieldLowerTime;
 	else if (mShieldLowerTimer > sf::Time::Zero && isShielding)
 		mShieldLowerTimer -= (dt < mShieldLowerTimer) ? dt : mShieldLowerTimer;
+}
+
+void Enemy::updateActionState()
+{
+	Pawn::updateActionState();
+
+	if (isAttackingOrFiring() && isAnimationFinished())
+		mActionState = ActionState::Idle;
 }
 
 bool Enemy::isAttackingOrFiring() const

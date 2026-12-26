@@ -131,6 +131,9 @@ protected:
 	// Counts down the pawn timers and the shield timers.
 	virtual void updateTimers(sf::Time dt) override;
 
+	// Also leaves Attacking and Firing when their animation finishes.
+	virtual void updateActionState() override;
+
 	// Updates the behavior of the enemy. Called at the start of handleActions.
 	// Override it to change the priorities, and call Enemy::updateBehavior in the override.
 	virtual void updateBehavior();

@@ -400,16 +400,6 @@ void Pawn::updateActionState()
 			mActionState = ActionState::Idle;
 
 		break;
-	case ActionState::Attacking:
-		if (isAnimationFinished())
-			mActionState = ActionState::Idle;
-
-		break;
-	case ActionState::Firing:
-		if (isAnimationFinished())
-			mActionState = ActionState::Idle;
-
-		break;
 	case ActionState::RaisingShield:
 		if (isAnimationFinished())
 			mActionState = ActionState::Shielded;
