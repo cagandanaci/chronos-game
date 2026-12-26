@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Enemy.h"
+#include "Boss.h"
 #include "SpriteNode.h"
 
 /*
@@ -9,7 +9,7 @@
 *===============================================================
 */
 
-class BossRobot : public Enemy
+class BossRobot : public Boss
 {
 public:
 	BossRobot(

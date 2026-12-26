@@ -40,9 +40,21 @@ namespace GUI
 
 		void setInsideOffset(sf::Vector2f offset);
 
+		// The bar has no text until this is called. The text isn't scaled with the bar.
+		void setText(const sf::Font& font, const std::string& text, unsigned characterSize = DEFAULT_BAR_TEXT_SIZE);
+
+		sf::Vector2f getTextOffset() const;
+		// Sets the offset from the bar's top left corner, in screen pixels.
+		void setTextOffset(sf::Vector2f offset);
+
+		void centerOrigin();
+
 		virtual void processEvents(const sf::Event& event) override;
 		void update(sf::Time dt) override;
 		virtual void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+
+		// The bar isn't drawn if false. It still updates.
+		bool visible = true;
 	
 	private:
 		sf::Sprite mFrameSprite;
@@ -50,6 +62,10 @@ namespace GUI
 
 		sf::Vector2f mInsideOffset = DEFAULT_HEALTH_BAR_OFFSET;
 		const sf::IntRect mTextureRect = mInsideSprite.getTextureRect();
+
+		// Optional because sf::Text can't be created without a font.
+		std::optional<sf::Text> mText;
+		sf::Vector2f mTextOffset = DEFAULT_BAR_TEXT_OFFSET;
 
 		std::function<float()> mGetBoundVariable;
 		const float mMaxBoundVariable;

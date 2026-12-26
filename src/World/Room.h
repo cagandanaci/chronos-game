@@ -5,6 +5,7 @@
 #include "Pawn.h"
 #include "Player.h"
 #include "Enemy.h"
+#include "Boss.h"
 
 #include <array>
 #include <memory>
@@ -82,6 +83,12 @@ public:
 	float getBossHealth() const;
 	// Returns the boss's max health, even if the boss is dead. Returns -1 if mBoss is nullptr.
 	float getBossMaxHealth() const;
+	// Returns true while the boss' health is above zero.
+	bool isBossAlive() const;
+	// Returns true once the boss has entered the view, even if it left the view or died afterwards.
+	bool hasBossEnteredView() const;
+	// World calls this every tick with the area that the camera sees.
+	void checkBossEnteredView(const sf::FloatRect& viewBounds);
 
 	// World will call this function to set camera to the player's position.
 	sf::Vector2f getPlayerCenter() const;
@@ -144,5 +151,5 @@ private:
 	// The player. Written as ::Player because the Layer enum also has a Player value.
 	::Player* mPlayer = nullptr;
 	// The enemy with a boss health bar. 
-	Enemy* mBoss = nullptr;
+	Boss* mBoss = nullptr;
 };

@@ -55,8 +55,8 @@ namespace
 		if (!overlap)
 			return std::nullopt;
 
-		const sf::Vector2f center = bounds.position + bounds.size / 2.f;
-		const sf::Vector2f otherCenter = otherBounds.position + otherBounds.size / 2.f;
+		const sf::Vector2f center = bounds.getCenter();
+		const sf::Vector2f otherCenter = otherBounds.getCenter();
 
 		// The overlap is thinner on the axis that the collision happened on.
 		if (overlap->size.x < overlap->size.y)
@@ -190,6 +190,22 @@ float Room::getBossMaxHealth() const
 	return mBoss->maxHealth;
 }
 
+bool Room::isBossAlive() const
+{
+	return mBoss->isAlive();
+}
+
+bool Room::hasBossEnteredView() const
+{
+	return mBoss && mBoss->enteredView;
+}
+
+void Room::checkBossEnteredView(const sf::FloatRect& viewBounds)
+{
+	if (mBoss && mBoss->getCollisionBounds().findIntersection(viewBounds))
+		mBoss->enteredView = true;
+}
+
 sf::Vector2f Room::getPlayerCenter() const
 {
 	return mPlayer->getCollisionBounds().getCenter();
@@ -294,8 +310,8 @@ void Room::buildScene(RoomData& data)
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
 	testEnemy->setPosition({ 700.f, 0.f });
 	testEnemy->setScale(ROOM1_SCALE);
-	mEntities.push_back(testEnemy.get());
-	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+	// mEntities.push_back(testEnemy.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testEnemy));
 
 	auto testMinotaur = std::make_unique<Minotaur>(mTextureManager.get(TextureID::Minotaur), mPlayer);
 	testMinotaur->setPosition({ 700.f, -32.f });
@@ -317,8 +333,8 @@ void Room::buildScene(RoomData& data)
 	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mPlayer, fireball);
 	testWizard->setPosition({ 450.f, 0.f });
 	testWizard->setScale(ROOM1_SCALE);
-	mEntities.push_back(testWizard.get());
-	mSceneLayers[Objects]->attachChild(std::move(testWizard));
+	// mEntities.push_back(testWizard.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testWizard));
 
 	ProjectileData robotBullet{
 		&mTextureManager.get(TextureID::RobotBullet),
@@ -338,8 +354,8 @@ void Room::buildScene(RoomData& data)
 		std::make_pair(mRoomBounds.position.x + BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE, mRoomBounds.position.x + mRoomBounds.size.x - BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE), robotBullet);
 	testBossRobot->setPosition({ 1220.f, -32.f });
 	testBossRobot->setScale(BOSS_ROBOT_SCALE);
-	// mEntities.push_back(testBossRobot.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
+	mEntities.push_back(testBossRobot.get());
+	mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
 
 	// INFO FOR TELEPORTER, THIS ONE IS A TEST VERSION, THIS IS NOT HOW IT SHOULD BE IMPLEMENTED.
 
@@ -378,15 +394,13 @@ void Room::buildScene(RoomData& data)
 	// Only enemies registered in the scene can be the room's boss.
 	for (Entity* entity : mEntities)
 	{
-		auto* enemy = dynamic_cast<Enemy*>(entity);
-		if (!enemy || !enemy->isBoss())
+		auto* boss = dynamic_cast<Boss*>(entity);
+		if (!boss)
 			continue;
 
 		assert(mBoss == nullptr && "A room can have at most one boss.");
-		if (mBoss != nullptr)
-			throw std::logic_error("A room can have at most one boss.");
 
-		mBoss = enemy;
+		mBoss = boss;
 	}
 
 	// Walls and platforms stay in the scene for the lifetime of this room.

@@ -15,6 +15,20 @@ GameState::GameState(StateStack& stack, Context context)
 	healthBar->setPosition({ 20.f, 20.f });
 	healthBar->setScale({ 2.f, 2.f });
 
+	auto bossHealthBar = std::make_shared<GUI::Bar>(
+		getContext().textureManager->get(TextureID::BossHealthBarFrame),
+		getContext().textureManager->get(TextureID::BossHealthBarInside),
+		[this]() { if (mWorld.hasBoss()) return mWorld.getBossHealth(); else return 0.f; },
+		mWorld.getBossMaxHealth(),
+		"Boss Health Bar"
+	);
+	bossHealthBar->visible = false;
+	bossHealthBar->setText(getContext().fontManager->get(FontID::PixelOp), "Alpha-728");
+	bossHealthBar->centerOrigin();
+	bossHealthBar->setPosition({ getContext().window->getDefaultView().getCenter().x, getContext().window->getDefaultView().getSize().y * 0.925f});
+	bossHealthBar->setScale({ 2.f, 2.f });
+	mBossBar = bossHealthBar.get();
+
 	auto healCount = std::make_shared<GUI::BoundLabel>(
 		getContext().fontManager->get(FontID::PixelOp),
 		[this]() { return std::to_string(mWorld.getPlayerHealCount()); },
@@ -31,6 +45,7 @@ GameState::GameState(StateStack& stack, Context context)
 	syringe->setScale({ 1.5f, 1.5f });
 	
 	mGUI_Container.addToChildren(healthBar);
+	mGUI_Container.addToChildren(bossHealthBar);
 	mGUI_Container.addToChildren(healCount);
 	mGUI_Container.addToChildren(syringe);
 
@@ -42,9 +57,7 @@ GameState::GameState(StateStack& stack, Context context)
 
 void GameState::checkForBoss()
 {
-	if (mWorld.hasBoss())
-	{
-	}
+	mBossBar->visible = mWorld.hasBossEnteredView();
 }
 
 bool GameState::processEvents(const sf::Event& event)
@@ -67,6 +80,18 @@ bool GameState::processEvents(const sf::Event& event)
 bool GameState::update(sf::Time dt)
 {
 	mWorld.update(dt);
+	checkForBoss();
+
+	// Needs to run after checkForBoss, which shows the bar even if the boss is dead.
+	if (mWorld.hasBoss() && !mWorld.isBossAlive())
+	{
+		mBossDeathTimer += dt;
+		if (mBossDeathTimer >= BOSS_BAR_INVISIBLE_DELAY)
+			mBossBar->visible = false;
+	}
+	else
+		mBossDeathTimer = sf::Time::Zero;
+
 	mGUI_Container.update(dt);
 
 	if (mWorld.isPlayerDeathFinished() && !mYouDiedPushed)

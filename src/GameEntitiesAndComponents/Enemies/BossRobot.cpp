@@ -10,7 +10,7 @@ BossRobot::BossRobot(
 	std::pair<float, float> jumpPoints,
 	ProjectileData projectileData,
 	const std::string& name)
-	: Enemy(texture, player, ROBOT_FRAME_SIZE, BOSS_ROBOT_HITBOX, BOSS_ROBOT_ZONE_ORIGIN, BOSS_ROBOT_MAX_HEALTH, projectileData, name, true),
+	: Boss(texture, player, ROBOT_FRAME_SIZE, BOSS_ROBOT_HITBOX, BOSS_ROBOT_ZONE_ORIGIN, BOSS_ROBOT_MAX_HEALTH, projectileData, name),
 	leftJumpPoint(jumpPoints.first), rightJumpPoint(jumpPoints.second),
 	mDeathRayStart(deathRayStart, DEATH_RAY_START_FRAME_SIZE, CollisionGroup::EnemyProjectile, "DeathRayStart"),
 	mDeathRay(deathRay, DEATH_RAY_FRAME_SIZE, CollisionGroup::EnemyProjectile, "DeathRay")
@@ -31,8 +31,8 @@ BossRobot::BossRobot(
 	mDeathRayStart.setPosition(BOSS_ROBOT_DEATH_RAY_POSITION);
 	mDeathRay.setPosition({ BOSS_ROBOT_DEATH_RAY_POSITION.x + DEATH_RAY_START_FRAME_SIZE.x, BOSS_ROBOT_DEATH_RAY_POSITION.y });
 
-	properties.jumpingSpeed = 1500.f;
-	shieldReactionTime = BOSS_ROBOT_JUMP_REACTION_TIME * 2.f;
+	properties.jumpingSpeed = BOSS_ROBOT_JUMPING_SPEED;
+	shieldReactionTime = BOSS_ROBOT_SHIELD_REACTION_TIME;
 	mDamage = BOSS_ROBOT_DAMAGE;
 	fireCooldown = BOSS_ROBOT_FIRE_COOLDOWN;
 	knockbackVelocity = BOSS_ROBOT_KNOCKBACK_VELOCITY;
@@ -66,7 +66,7 @@ void BossRobot::updateCurrent(sf::Time dt)
 		mBehaviorState = BehaviorState::Idle;
 	}
 
-	Enemy::updateCurrent(dt);
+	Boss::updateCurrent(dt);
 
 	// The boss is invincible while jumping.
 	invincible = (mActionState == ActionState::Jumping);
@@ -90,7 +90,7 @@ void BossRobot::updateCurrent(sf::Time dt)
 
 void BossRobot::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const
 {
-	Enemy::drawCurrent(target, states);
+	Boss::drawCurrent(target, states);
 
 	if (invisible || !isDeathRayActive())
 		return;
@@ -118,7 +118,7 @@ bool BossRobot::isDeathRayActive() const
 
 void BossRobot::updateBehavior()
 {
-	Enemy::updateBehavior();
+	Boss::updateBehavior();
 
 	// While the shield is up, the boss stays in Shield, even when the player stops attacking. Only the jump ends it.
 	if (mActionState == ActionState::RaisingShield || mActionState == ActionState::Shielded)
@@ -144,7 +144,7 @@ bool BossRobot::shouldLowerShield() const
 
 void BossRobot::updateTimers(sf::Time dt)
 {
-	Enemy::updateTimers(dt);
+	Boss::updateTimers(dt);
 
 	// The jump reaction timer counts down while the shield is up, and resets otherwise.
 	if (mActionState == ActionState::Shielded)
@@ -158,7 +158,7 @@ void BossRobot::updateTimers(sf::Time dt)
 
 void BossRobot::onAttackStart()
 {
-	Enemy::onAttackStart();
+	Boss::onAttackStart();
 
 	mDamagebox = BOSS_ROBOT_DEATH_RAY_DAMAGEBOX;
 	mDamageFrames = BOSS_ROBOT_DEATH_RAY_DAMAGE_FRAMES;	
@@ -166,7 +166,7 @@ void BossRobot::onAttackStart()
 
 void BossRobot::onFireStart()
 {
-	Enemy::onFireStart();
+	Boss::onFireStart();
 
 	mFireFrames = BOSS_ROBOT_SHOOT_FIRE_FRAMES;
 	mFireOffset = ROBOT_SHOOT_2_FIRE_OFFSET;

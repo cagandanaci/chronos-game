@@ -22,10 +22,9 @@ Enemy::Enemy(
 	sf::Vector2f zoneOrigin,
 	float maxHealth, 
 	ProjectileData projectileData,
-	const std::string& name,
-	bool isBoss)
+	const std::string& name)
 	: Pawn(texture, frameSize, hitbox, maxHealth, projectileData, name),
-	mPlayer(player), mZoneOrigin(zoneOrigin), mIsBoss(isBoss)
+	mPlayer(player), mZoneOrigin(zoneOrigin)
 {
 	collisionGroup = CollisionGroup::Enemy;
 	hitstun = DEFAULT_ENEMY_HITSTUN_DURATION;
@@ -93,6 +92,11 @@ void Enemy::beginPlayCurrent()
 	assertZoneRule();
 }
 
+bool Enemy::isBoss() const
+{
+	return false;
+}
+
 Entity::PawnType Enemy::getType() const
 {
 	return PawnType::Enemy;
@@ -119,7 +123,9 @@ void Enemy::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVe
 	{
 		setColor(sf::Color::Red);
 		mHitColorTimer = hitColorTime;
-		mShieldReactionTimer = shieldReactionTime;
+
+		if (resetReactionTimeWhenHit)
+			mShieldReactionTimer = shieldReactionTime;
 	}
 }
 
@@ -281,7 +287,7 @@ void Enemy::updateCurrent(sf::Time dt)
 
 	Pawn::updateCurrent(dt);
 
-	if (!mIsBoss && mActionState == ActionState::Dead && isAnimationFinished())
+	if (!isBoss() && mActionState == ActionState::Dead && isAnimationFinished())
 	{
 		mBodyTimer -= (dt < mBodyTimer) ? dt : mBodyTimer;
 		if (mBodyTimer == sf::Time::Zero)

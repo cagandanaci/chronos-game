@@ -53,8 +53,13 @@ inline constexpr unsigned WINDOW_HEIGHT			= 600;
 inline constexpr float FADE_PERIOD = 2.f;
 // The time between the player's death and the "you died" screen.
 inline constexpr sf::Time YOU_DIED_SCREEN_DELAY = sf::seconds(1.f);
+// The time between the boss's death and its health bar becoming invisible.
+inline constexpr sf::Time BOSS_BAR_INVISIBLE_DELAY = sf::seconds(2.f);
 // Offset for the bar at 1:1 scale; if the bar is scaled up, the offset is scaled up automatically.
 inline constexpr sf::Vector2f DEFAULT_HEALTH_BAR_OFFSET = { 3.f, 3.f };		 
+// Offset of a bar's text from the bar's top left corner, in screen pixels. The text's bottom left corner is placed there.
+inline constexpr sf::Vector2f DEFAULT_BAR_TEXT_OFFSET = { 0.f, -4.f };
+inline constexpr unsigned DEFAULT_BAR_TEXT_SIZE = 16;
 
 // The color overlay for the sprite when a button is selected.
 inline constexpr sf::Color BUTTON_SPRITE_SELECTION_COLOR = sf::Color(160, 160, 160);
@@ -97,7 +102,7 @@ inline constexpr sf::Time DEFAULT_PAWN_FIRE_COOLDOWN = sf::seconds(1.f);
 		  World
   ---------------------- */
 
-inline constexpr sf::Vector2f ROOM_1_PLAYER_SPAWN{ 300.f, -200.f };
+inline constexpr sf::Vector2f ROOM_1_PLAYER_SPAWN{ 100.f, 0.f };
 
 /* ---------------------
 		Projectile
@@ -296,6 +301,9 @@ inline constexpr sf::Vector2f ROBOT_BULLET_SCALE{ 4.f, 4.f };
 		Boss Robot
 ----------------------- */
 
+// The time a boss waits after it enters the view, before it starts acting.
+inline constexpr sf::Time DEFAULT_BOSS_ENTRANCE_DELAY = sf::seconds(1.f);
+
 // Boss robot max health.
 inline constexpr float BOSS_ROBOT_MAX_HEALTH = 300.f;
 // Boss robot scale.
@@ -311,7 +319,7 @@ inline constexpr float BOSS_ROBOT_BULLET_DAMAGE = 8.f;
 // Boss robot time after a shoot animation finishes before it can shoot again.
 inline constexpr sf::Time BOSS_ROBOT_FIRE_COOLDOWN = sf::seconds(1.f);
 // Boss robot time after a death ray finishes before it can fire another.
-inline constexpr sf::Time BOSS_ROBOT_ATTACK_COOLDOWN = sf::seconds(10.f);
+inline constexpr sf::Time BOSS_ROBOT_ATTACK_COOLDOWN = sf::seconds(8.f);
 // Boss robot knockback velocity, given for a right-facing boss.
 inline constexpr sf::Vector2f BOSS_ROBOT_KNOCKBACK_VELOCITY{ 1000.f, -400.f };
 // Boss robot shoot animation's projectile spawn frames.
@@ -319,6 +327,10 @@ inline const std::vector<int> BOSS_ROBOT_SHOOT_FIRE_FRAMES{ 3, 5, 7, 9, 11 };
 
 // The time the boss robot keeps its shield up before it jumps out of it.
 inline constexpr sf::Time BOSS_ROBOT_JUMP_REACTION_TIME = sf::seconds(0.5f);
+// Boss robot shield reaction time.
+inline constexpr sf::Time BOSS_ROBOT_SHIELD_REACTION_TIME = BOSS_ROBOT_JUMP_REACTION_TIME * 4.f;
+// Boss robot jumping speed.
+inline constexpr float BOSS_ROBOT_JUMPING_SPEED = 1500.f;
 // The distance of the boss robot's jump points from the room's left and right walls.
 inline constexpr float BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE = 100.f;
 

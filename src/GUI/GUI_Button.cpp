@@ -18,7 +18,7 @@ GUI::Button::Button(const sf::Texture& normalTexture, const sf::Texture& pressed
 	mSprite(normalTexture),
 	mText(font, text)
 {
-	mSprite.setOrigin(mSprite.getLocalBounds().size / 2.f);
+	mSprite.setOrigin(mSprite.getLocalBounds().getCenter());
 	applyPreset(preset);
 }
 

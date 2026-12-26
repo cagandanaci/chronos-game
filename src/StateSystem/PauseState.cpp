@@ -6,21 +6,21 @@ PauseState::PauseState(StateStack& stack, Context context)
 	: State(stack, context)
 {
 	auto continueButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Continue ");
-	continueButton->setPosition(sf::Vector2f(getContext().window->getDefaultView().getSize().x / 2.f, getContext().window->getDefaultView().getSize().y / 2.f));
+	continueButton->setPosition(getContext().window->getDefaultView().getCenter());
 	continueButton->move({ 0, -64.f });
 	continueButton->setCallback([this]() {
 		requestStackPop();
 	});
 
 	auto mainMenuButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Main Menu");
-	mainMenuButton->setPosition(sf::Vector2f(getContext().window->getDefaultView().getSize().x / 2.f, getContext().window->getDefaultView().getSize().y / 2.f));
+	mainMenuButton->setPosition(getContext().window->getDefaultView().getCenter());
 	mainMenuButton->setCallback([this]() {
 		requestStackClear();
 		requestStackPush(StateID::MainMenu);
 	});
 
 	auto exitButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Exit Game");
-	exitButton->setPosition(sf::Vector2f(getContext().window->getDefaultView().getSize().x / 2.f, getContext().window->getDefaultView().getSize().y / 2.f));
+	exitButton->setPosition(getContext().window->getDefaultView().getCenter());
 	exitButton->move({ 0, 64.f });
 	exitButton->setCallback([this]() {
 		requestStackClear();

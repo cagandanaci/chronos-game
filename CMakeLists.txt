@@ -33,6 +33,7 @@ set(SOURCES
     src/GameEntitiesAndComponents/ProjectileComponent.cpp
 
     src/GameEntitiesAndComponents/Enemies/Enemy.cpp
+    src/GameEntitiesAndComponents/Enemies/Boss.cpp
     src/GameEntitiesAndComponents/Enemies/Knight.cpp
     src/GameEntitiesAndComponents/Enemies/Wizard.cpp
     src/GameEntitiesAndComponents/Enemies/Minotaur.cpp

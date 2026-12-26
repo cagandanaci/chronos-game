@@ -43,8 +43,14 @@ public:
 	float getBossHealth() const;
 	// Returns the boss's max health, even if the boss is dead. Returns -1 if mBoss is nullptr.
 	float getBossMaxHealth() const;
+	// Returns true while the boss' health is above zero.
+	bool isBossAlive() const;
+	// Returns true once the boss has entered the view, even if it left the view or died afterwards.
+	bool hasBossEnteredView() const;
 
 private:
+	// Centers the camera on the player.
+	void updateView();
 
 	/*==================================================================
 	*							MEMBER DATA

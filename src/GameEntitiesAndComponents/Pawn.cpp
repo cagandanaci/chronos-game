@@ -13,7 +13,7 @@ Pawn::Pawn(const sf::Texture& texture, sf::Vector2i frameSize, sf::FloatRect hit
 	mHealth(maxHealth)
 {
 	// The origin of pawns is at their feet, the bottom center of the hitbox.
-	setSpriteOrigin({ hitbox.position.x + hitbox.size.x / 2.f, hitbox.position.y + hitbox.size.y });
+	setSpriteOrigin({ hitbox.getCenter().x, hitbox.position.y + hitbox.size.y });
 }
 
 bool Pawn::wasPushedIntoWall() const

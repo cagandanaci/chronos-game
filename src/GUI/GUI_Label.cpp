@@ -162,8 +162,7 @@ float GUI::Label::getOutlineThickness() const
 
 void GUI::Label::centerOrigin()
 {
-	const sf::FloatRect bounds = mText.getLocalBounds();
-	setOrigin(snapToPixel(bounds.position + bounds.size / 2.f));
+	setOrigin(snapToPixel(mText.getLocalBounds().getCenter()));
 }
 
 void GUI::Label::setBlinking(bool blinking)

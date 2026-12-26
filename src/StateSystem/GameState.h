@@ -16,14 +16,19 @@ public:
 	virtual void draw() override;
 
 private:
-	// Checks if the new room has a boss. Call it every time a room is built.
+	// Shows the boss bar once the boss has entered the view. Called every tick.
 	void checkForBoss();
 
 	GUI::Container mGUI_Container;
 	World mWorld;
 
-	// Counts the time since the player died. The "you died" screen is pushed once it reaches YOU_DIED_SCREEN_DELAY.
+	// Pointer to the boss bar, so that it can be set invisible after boss dies.
+	GUI::Bar* mBossBar = nullptr;
+
+	// Counts the time since the player died. The "You Died" screen is pushed once it reaches YOU_DIED_SCREEN_DELAY.
 	sf::Time mDeathTimer = sf::Time::Zero;
+	// Counts the time since the boss died. The boss bar becomes invisible once it reaches BOSS_BAR_INVISIBLE_DELAY.
+	sf::Time mBossDeathTimer = sf::Time::Zero;
 	// True once the "you died" screen is pushed, so it's only pushed once.
 	bool mYouDiedPushed = false;
 };

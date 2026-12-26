@@ -49,12 +49,12 @@ public:
 		sf::Vector2f zoneOrigin,
 		float maxHealth,
 		ProjectileData projectileData = {},
-		const std::string& name = DEFAULT_STRING.data(),
-		bool isBoss = false
+		const std::string& name = DEFAULT_STRING.data()
 	);
 	virtual ~Enemy() = default;
 
-	bool isBoss() const noexcept { return mIsBoss; }
+	// Returns false unless overridden. The body of a boss stays until the room changes.
+	virtual bool isBoss() const;
 
 	virtual PawnType getType() const override;
 
@@ -140,6 +140,9 @@ protected:
 	// Override it to change the priorities, and call Enemy::updateBehavior in the override.
 	virtual void updateBehavior();
 
+	// Handles which action to execute depending on the behavior.
+	virtual void handleActions() override;
+
 	// Returns true while an attack or a shot is playing. Behavior changes wait for it to finish, except the shield ones.
 	bool isAttackingOrFiring() const;
 
@@ -170,8 +173,6 @@ private:
 	// and the enemy's attack hasn't reached its first damage frame yet.
 	bool shouldBypassToShield() const;
 
-	// Handles which action to execute depending on the behavior.
-	virtual void handleActions() override;
 
 	/*==================================================================
 	*							MEMBER DATA
@@ -198,6 +199,8 @@ public:
 	// The time it takes for the enemy to start raising its shield after the player enters its shield zone.
 	// The timer resets whenever the shield is lowered.
 	sf::Time shieldReactionTime = DEFAULT_ENEMY_SHIELD_REACTION_TIME;
+	// If true, the shield reaction timer resets when the enemy gets hit.
+	bool resetReactionTimeWhenHit = true;
 	// The time the enemy keeps its shield up after the player leaves its shield zone.
 	sf::Time shieldLowerTime = DEFAULT_ENEMY_SHIELD_LOWER_TIME;
 	// The time the enemy stays red after it gets hit.
@@ -224,9 +227,6 @@ private:
 
 	// The center of all zones enemy uses for its AI. It uses local coordinates.
 	sf::Vector2f mZoneOrigin;
-
-	// The body of a boss stays until the room changes.
-	const bool mIsBoss;
 
 	// If player is found in this zone while BehaviorState is Patrol, it becomes Engage.
 	sf::FloatRect mDetectionZone = DEFAULT_ENEMY_DETECTION_ZONE;

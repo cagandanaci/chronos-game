@@ -33,8 +33,10 @@ void Application::loadTextures()
 
 	mTextureManager.load(TextureID::HealthBarFrame, "assets/textures/gui/health-bar-frame.png");
 	mTextureManager.load(TextureID::HealthBarInside, "assets/textures/gui/health-bar-inside.png");
+	mTextureManager.load(TextureID::BossHealthBarFrame, "assets/textures/gui/boss-health-bar-frame.png");
+	mTextureManager.load(TextureID::BossHealthBarInside, "assets/textures/gui/boss-health-bar-inside.png");
 
-	mTextureManager.load(TextureID::SyringeSymbol, "assets/textures/syringe-symbol.png");
+	mTextureManager.load(TextureID::SyringeSymbol, "assets/textures/gui/syringe-symbol.png");
 
 	// Rooms
 	mTextureManager.load(TextureID::Room1Background, "assets/textures/backgrounds/med-room1.png");

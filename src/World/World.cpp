@@ -40,6 +40,7 @@ World::World(sf::RenderWindow& window, const TextureManager& textureManager)
 	mRoom(window, textureManager, makeTestRoomData(textureManager))
 {
 	mWorldView.zoom(1.75f);
+	updateView();
 }
 
 void World::processEvents(const sf::Event& event)
@@ -50,15 +51,21 @@ void World::processEvents(const sf::Event& event)
 void World::update(sf::Time dt)
 {
 	mRoom.update(dt);
+
+	updateView();
+	mRoom.checkBossEnteredView({ mWorldView.getCenter() - mWorldView.getSize() / 2.f, mWorldView.getSize() });
 }
 
 void World::render()
 {
-	sf::Vector2f viewCenter = mRoom.getPlayerCenter() + sf::Vector2f(0.f, -250.f);
-	mWorldView.setCenter(viewCenter);
-
 	mWindow.setView(mWorldView);
 	mRoom.draw();
+}
+
+void World::updateView()
+{
+	sf::Vector2f viewCenter = mRoom.getPlayerCenter() + sf::Vector2f(0.f, -250.f);
+	mWorldView.setCenter(viewCenter);
 }
 
 float World::getPlayerHealth() const
@@ -99,4 +106,14 @@ float World::getBossHealth() const
 float World::getBossMaxHealth() const
 {
 	return mRoom.getBossMaxHealth();
+}
+
+bool World::isBossAlive() const
+{
+	return mRoom.isBossAlive();
+}
+
+bool World::hasBossEnteredView() const
+{
+	return mRoom.hasBossEnteredView();
 }
