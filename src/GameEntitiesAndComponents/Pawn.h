@@ -106,15 +106,16 @@ public:
 
 	// Returns the damagebox of the pawn.
 	sf::FloatRect getDamagebox() const;
-	
+
 	// Returns the active frames of the damagebox if attacking.
 	const std::vector<int>& getDamageFrames() const;
 
 	// Returns the current attack variant, from 1 to attackVariation. 0 before the first attack.
 	int getAttackVariant() const;
 
-	// Called when the pawn's damagebox collides with a pawn of different type.
-	void onHit(Pawn& other, bool isDamageboxHit = true);
+	// Returns true if the hit consumes this contact, including an active swing
+	// that already hit this target. Inactive damage frames return false.
+	bool onHit(Pawn& other, bool isDamageboxHit = true);
 
 	// Makes pawn take damage. Knocks back the pawn by replacing its speed with knockbackVelocity if it isn't a zero vector.
 	// causer is the node that physically hit the pawn (the attacking pawn or a projectile).
@@ -161,7 +162,7 @@ protected:
 	/*===========================================
 	*			   ACTION STATES
 	===========================================*/
-	
+
 public:
 	// Action holds a function that gets called inside the execute action.
 	// This function describes the behaviour of the pawn when that action is executed.
@@ -234,9 +235,9 @@ private:
 	// Resets the flags that only last for one animation clip. Called when a clip finishes.
 	void resetClipFlags();
 
-/*==================================================================
-*							MEMBER DATA
-*=================================================================*/
+	/*==================================================================
+	*							MEMBER DATA
+	*=================================================================*/
 
 public:
 	// The time it takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
@@ -289,7 +290,7 @@ protected:
 	// the damage box is active.
 	// It is cleared automatically by pawn when an animation is finished.
 	std::vector<unsigned int> mHitListPerSwing;
-	
+
 	// The frames where a projectile is spawned, in ascending order. Each fire frame spawns one projectile.
 	std::vector<int> mFireFrames;
 	// The spawn offset of the projectile in frame pixels, given for a right-facing pawn. It is scaled with the pawn.
