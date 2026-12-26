@@ -12,6 +12,18 @@
 
 #include <SFML/Graphics.hpp>
 
+// TODO(Bedirhan): Hit detection in Room.cpp works, but a few things need changing:
+// - checkPawnHits decides who hits whom with dynamic_cast and Entity::PawnType, and assumes the pair is
+//   exactly one Player and one Enemy. Use the collision groups (getCollisionTypeWith) instead, so it
+//   still works when new pawn types are added.
+// - damageboxHits checks the damage frames, but Pawn::onHit already checks them. Remove it from damageboxHits.
+//
+// What I changed in it:
+// - actionState is protected now, so it uses getActionState().
+// - Removed the isAnimationFinished check, Attacking already ends when the animation finishes.
+// - Contact damage has its own onHit call now, with isDamageboxHit set to false.
+// - An enemy killed by the player's hit can't hit back in the same frame.
+
 // NEW: Rooms are now decided to have one background texture, whose bottom-left corner will be always positioned at 0,0.
 // And the four walls surrounding it won't be inside the room bounds.
 // For reference, the top-left corner of the floor should also be at 0,0.
@@ -31,14 +43,11 @@ struct RoomData
 	// Bounds of the room in world coordinates. The room's background is stretched to fit these bounds.
 	sf::FloatRect bounds;
 
-	// The scene graph takes ownership of these nodes when the room is built.
-	std::vector<std::unique_ptr<SpriteNode>> spriteNodes;
+	// Collidable platforms of the room. The room takes the ownership of them while building its scene.
+	std::vector<std::unique_ptr<SpriteNode>> platforms;
 
 	// The position where the player spawns in the room.
 	sf::Vector2f playerSpawn;
-
-	// Enemy spawn data for this room.
-	std::vector<EnemyData> enemies;
 };
 
 /*
@@ -138,11 +147,10 @@ private:
 	// Non-owning pointers for checking collisions, the scene graph owns the nodes.
 	std::vector<Entity*> mEntities;
 	std::vector<Projectile*> mProjectiles;
-	std::vector<SpriteNode*> mSpriteNodes;
-	std::vector<SceneNode*> mFloors; // Non-owning pointers to boundary walls and platforms.
+	std::vector<SpriteNode*> mPlatforms;
 
 	// The player. Written as ::Player because the Layer enum also has a Player value.
 	::Player* mPlayer = nullptr;
 	// The enemy with a boss health bar. 
-	Enemy* mBoss = nullptr;
+	Enemy* mBoss = nullptr;	
 };

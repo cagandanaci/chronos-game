@@ -168,7 +168,7 @@ void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVel
 
 	if (knockbackVelocity != sf::Vector2f())
 		velocity = knockbackVelocity;
-
+	
 	mActionState = ActionState::Hurt;
 	mHitstunTimer = hitstun;
 	mRestartHurtAnimation = true;
@@ -186,24 +186,24 @@ void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVel
 		mActionState = ActionState::Dead;
 }
 
-bool Pawn::onHit(Pawn& other, bool isDamageboxHit)
+void Pawn::onHit(Pawn& other, bool isDamageboxHit)
 {
 	if (isDamageboxHit)
 	{
 		auto foundInDamageFrames = std::find(mDamageFrames.begin(), mDamageFrames.end(), getCurrentFrameIndex());
 		if (foundInDamageFrames == mDamageFrames.end())
-			return false;
+			return;
 
 		auto foundInHitList = std::find(mHitListPerSwing.begin(), mHitListPerSwing.end(), other.getID());
 		if (foundInHitList != mHitListPerSwing.end())
-			return true;
+			return;
 
 		mHitListPerSwing.push_back(other.getID());
 
 		// Hitting a shield from the front stops the attack slide. 
 		// Hit pawn being pushed into wall stops the attack slide.	
 		if ((other.getActionState() == ActionState::Shielded && other.isInFront(*this))
-			|| other.wasPushedIntoWall())
+			|| other.wasPushedIntoWall()) 
 		{
 			mSlideBlocked = true;
 			velocity.x = 0.f;
@@ -212,10 +212,10 @@ bool Pawn::onHit(Pawn& other, bool isDamageboxHit)
 	else
 	{
 		if (getType() == PawnType::Enemy && mActionState == ActionState::Jumping)
-			return false;
+			return;
 
 		if (mContactCooldownTimer != sf::Time::Zero)
-			return false;
+			return;
 
 		mContactCooldownTimer = mContactCooldown;
 	}
@@ -226,7 +226,6 @@ bool Pawn::onHit(Pawn& other, bool isDamageboxHit)
 
 	// The knockback is set for a right-facing pawn, so its x is flipped when facing left.
 	other.takeDamage(damage * damageMultiplier, *this, { knockback.x * getFacingDirection(), knockback.y });
-	return true;
 }
 
 void Pawn::executeAction(ActionID id)
@@ -277,10 +276,10 @@ void Pawn::updateCurrent(sf::Time dt)
 	// Action handling is disabled if the timer isn't zero.
 	if (mHitstunTimer == sf::Time::Zero && isAlive())
 		handleActions();
-
+	
 	// Horizontal acceleration is set to zero in air when there is no move input
 	if (!isGrounded() && mExecutedAction != ActionID::MoveLeft && mExecutedAction != ActionID::MoveRight)
-		acceleration.x = 0.f;
+			acceleration.x = 0.f;
 
 	// Attack slide: accelerates towards the facing direction during the first damage frame of an attack.
 	// The looping check skips the clip that was playing before the attack clip starts.
@@ -449,13 +448,13 @@ TestEntity::TestEntity(const sf::Texture& texture)
 		}
 	);
 	addAction(ActionID::Jump, [this]() {
-		velocity.y = -properties.jumpingSpeed;
-		mActionState = ActionState::Moving;
+			velocity.y = -properties.jumpingSpeed;
+			mActionState = ActionState::Moving;
 		}
 	);
 	addAction(ActionID::Attack, [this]() {
-		acceleration.x = 0;
-		mActionState = ActionState::Attacking;
+			acceleration.x = 0;
+			mActionState = ActionState::Attacking;
 		}
 	);
 }

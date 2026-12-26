@@ -13,11 +13,16 @@
 
 // TODO(Bedirhan): Use the notes to create the rooms. Before doing so:
 //
-// 1. Add an assertion to Room that checks that each room has at most one boss. mBoss should point 
+// 1. Add a list of EnemyData as a member of RoomData. Check Enemy.h to see the EnemyData struct.
+//
+// 2. Rename platforms to sprite nodes in RoomData and the mPlatforms member in Room.h. You 
+// can use Right Click -> Rename in Visual Studio for that.
+//
+// 3. Add an assertion to Room that checks that each room has at most one boss. mBoss should point 
 // to the enemy that has isBoss = true. Rooms 1 and 2 are not 
 // planned to have a boss, only Room 4 in Level 2.
 //
-// 2. You can find the information on the implementation of the teleporter from line 347 onwards. The
+// 4. You can find the information on the implementation of the teleporter from line 347 onwards. The
 // projectile data that will be used by the wizard and the robot is on lines 308 and 325 respectively.
 
 namespace
@@ -70,42 +75,40 @@ namespace
 
 	bool damageboxHits(const Pawn& attacker, const sf::FloatRect& target)
 	{
-		return attacker.getActionState() == Pawn::ActionState::Attacking
+		if (attacker.getActionState() != Pawn::ActionState::Attacking)
+			return false;
+
+		const std::vector<int>& frames = attacker.getDamageFrames();
+		return std::find(frames.begin(), frames.end(), attacker.getCurrentFrameIndex()) != frames.end()
 			&& attacker.getDamagebox().findIntersection(target).has_value();
 	}
 
-	void checkPawnHits(Pawn& a, Pawn& b)
+	void checkPawnHits(Entity& a, Entity& b)
 	{
-		using Group = SceneNode::CollisionGroup;
-		if (a.getCollisionTypeWith(b) != SceneNode::CollisionType::Overlap
-			|| !a.isAlive() || !b.isAlive())
+		auto* first = dynamic_cast<Pawn*>(&a);
+		auto* second = dynamic_cast<Pawn*>(&b);
+		if (!first || !second || first->getType() == second->getType()
+			|| !first->isAlive() || !second->isAlive())
 			return;
 
-		// Resolve player attacks first, independent of insertion order.
-		Pawn* first = &a;
-		Pawn* second = &b;
-		if (b.collisionGroup == Group::Player)
-			std::swap(first, second);
+		Pawn& player = first->getType() == Entity::PawnType::Player ? *first : *second;
+		Pawn& enemy = first->getType() == Entity::PawnType::Enemy ? *first : *second;
+		const auto playerBounds = player.getCollisionBounds();
+		const auto enemyBounds = enemy.getCollisionBounds();
 
-		// Capture both attack boxes before a hit can change either pawn's state.
-		const auto firstBounds = first->getCollisionBounds();
-		const auto secondBounds = second->getCollisionBounds();
-		const bool firstAttack = damageboxHits(*first, secondBounds);
-		const bool secondAttack = damageboxHits(*second, firstBounds);
+		// Both attacks can land on the same frame. onHit changes the target's state.
+		const bool playerDamageboxHits = damageboxHits(player, enemyBounds);
+		const bool enemyDamageboxHits = damageboxHits(enemy, playerBounds);
+		const bool enemyHits = enemyBounds.findIntersection(playerBounds).has_value();
 
-		const bool firstHit = firstAttack && first->onHit(*second);
-		if (!second->isAlive())
-			return;
-
-		const bool secondHit = secondAttack && second->onHit(*first);
-		if (firstHit || secondHit || !firstBounds.findIntersection(secondBounds))
-			return;
-
-		// Only enemies deal contact damage. Inactive attack frames allow contact.
-		if (second->collisionGroup == Group::Enemy)
-			second->onHit(*first, false);
-		else if (first->collisionGroup == Group::Enemy)
-			first->onHit(*second, false);
+		if (playerDamageboxHits)
+			player.onHit(enemy);
+		// Contact damage only counts if no damagebox hit this frame, so the player isn't hit twice in a frame.
+		// This includes the player's damagebox hitting a hurting shield, which already hurts the player in takeDamage.
+		if (enemy.isAlive() && enemyDamageboxHits)
+			enemy.onHit(player);
+		else if (enemy.isAlive() && enemyHits && !playerDamageboxHits)
+			enemy.onHit(player, false);
 	}
 
 	// Calls onCollision for both of the colliding nodes, with the side of each node that was hit.
@@ -273,11 +276,11 @@ void Room::buildScene(RoomData& data)
 	background->setScale({ mRoomBounds.size.x / backgroundTexture.getSize().x, mRoomBounds.size.y / backgroundTexture.getSize().y });
 	mSceneLayers[Background]->attachChild(std::move(background));
 
-	// Room sprite nodes
-	for (auto& spriteNode : data.spriteNodes)
+	// Platforms
+	for (auto& platform : data.platforms)
 	{
-		mSpriteNodes.push_back(spriteNode.get());
-		mSceneLayers[Platforms]->attachChild(std::move(spriteNode));
+		mPlatforms.push_back(platform.get());
+		mSceneLayers[Platforms]->attachChild(std::move(platform));
 	}
 
 	// Player
@@ -290,10 +293,10 @@ void Room::buildScene(RoomData& data)
 	mPlayer->drawDamagebox = false;
 	mEntities.push_back(player.get());
 	mSceneLayers[Player]->attachChild(std::move(player));
-
+	
 
 	// Test enemies
-
+	
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
 	testEnemy->setPosition({ 700.f, 0.f });
 	testEnemy->setScale(ROOM1_SCALE);
@@ -305,7 +308,7 @@ void Room::buildScene(RoomData& data)
 	testMinotaur->setScale(ROOM1_SCALE);
 	// mEntities.push_back(testMinotaur.get());
 	// mSceneLayers[Objects]->attachChild(std::move(testMinotaur));
-
+	
 	ProjectileData fireball{
 		&mTextureManager.get(TextureID::Fireball),
 		WIZARD_FIREBALL_HITBOX,
@@ -351,7 +354,7 @@ void Room::buildScene(RoomData& data)
 	// (and if there is a boss, the check should skip it, because its body isn't removed, 
 	// and ask mBoss if it's alive instead).
 	auto teleporter = std::make_unique<AnimatedSpriteNode>(mTextureManager.get(TextureID::Teleporter),
-		sf::Vector2i{ 64, 64 },
+		sf::Vector2i{ 64, 64 }, 
 		SceneNode::CollisionGroup::DetectionZone);
 	// The bottom left corner is the most intuitive origin for the teleporter.
 	teleporter->setOrigin({ 0, teleporter->getCollisionBounds().size.y });
@@ -370,23 +373,14 @@ void Room::buildScene(RoomData& data)
 	auto platform = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::BlackTexture), SceneNode::CollisionGroup::Platform);
 	platform->setPosition({ 400.f, -250.f });
 	platform->setScale({ 30.f, 1.f });
-	mSpriteNodes.push_back(platform.get());
+	mPlatforms.push_back(platform.get());
 	mSceneLayers[Platforms]->attachChild(std::move(platform));
 
 	auto spikes = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::Spikes), SceneNode::CollisionGroup::KillZone);
 	spikes->setPosition({ 700.f, -48.f });
 	spikes->setScale({ 3.f, 3.f });
-	// mSpriteNodes.push_back(spikes.get());
+	// mPlatforms.push_back(spikes.get());
 	// mSceneLayers[Platforms]->attachChild(std::move(spikes));
-
-	// Walls and platforms stay in the scene for the lifetime of this room.
-	mFloors.reserve(mBoundaryWalls.size() + mSpriteNodes.size());
-
-	for (const SceneNode::Ptr& wall : mBoundaryWalls)
-		mFloors.push_back(wall.get());
-
-	for (SpriteNode* spriteNode : mSpriteNodes)
-		mFloors.push_back(spriteNode);
 }
 
 void Room::checkCollisions()
@@ -395,36 +389,43 @@ void Room::checkCollisions()
 	for (std::size_t i = 0; i < mEntities.size(); ++i)
 	{
 		Entity& entity = *mEntities[i];
-		auto* pawn = dynamic_cast<Pawn*>(&entity);
 
 		// Room bounds
 		for (const SceneNode::Ptr& wall : mBoundaryWalls)
 			notifyCollision(*wall, entity);
 
-		// Room sprite nodes
-		for (SpriteNode* spriteNode : mSpriteNodes)
-			notifyCollision(*spriteNode, entity);
+		// Platforms
+		for (SpriteNode* platform : mPlatforms)
+			notifyCollision(*platform, entity);
 
 		// Other entities
 		for (std::size_t j = i + 1; j < mEntities.size(); ++j)
 		{
 			Entity& other = *mEntities[j];
-			if (pawn)
-			{
-				if (auto* otherPawn = dynamic_cast<Pawn*>(&other))
-					checkPawnHits(*pawn, *otherPawn);
-			}
+			checkPawnHits(entity, other);
 			notifyCollision(entity, other);
 		}
 	}
 
-	// Update grounded states after all collisions have been resolved.
+	// TODO(Bedirhan): Because floors don't change after buildScene, it is worth considering
+	// moving this floors vector to a member variable.
+
+	// Grounded states are updated once every collision is resolved.
+	std::vector<SceneNode*> floors;
+	floors.reserve(mBoundaryWalls.size() + mPlatforms.size());
+
+	for (const SceneNode::Ptr& wall : mBoundaryWalls)
+		floors.push_back(wall.get());
+
+	for (SpriteNode* platform : mPlatforms)
+		floors.push_back(platform);
+
 	for (Entity* entity : mEntities)
 	{
-		entity->updateGrounded(mFloors);
+		entity->updateGrounded(floors);
 
 		if (auto* enemy = dynamic_cast<Enemy*>(entity))
-			enemy->updateLedgeAhead(mFloors);
+			enemy->updateLedgeAhead(floors);
 	}
 }
 
@@ -459,11 +460,11 @@ void Room::checkProjectiles()
 			notifyCollision(*wall, *projectile);
 		}
 
-		for (SpriteNode* spriteNode : mSpriteNodes)
+		for (SpriteNode* platform : mPlatforms)
 		{
 			if (projectile->isMarkedForRemoval())
 				break;
-			notifyCollision(*spriteNode, *projectile);
+			notifyCollision(*platform, *projectile);
 		}
 
 		for (Entity* entity : mEntities)
