@@ -22,7 +22,7 @@ namespace
 				auto platform = std::make_unique<SpriteNode>(textureManager.get(TextureID::Empty), SceneNode::CollisionGroup::Platform);
 				platform->setPosition(position);
 				platform->setScale(scale);
-				data.platforms.push_back(std::move(platform));
+				data.spriteNodes.push_back(std::move(platform));
 			};
 
 		addPlatform({ -200.f, 1192.f }, { 200.f, 1.f });					// Floor
