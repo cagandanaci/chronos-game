@@ -1,4 +1,5 @@
 #include "PauseState.h"
+#include "Input.h"
 
 #include <memory>
 
@@ -41,21 +42,18 @@ PauseState::PauseState(StateStack& stack, Context context)
 
 bool PauseState::processEvents(const sf::Event& event)
 {
-	if (const auto keyPressed = event.getIf<sf::Event::KeyPressed>())
-	{
-		if (keyPressed->scancode == sf::Keyboard::Scan::Escape)
-		{
-			requestStackPop();
-			return false;
-		}
-	}
-
 	mGUIContainer.processEvents(event);
 	return false;
 }
 
 bool PauseState::update(sf::Time dt)
 {
+	if (Input::isJustPressed(Input::ID::Cancel) || Input::isJustPressed(Input::ID::Pause))
+	{
+		requestStackPop();
+		return false;
+	}
+
 	mGUIContainer.update(dt);
 	return false;
 }

@@ -1,4 +1,5 @@
 #include "YouDiedState.h"
+#include "Input.h"
 
 YouDiedState::YouDiedState(StateStack& stack, Context context)
 	: State(stack, context)
@@ -29,7 +30,7 @@ YouDiedState::YouDiedState(StateStack& stack, Context context)
 
 bool YouDiedState::processEvents(const sf::Event& event)
 {
-	if ((event.is<sf::Event::KeyPressed>() || event.is<sf::Event::MouseButtonReleased>()) && mPrompt->getFillColor().a >= 255.f)
+	if (Input::isAnyInputPressed(event) && mPrompt->getFillColor().a >= 255.f)
 	{
 		requestStackClear();
 		requestStackPush(StateID::Game);

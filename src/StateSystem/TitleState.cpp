@@ -1,4 +1,5 @@
 #include "TitleState.h"
+#include "Input.h"
 
 #include <memory>
 
@@ -27,7 +28,7 @@ TitleState::TitleState(StateStack& stack, Context context)
 
 bool TitleState::processEvents(const sf::Event& event)
 {
-	if (event.is<sf::Event::KeyPressed>() || event.is<sf::Event::MouseButtonReleased>())
+	if (Input::isAnyInputPressed(event))
 	{
 		requestStackPop();
 		requestStackPush(StateID::MainMenu);

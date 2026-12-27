@@ -1,5 +1,6 @@
 #include "GUI_Container.h"
 #include "GUI_Button.h"
+#include "Input.h"
 
 GUI::Container::Container(const std::string& name)
 	: Component(name)
@@ -24,6 +25,9 @@ bool GUI::Container::hasSelection() const
 void GUI::Container::addToChildren(Component::Ptr component)
 {
 	mChildren.push_back(component);
+
+	if (!hasSelection())
+		select(mChildren.size() - 1);
 }
 
 const std::vector<GUI::Component::Ptr>& GUI::Container::getChildren() const
@@ -47,10 +51,25 @@ void GUI::Container::select(size_t index)
 	}
 }
 
+void GUI::Container::selectFirst()
+{
+	for (size_t i = 0; i < mChildren.size(); ++i)
+	{
+		if (mChildren[i]->isSelectable())
+		{
+			select(i);
+			return;
+		}
+	}
+}
+
 void GUI::Container::selectNext()
 {
 	if (!hasSelection())
+	{
+		selectFirst();
 		return;
+	}
 
 	size_t next = static_cast<size_t>(mSelectedChild);
 	do
@@ -64,7 +83,10 @@ void GUI::Container::selectNext()
 void GUI::Container::selectPrevious()
 {
 	if (!hasSelection())
+	{
+		selectFirst();
 		return;
+	}
 
 	size_t prev = static_cast<size_t>(mSelectedChild);
 	do
@@ -92,23 +114,15 @@ int GUI::Container::getIndexOfChild(const sf::Vector2i position)
 
 void GUI::Container::updateHover(const sf::Vector2i& mousePosition)
 {
-	int index = getIndexOfChild(mousePosition);
+	const int index = getIndexOfChild(mousePosition);
 
-	if (mSelectedChild == index)
+	if (index == mSelectedChild)
 		return;
 
-	if(index >= 0)
-	{
-		if (!mChildren[index]->isSelectable())
-			return;
+	if (index >= 0)
+		select(index);
 
-		mChildren[index]->select();
-		if (mSelectedChild >= 0)
-			mChildren[mSelectedChild]->deselect();
-		mSelectedChild = index;
-	}	
-
-	else if (mSelectedChild >= 0)
+	else if (hasSelection())
 	{
 		mChildren[mSelectedChild]->deselect();
 		mSelectedChild = -1;
@@ -120,6 +134,13 @@ void GUI::Container::processEvents(const sf::Event& event)
 	if (const auto mouseMove = event.getIf<sf::Event::MouseMoved>())
 	{
 		sf::Vector2i pos = mouseMove->position;
+
+		if (!mMouseActive && sf::Vector2f(pos - mLastActiveMousePosition).length() < MOUSE_DEADZONE)
+			return;
+
+		mMouseActive = true;
+		mLastActiveMousePosition = pos;
+
 		pos = sf::Vector2i(getInverseTransform().transformPoint(sf::Vector2f(pos)));
 
 		updateHover(pos);
@@ -137,18 +158,44 @@ void GUI::Container::processEvents(const sf::Event& event)
 		if (index >= 0 && mChildren[index]->isSelectable())
 		{
 			select(index);
-			if (!mChildren[index]->isActive())
-				mChildren[index]->activate();
-			else
-				mChildren[index]->deactivate();
+			toggleChild(index);
 		}
 	}
 }
 
 void GUI::Container::update(sf::Time dt)
 {
+	if (!mIgnoreRealTimeInput)
+		processRealTimeInput();
+	mIgnoreRealTimeInput = false;
+
 	for (const auto& child : mChildren)
 		child->update(dt);
+}
+
+void GUI::Container::processRealTimeInput()
+{
+	if (Input::isJustPressed(Input::ID::SelectNext))
+	{
+		selectNext();
+		mMouseActive = false;
+	}
+	else if (Input::isJustPressed(Input::ID::SelectPrevious))
+	{
+		selectPrevious();
+		mMouseActive = false;
+	}
+
+	if (hasSelection() && Input::isJustPressed(Input::ID::Accept))
+		toggleChild(static_cast<size_t>(mSelectedChild));
+}
+
+void GUI::Container::toggleChild(size_t index)
+{
+	if (!mChildren[index]->isActive())
+		mChildren[index]->activate();
+	else
+		mChildren[index]->deactivate();
 }
 
 void GUI::Container::draw(sf::RenderTarget& target, sf::RenderStates states) const

@@ -25,6 +25,7 @@ set(SOURCES
     src/Random.cpp
 
     src/Application/Application.cpp
+    src/Application/Input.cpp
     
     src/GameEntitiesAndComponents/AnimationComponent.cpp
     src/GameEntitiesAndComponents/Entity.cpp

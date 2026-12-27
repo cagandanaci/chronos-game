@@ -5,6 +5,7 @@
 #include "PauseState.h"
 #include "YouDiedState.h"
 #include "Constants.h"
+#include "Input.h"
 
 #include <optional>
 
@@ -117,6 +118,9 @@ void Application::processEvents()
 void Application::update(sf::Time dt)
 {
 	mStateStack.update(dt);
+
+	// Needs to run last, so isJustPressed compares this tick with the last one.
+	Input::update(mWindow);
 }
 
 void Application::draw()

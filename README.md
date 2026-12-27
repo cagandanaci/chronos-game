@@ -1,3 +1,27 @@
+# Controls:
+
+**Keyboard and Mouse:**
+- A: Move Left
+- D: Move Right
+- SPACE: Jump
+- CTRL: Slide
+- C: Heal
+- LMB: Attack / Accept (GUI)
+- Enter: Accept (GUI)
+- Tab: Select Next (GUI)
+- Escape: Pause / Cancel (GUI)
+
+**Controllers (PlayStation/Xbox):**
+- Left Stick: Move
+- D-Pad: Move
+- Cross/A: Jump / Accept (GUI)
+- Circle/B: Slide / Cancel (GUI)
+- Square/X: Attack
+- Triangle/Y: Heal
+- D-Pad Up: Select Previous (GUI)
+- D-Pad Down: Select Next (GUI)
+- Options/Menu: Pause
+
 # References and Acknowledgements
 
 SFML (Simple and Fast Multimedia Library), Copyright (c) Laurent Gomila, zlib/png license, https://www.sfml-dev.org

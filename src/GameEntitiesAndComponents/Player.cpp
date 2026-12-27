@@ -1,7 +1,11 @@
 #include "Player.h"
 #include "Constants.h"
+#include "Input.h"
 
 // TODO(Moustafa): 
+// 
+// NEW: Use the new Input namespace in Input.h for actions. Read the namespace before proceeding.
+// The namespace also has the isJustPressed function that you should use instead of doing the logic yourself.
 //
 // 1. Change heal to its own action, create an action ID for it called "Heal".
 // 

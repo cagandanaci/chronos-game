@@ -33,8 +33,14 @@ inline constexpr sf::Vector2f MIN_VELOCITY = { 50.f, 50.f };
 		 Game
   ---------------------- */
 
-// Expected time per frame, used for the fixed time step in the game loop.
-inline constexpr sf::Time TIME_PER_FRAME		= sf::seconds(1/60.f);	// 60 FPS
+// Expected time per frame, used for the fixed time step in the game loop. 
+inline constexpr sf::Time TIME_PER_FRAME		= sf::seconds(1/60.f);	
+// The minimum distance of the joystick from its center needed for input detection, from 0 to 100. Per axis.
+inline constexpr float JOYSTICK_DEADZONE		= 20.f;
+// The distance the mouse needs to move from its last active position to become active again in the menus, in pixels.
+inline constexpr float MOUSE_DEADZONE			= 5.f;
+// The USB vendor ID of PlayStation controllers.
+inline constexpr unsigned SONY_VENDOR_ID		= 0x054C;
 
 /* ---------------------
 		 Window

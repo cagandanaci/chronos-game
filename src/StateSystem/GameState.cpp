@@ -1,4 +1,5 @@
 #include "GameState.h"
+#include "Input.h"
 
 #include <memory>
 #include <string>
@@ -62,16 +63,8 @@ void GameState::checkForBoss()
 
 bool GameState::processEvents(const sf::Event& event)
 {
-	if (event.is<sf::Event::FocusLost>())
+	if (event.is<sf::Event::FocusLost>() || event.is<sf::Event::JoystickDisconnected>())
 		requestStackPush(StateID::Pause);
-
-	else if (const auto keyPressed = event.getIf<sf::Event::KeyPressed>())
-	{
-		if (keyPressed->scancode == sf::Keyboard::Scan::Escape)
-		{
-			requestStackPush(StateID::Pause);
-		}
-	}
 
 	mWorld.processEvents(event);
 	return false;
@@ -79,6 +72,9 @@ bool GameState::processEvents(const sf::Event& event)
 
 bool GameState::update(sf::Time dt)
 {
+	if (Input::isJustPressed(Input::ID::Pause))
+		requestStackPush(StateID::Pause);
+
 	mWorld.update(dt);
 	checkForBoss();
 
