@@ -2,6 +2,8 @@
 #include "Constants.h"
 #include "Input.h"
 
+#include <cmath>
+
 Player::Player(const sf::Texture& texture, const std::string& name)
 	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, ProjectileData{}, name)
 {
@@ -76,7 +78,7 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 			if (healCount > 0 && getHealth() < maxHealth)
 			{
 				healCount--;
-				heal(PLAYER_HEAL_AMOUNT);
+				heal(PLAYER_HEAL_AMOUNT * mStats.healMultiplier);
 				setColor(PLAYER_HEAL_COLOR);
 				mHealColorTimer = PLAYER_HEAL_COLOR_DURATION;
 			}
@@ -113,6 +115,8 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 				mDamageFrames = PLAYER_ATTACK_3_DAMAGE_FRAMES;
 				knockbackVelocity = { PLAYER_KNOCKBACK_VELOCITY.x * 1.5f, PLAYER_KNOCKBACK_VELOCITY.y };
 			}
+
+			mDamage += mStats.bonusDamage;
 		});
 }
 
@@ -129,6 +133,16 @@ void Player::onCollision(SceneNode& other, CollisionSide side)
 	{
 		mActionState = ActionState::Falling;
 	}
+}
+
+void Player::addUpgrade(TempUpgrade::Data upgrade)
+{
+	mTempUpgrades.push_back(upgrade);
+}
+
+void Player::addUpgrade(PermUpgrade::Data upgrade)
+{
+	mPermUpgrades.push_back(upgrade);
 }
 
 void Player::updateTimers(sf::Time dt)
@@ -188,6 +202,8 @@ void Player::updateTimers(sf::Time dt)
 
 void Player::updateCurrent(sf::Time dt)
 {
+	updateUpgrades(dt);
+
 	if (godMode)
 	{
 		invincible = true;
@@ -268,6 +284,80 @@ void Player::handleActions()
 	else if (canAct && Input::isPressed(Input::ID::MoveLeft))
 	{
 		executeAction(ActionID::MoveLeft);
+	}
+}
+
+void Player::updateUpgrades(sf::Time dt)
+{
+	bool speedIncreaseRunOff = false;
+
+	for (size_t i = 0; i < mTempUpgrades.size();)
+	{
+		mTempUpgrades[i].timer += dt;
+
+		if (mTempUpgrades[i].timer >= mTempUpgrades[i].duration)
+		{
+			if(!speedIncreaseRunOff)
+				speedIncreaseRunOff = mTempUpgrades[i].type == TempUpgrade::Type::IncreaseSpeed;
+			mTempUpgrades.erase(mTempUpgrades.begin() + i);
+		}
+		else
+			++i;
+	}
+
+	mStats = mBaseStats;
+
+	// The permanent ones add and the temporary ones multiply, so the permanent ones go first.
+	for (const PermUpgrade::Data& upgrade : mPermUpgrades)
+		applyUpgrade(upgrade.type, mStats);
+	for (const TempUpgrade::Data& upgrade : mTempUpgrades)
+		applyUpgrade(upgrade.type, mStats);
+
+	maxHealth = mStats.maxHealth;
+	properties.maxMovementSpeed = mStats.maxMovementSpeed;
+	if (speedIncreaseRunOff && std::abs(velocity.x) > properties.maxMovementSpeed && mActionState != ActionState::Hurt)
+		velocity.x = std::copysign(properties.maxMovementSpeed, velocity.x);
+
+	damageMultiplier = mStats.damageMultiplier;
+	setResistance(mStats.resistance);
+}
+
+void Player::applyUpgrade(TempUpgrade::Type type, Stats& stats) const
+{
+	switch (type)
+	{
+	case TempUpgrade::Type::IncreaseDamage:
+		stats.damageMultiplier *= TEMP_UPGRADE_DAMAGE_MULTIPLIER;
+		break;
+	case TempUpgrade::Type::IncreaseHeal:
+		stats.healMultiplier *= TEMP_UPGRADE_HEAL_MULTIPLIER;
+		break;
+	case TempUpgrade::Type::IncreaseSpeed:
+		stats.maxMovementSpeed *= TEMP_UPGRADE_SPEED_MULTIPLIER;
+		break;
+	case TempUpgrade::Type::IncreaseResistance:
+		stats.resistance *= TEMP_UPGRADE_RESISTANCE_MULTIPLIER;
+		break;
+	case TempUpgrade::Type::Null:
+		break;
+	}
+}
+
+void Player::applyUpgrade(PermUpgrade::Type type, Stats& stats) const
+{
+	switch (type)
+	{
+	case PermUpgrade::Type::HealersWill:
+		stats.maxHealth += PERM_UPGRADE_MAX_HEALTH;
+		break;
+	case PermUpgrade::Type::ShieldOfAtlas:
+		stats.resistance += PERM_UPGRADE_RESISTANCE;
+		break;
+	case PermUpgrade::Type::LaserSword:
+		stats.bonusDamage += PERM_UPGRADE_DAMAGE;
+		break;
+	case PermUpgrade::Type::Null:
+		break;
 	}
 }
 

@@ -16,6 +16,12 @@
 // TODO(Bedirhan): Use the notes to create the rooms. Only Level 2, Room 4
 // should have a boss. See the teleporter notes and the fireball and robotBullet
 // examples in buildScene below.
+//
+// NEW: Implement the system for spawning permanent upgrades (see Upgrade.h) when
+// all enemies die in the last room of the level. The upgrade always spawns 50px to
+// the left of the teleporter. The teleporter in the last room now spawns when the
+// permanent upgrade is collected by the player. See how temporary upgrades are
+// spawned whenever an enemy dies in Room::spawnUpgrades.
 
 namespace
 {
@@ -234,8 +240,10 @@ void Room::update(sf::Time dt)
 
 	collectProjectiles();
 	checkCollisions();
+	spawnUpgrades();
 	checkProjectiles();
 	removeDeadEnemies();
+	removeCollectedUpgrades();
 }
 
 void Room::draw()
@@ -304,14 +312,19 @@ void Room::buildScene(RoomData& data)
 	mEntities.push_back(player.get());
 	mSceneLayers[Player]->attachChild(std::move(player));
 
-
 	// Test enemies
 
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
-	testEnemy->setPosition({ 700.f, 0.f });
+	testEnemy->setPosition({ 750.f, 0.f });
 	testEnemy->setScale(ROOM1_SCALE);
-	// mEntities.push_back(testEnemy.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+	mEntities.push_back(testEnemy.get());
+	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+
+	auto testEnemy1 = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
+	testEnemy1->setPosition({ 600.f, 0.f });
+	testEnemy1->setScale(ROOM1_SCALE);
+	mEntities.push_back(testEnemy1.get());
+	mSceneLayers[Objects]->attachChild(std::move(testEnemy1));
 
 	auto testMinotaur = std::make_unique<Minotaur>(mTextureManager.get(TextureID::Minotaur), mPlayer);
 	testMinotaur->setPosition({ 700.f, -32.f });
@@ -354,8 +367,8 @@ void Room::buildScene(RoomData& data)
 		std::make_pair(mRoomBounds.position.x + BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE, mRoomBounds.position.x + mRoomBounds.size.x - BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE), robotBullet);
 	testBossRobot->setPosition({ 1220.f, -32.f });
 	testBossRobot->setScale(BOSS_ROBOT_SCALE);
-	mEntities.push_back(testBossRobot.get());
-	mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
+	// mEntities.push_back(testBossRobot.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
 
 	// INFO FOR TELEPORTER, THIS ONE IS A TEST VERSION, THIS IS NOT HOW IT SHOULD BE IMPLEMENTED.
 
@@ -511,6 +524,35 @@ void Room::checkProjectiles()
 	mProjectiles.erase(removed, mProjectiles.end());
 }
 
+void Room::spawnUpgrades()
+{
+	std::vector<std::unique_ptr<Upgrade>> newUpgrades;
+
+	// Spawn upgrades for every enemy that just died with a 50% chance.
+	for (Entity* entity : mEntities)
+	{
+		auto* enemy = dynamic_cast<Enemy*>(entity);
+		if (enemy && !enemy->isBoss() && enemy->didJustDie() && randomInt(0, 1) == 1)
+		{
+			auto upgrade = std::make_unique<Upgrade>(mTextureManager, TempUpgrade::Data(), "Upgrade");
+			upgrade->setPosition(enemy->getWorldCenter());
+			upgrade->velocity = enemy->velocity;
+			upgrade->setScale({ 4.f, 4.f });
+			newUpgrades.push_back(std::move(upgrade));
+		}
+	}
+
+	// Add the new upgrades to the entity list and scene graph.
+	for (auto& upgrade : newUpgrades)
+	{
+		if (!upgrade)
+			continue;
+
+		mEntities.push_back(upgrade.get());
+		mSceneLayers[Upgrades]->attachChild(std::move(upgrade));
+	}
+}
+
 void Room::removeDeadEnemies()
 {
 	auto removed = std::remove_if(mEntities.begin(), mEntities.end(),
@@ -521,6 +563,21 @@ void Room::removeDeadEnemies()
 				return false;
 
 			mSceneLayers[Objects]->detachChild(*enemy);
+			return true;
+		});
+	mEntities.erase(removed, mEntities.end());
+}
+
+void Room::removeCollectedUpgrades()
+{
+	auto removed = std::remove_if(mEntities.begin(), mEntities.end(),
+		[this](Entity* entity)
+		{
+			auto* upgrade = dynamic_cast<Upgrade*>(entity);
+			if (!upgrade || !upgrade->isMarkedForRemoval())
+				return false;
+
+			mSceneLayers[Upgrades]->detachChild(*upgrade);
 			return true;
 		});
 	mEntities.erase(removed, mEntities.end());

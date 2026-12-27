@@ -11,6 +11,10 @@ namespace Input
 	// Call it once per tick, after everything that uses isJustPressed.
 	void update(const sf::Window& window);
 
+	// Switches to the joystick or to the keyboard and mouse, depending on which one the event came from.
+	// Call it for every event, before the event is used anywhere else.
+	void processEvents(const sf::Event& event);
+
 	// Returns true if any input is pressed.
 	bool isAnyInputPressed(sf::Event event);
 

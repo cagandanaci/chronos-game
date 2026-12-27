@@ -75,7 +75,7 @@ Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, **Elthen**, **Ansi
 
 **nerijs (Studio Deimos):**
 - Creator's itch.io Page: https://nerijs.itch.io
-- Asset Pack: https://nerijs.itch.io/pvfx-foundry (teleporter effect, modified from "Spirit Mend")
+- Asset Pack: https://nerijs.itch.io/pvfx-foundry (teleporter effect, modified from "Spirit Mend"; Shield of Atlas, modified from "Shield gain"; Laser Sword, modified from "Holy sword fall")
 - License (26/12/2026): CC0 1.0 Universal
 
 **Jayvee Enaguas (HarvettFox96):**

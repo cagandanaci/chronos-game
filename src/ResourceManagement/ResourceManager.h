@@ -55,6 +55,12 @@ enum class TextureID
 
 	Teleporter,
 
+	// Upgrades
+	TempUpgrade,
+	HealersWill,
+	ShieldOfAtlas,
+	LaserSword,
+
 	// Buttons
 	NormalButton,
 	PressedButton,

@@ -62,6 +62,8 @@ public:
 
 	virtual void takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity = sf::Vector2f()) override;
 
+	bool didJustDie() const;
+
 	/*===========================================
 	*				ENEMY BEHAVIOR
 	===========================================*/
@@ -224,7 +226,9 @@ protected:
 	float mJumpVelocityX = 0.f;
 
 private:
-
+	// True when enemy died in this game tick, false if it's alive or died in a previous game tick.
+	bool mJustDied = false;
+	bool mWasAliveLastTick = true;
 	// The center of all zones enemy uses for its AI. It uses local coordinates.
 	sf::Vector2f mZoneOrigin;
 

@@ -166,7 +166,7 @@ inline const std::vector<int> PLAYER_ATTACK_3_DAMAGE_FRAMES{ 3, 4 };
 // Player attack combo window duration.
 inline constexpr sf::Time PLAYER_ATTACK_COMBO_WINDOW = sf::seconds(0.25f);
 // Player slide duration.
-inline constexpr sf::Time PLAYER_SLIDE_DURATION = sf::seconds(0.25f);
+inline constexpr sf::Time PLAYER_SLIDE_DURATION = sf::seconds(0.4f);
 // Player attack damages.
 inline constexpr float PLAYER_ATTACK_1_DAMAGE = 10.f;
 inline constexpr float PLAYER_ATTACK_2_DAMAGE = 15.f;
@@ -177,9 +177,30 @@ inline constexpr float PLAYER_GOD_MODE_SPEED = 900.f;
 inline constexpr int PLAYER_MAX_HEALS = 3;
 inline constexpr float PLAYER_HEAL_AMOUNT = 60.f;
 inline constexpr sf::Color PLAYER_HEAL_COLOR{ 100, 255, 100 };
-inline constexpr sf::Time PLAYER_HEAL_COLOR_DURATION = sf::seconds(0.1f);
+inline constexpr sf::Time PLAYER_HEAL_COLOR_DURATION = sf::seconds(0.2f);
 
 
+// The time a temporary upgrade lasts by default.
+inline constexpr sf::Time DEFAULT_TEMP_UPGRADE_DURATION = sf::seconds(10.f);
+// What the temporary upgrades multiply.
+inline constexpr float TEMP_UPGRADE_DAMAGE_MULTIPLIER = 2.f;
+inline constexpr float TEMP_UPGRADE_HEAL_MULTIPLIER = 1.2f;
+inline constexpr float TEMP_UPGRADE_SPEED_MULTIPLIER = 1.5f;
+inline constexpr float TEMP_UPGRADE_RESISTANCE_MULTIPLIER = 1.5f;
+// What the permanent upgrades add.
+inline constexpr float PERM_UPGRADE_MAX_HEALTH = 50.f;
+inline constexpr float PERM_UPGRADE_RESISTANCE = 1.f;
+inline constexpr float PERM_UPGRADE_DAMAGE = 10.f;
+
+// Upgrade frame sizes and hitboxes.
+inline constexpr sf::Vector2i TEMP_UPGRADE_FRAME_SIZE{ 8, 8 };
+inline constexpr sf::FloatRect TEMP_UPGRADE_HITBOX{ { 0.f, 0.f }, { 8.f, 8.f } };
+inline constexpr sf::Vector2i HEALERS_WILL_FRAME_SIZE{ 64, 64 };
+inline constexpr sf::FloatRect HEALERS_WILL_HITBOX{ { 16.f, 16.f }, { 32.f, 32.f } };
+inline constexpr sf::Vector2i SHIELD_OF_ATLAS_FRAME_SIZE{ 64, 64 };
+inline constexpr sf::FloatRect SHIELD_OF_ATLAS_HITBOX{ { 22.f, 22.f }, { 21.f, 21.f } };
+inline constexpr sf::Vector2i LASER_SWORD_FRAME_SIZE{ 104, 112 };
+inline constexpr sf::FloatRect LASER_SWORD_HITBOX{ { 40.f, 46.f }, { 25.f, 56.f } };
 
 /* ---------------------
 		  Enemy

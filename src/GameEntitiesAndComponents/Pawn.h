@@ -338,30 +338,3 @@ private:
 	// The next volley ID, shared by every pawn so that no two volleys get the same ID. 0 is never used.
 	static inline unsigned int sNextVolleyID = 1;
 };
-
-// AnimIDs that can be used are: Idle, Running, Attack1, Attack2, Attack3
-class TestEntity : public Pawn
-{
-public:
-	explicit TestEntity(const sf::Texture& texture);
-
-	virtual PawnType getType() const override;
-
-	virtual void updateCurrent(sf::Time dt) override;
-
-	virtual void handleActions() override;
-
-private:
-	virtual void updateAnimations() override;
-};
-
-enum class TestAnimID
-{
-	Idle,
-	Running,
-	Attack1,
-	Attack2,
-	Attack3,
-	Hurt,
-	Dead
-};

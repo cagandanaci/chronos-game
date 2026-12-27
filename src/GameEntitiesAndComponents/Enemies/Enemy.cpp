@@ -129,6 +129,11 @@ void Enemy::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVe
 	}
 }
 
+bool Enemy::didJustDie() const
+{
+	return mJustDied;
+}
+
 Enemy::BehaviorState Enemy::getBehavior() const
 {
 	return mBehaviorState;
@@ -277,6 +282,9 @@ bool Enemy::isPlayerTracked() const
 
 void Enemy::updateCurrent(sf::Time dt)
 {
+	mJustDied = !isAlive() && mWasAliveLastTick;
+	mWasAliveLastTick = isAlive();
+
 	// The jump ends when the enemy is back on the ground. Checked before the update, where the grounded state is from the last collision check.
 	// The velocity check skips the takeoff tick, where the enemy is still grounded but already moving up.
 	if (mActionState == ActionState::Jumping && isGrounded() && velocity.y >= 0.f)

@@ -32,6 +32,7 @@ set(SOURCES
     src/GameEntitiesAndComponents/Pawn.cpp
     src/GameEntitiesAndComponents/Projectile.cpp
     src/GameEntitiesAndComponents/ProjectileComponent.cpp
+    src/GameEntitiesAndComponents/Upgrade.cpp
 
     src/GameEntitiesAndComponents/Enemies/Enemy.cpp
     src/GameEntitiesAndComponents/Enemies/Boss.cpp

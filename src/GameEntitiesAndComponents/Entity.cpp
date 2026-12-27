@@ -104,6 +104,11 @@ bool Entity::checkGroundProbe(const SceneNode& other) const
 		&& getGroundProbe().findIntersection(other.getCollisionBounds()).has_value();
 }
 
+sf::Vector2f Entity::getWorldCenter() const
+{
+	return getCollisionBounds().getCenter();
+}
+
 sf::Vector2f Entity::getFrameCenter() const
 {
 	return sf::Vector2f(mSprite.getTextureRect().size) / 2.f;
@@ -190,8 +195,9 @@ void Entity::updatePhysics(sf::Time dt)
 
 	move(velocity * deltaTime);
 
-	// Friction applies only when nothing pushes in the movement direction.
-	if (velocity.x * acceleration.x <= 0)
+	// Friction applies only when nothing pushes in the movement direction 
+	// or when speed is above the max movement speed.
+	if (velocity.x * acceleration.x <= 0 || std::abs(velocity.x) > properties.maxMovementSpeed)
 	{ 
 		float deltaVelByDec;
 

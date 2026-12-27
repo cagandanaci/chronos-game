@@ -51,6 +51,9 @@ public:
 	// Sets whether the entity is grounded, from its ground probe and the given floors. Called after collision resolution.
 	void updateGrounded(const std::vector<SceneNode*>& floors);
 
+	// Returns the center of the entity's hitbox in world coordinates.
+	sf::Vector2f getWorldCenter() const;
+
 	// Returns the center of the texture rect.
 	sf::Vector2f getFrameCenter() const;
 

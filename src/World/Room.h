@@ -109,6 +109,7 @@ private:
 		Player,
 		Projectiles,
 		Teleportation,
+		Upgrades,
 		LayerCount
 	};
 
@@ -122,8 +123,15 @@ private:
 	void collectProjectiles();
 	void checkProjectiles();
 
+	// Checks every entity, when an enemy dies it spawns a temporary upgrade.
+	// When all enemies die and if the room is the last room of the level it spawns a permanent upgrade. 
+	void spawnUpgrades();
+
 	// Removes the enemies marked for removal. It must be called after all the collision checks.
 	void removeDeadEnemies();
+
+	// Removes the upgrades marked for removal. It must be called after all the collision checks.
+	void removeCollectedUpgrades();
 
 	/*==================================================================
 	*							MEMBER DATA

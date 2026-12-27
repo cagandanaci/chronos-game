@@ -63,6 +63,12 @@ void Application::loadTextures()
 	mTextureManager.load(TextureID::Spikes, "assets/textures/platforms/spikes.png");
 
 	mTextureManager.load(TextureID::Teleporter, "assets/textures/teleporter.png");
+
+	// Upgrades
+	mTextureManager.load(TextureID::TempUpgrade, "assets/textures/upgrades/temp-upgrade.png");
+	mTextureManager.load(TextureID::HealersWill, "assets/textures/upgrades/healers-will.png");
+	mTextureManager.load(TextureID::ShieldOfAtlas, "assets/textures/upgrades/shield-of-atlas.png");
+	mTextureManager.load(TextureID::LaserSword, "assets/textures/upgrades/laser-sword.png");
 }
 void Application::loadFonts()
 {
@@ -111,6 +117,7 @@ void Application::processEvents()
 		if (event->is<sf::Event::Closed>())
 			mWindow.close();
 
+		Input::processEvents(*event);
 		mStateStack.processEvents(*event);
 	}
 }

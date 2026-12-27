@@ -135,6 +135,9 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	if (isProjectile(collisionGroup) || isProjectile(otherGroup))
 		return CollisionType::Overlap;
 
+	if (collisionGroup == CollisionGroup::Upgrade && otherGroup == CollisionGroup::Upgrade)
+		return CollisionType::NoCollision;
+
 	// Default
 	return CollisionType::Block;
 }

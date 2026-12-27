@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Pawn.h"
+#include "Upgrade.h"
 #include "Constants.h"
 
 /*
@@ -40,6 +41,10 @@ public:
 	virtual void updateCurrent(sf::Time dt) override;
 	virtual void onCollision(SceneNode& other, CollisionSide side) override;
 
+	// Adds the upgrade asked in its parameter to the upgrade list of the player.
+	void addUpgrade(TempUpgrade::Data upgrade);
+	void addUpgrade(PermUpgrade::Data upgrade);
+
 	bool godMode = false;
 	int healCount = PLAYER_MAX_HEALS;
 
@@ -48,6 +53,25 @@ protected:
 	virtual void updateTimers(sf::Time dt) override;
 
 private:
+	// The values that the upgrades have an effect on.
+	struct Stats
+	{
+		float maxHealth = PLAYER_MAX_HEALTH;
+		float maxMovementSpeed = DEFAULT_ENTITY_MAX_MOVEMENT_SPEED;
+		float resistance = 1.f;
+		float damageMultiplier = 1.f;
+		float bonusDamage = 0.f;	// Added to the damage of every attack.
+		float healMultiplier = 1.f;
+	};
+
+	// Removes the temporary upgrades whose durations are filled, and applies every upgrade held by the player.
+	// The effects are applied on a copy of the base stats, the base stats never change.
+	void updateUpgrades(sf::Time dt);
+
+	// Applies the effect of the upgrade on the stats. Called for every upgrade in every tick.
+	void applyUpgrade(TempUpgrade::Type type, Stats& stats) const;
+	void applyUpgrade(PermUpgrade::Type type, Stats& stats) const;
+
 	virtual void updateAnimations() override;
 
 	// Attack combo tracking (1 -> 2 -> 3 -> 1)
@@ -61,4 +85,13 @@ private:
 
 	// Heal color feedback
 	sf::Time mHealColorTimer = sf::Time::Zero;
+
+	// Lists of the upgrades player holds.
+	std::vector<TempUpgrade::Data> mTempUpgrades;
+	std::vector<PermUpgrade::Data> mPermUpgrades;
+
+	// The stats without any upgrades.
+	const Stats mBaseStats;
+	// The stats with the upgrades applied.
+	Stats mStats;
 };
