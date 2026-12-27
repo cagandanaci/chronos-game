@@ -172,10 +172,13 @@ inline constexpr float PLAYER_ATTACK_1_DAMAGE = 10.f;
 inline constexpr float PLAYER_ATTACK_2_DAMAGE = 15.f;
 inline constexpr float PLAYER_ATTACK_3_DAMAGE = 25.f;
 // Player movement speed in god mode.
-inline constexpr float PLAYER_GOD_MODE_SPEED = 450.f;
+inline constexpr float PLAYER_GOD_MODE_SPEED = 900.f;
 // Player heal settings.
 inline constexpr int PLAYER_MAX_HEALS = 3;
 inline constexpr float PLAYER_HEAL_AMOUNT = 60.f;
+inline constexpr sf::Color PLAYER_HEAL_COLOR{ 100, 255, 100 };
+inline constexpr sf::Time PLAYER_HEAL_COLOR_DURATION = sf::seconds(0.1f);
+
 
 
 /* ---------------------

@@ -2,25 +2,6 @@
 #include "Constants.h"
 #include "Input.h"
 
-// TODO(Moustafa): 
-// 
-// NEW: Use the new Input namespace in Input.h for actions. Read the namespace before proceeding.
-// The namespace also has the isJustPressed function that you should use instead of doing the logic yourself.
-//
-// 1. Change heal to its own action, create an action ID for it called "Heal".
-// 
-// 2. Set character's color green (check Entity::setColor) when it heals, the color
-// overlay should not happen if heal fails (no heal left). It should last a short 
-// time, try 0.1 seconds, experiment with timing and color (sf::Color(r, g, b) 
-// constructor can help trying different colors. It uses RGB color coding.)
-// 
-// 3. Double the god mode speed.
-// 
-// 4. Make mGodMode public and rename it to godMode, remove its setter and 
-// getter and instead set the god mode values in updateCurrent.
-//
-// 5. Make the knockback factor 1.5, and make the factor for x only.
-
 Player::Player(const sf::Texture& texture, const std::string& name)
 	: Pawn(texture, PLAYER_FRAME_SIZE, PLAYER_HITBOX, PLAYER_MAX_HEALTH, ProjectileData{}, name)
 {
@@ -51,7 +32,7 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 	// Actions
 	addAction(ActionID::MoveLeft, [this]()
 		{
-			if (mGodMode)
+			if (godMode)
 				velocity.x = -PLAYER_GOD_MODE_SPEED;
 			else
 				acceleration.x = -PLAYER_ACCELERATION;
@@ -63,7 +44,7 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 
 	addAction(ActionID::MoveRight, [this]()
 		{
-			if (mGodMode)
+			if (godMode)
 				velocity.x = PLAYER_GOD_MODE_SPEED;
 			else
 				acceleration.x = PLAYER_ACCELERATION;
@@ -88,6 +69,17 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 			mSlideTimer = PLAYER_SLIDE_DURATION;
 			mSlideEnding = false;
 			mActionState = ActionState::Sliding;
+		});
+
+	addAction(ActionID::Heal, [this]()
+		{
+			if (healCount > 0 && getHealth() < maxHealth)
+			{
+				healCount--;
+				heal(PLAYER_HEAL_AMOUNT);
+				setColor(PLAYER_HEAL_COLOR);
+				mHealColorTimer = PLAYER_HEAL_COLOR_DURATION;
+			}
 		});
 
 	addAction(ActionID::Attack, [this]()
@@ -119,7 +111,7 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 				mDamage = PLAYER_ATTACK_3_DAMAGE;
 				mDamagebox = PLAYER_ATTACK_3_DAMAGEBOX;
 				mDamageFrames = PLAYER_ATTACK_3_DAMAGE_FRAMES;
-				knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY * 2.f;
+				knockbackVelocity = { PLAYER_KNOCKBACK_VELOCITY.x * 1.5f, PLAYER_KNOCKBACK_VELOCITY.y };
 			}
 		});
 }
@@ -129,35 +121,31 @@ Entity::PawnType Player::getType() const
 	return PawnType::Player;
 }
 
-void Player::setGodMode(bool enabled)
+void Player::onCollision(SceneNode& other, CollisionSide side)
 {
-	mGodMode = enabled;
-	if (mGodMode)
-	{
-		invincible = true;
-		collisionGroup = CollisionGroup::DefaultNode;
-		properties.gravityEnabled = false;
-		velocity = { 0.f, 0.f };
-		acceleration = { 0.f, 0.f };
-	}
-	else
-	{
-		invincible = false;
-		collisionGroup = CollisionGroup::Player;
-		properties.gravityEnabled = true;
-		velocity = { 0.f, 0.f };
-		acceleration = { 0.f, 0.f };
-	}
-}
+	Pawn::onCollision(other, side);
 
-bool Player::isGodMode() const
-{
-	return mGodMode;
+	if (side == CollisionSide::Top && mActionState == ActionState::Jumping)
+	{
+		mActionState = ActionState::Falling;
+	}
 }
 
 void Player::updateTimers(sf::Time dt)
 {
 	Pawn::updateTimers(dt);
+
+	// Heal yeþil renk efekti sayacý
+	if (mHealColorTimer > sf::Time::Zero)
+	{
+		if (mHealColorTimer > dt)
+			mHealColorTimer -= dt;
+		else
+		{
+			mHealColorTimer = sf::Time::Zero;
+			setColor(sf::Color::White);
+		}
+	}
 
 	// Hurt veya Dead durumuna geçildiyse yarým kalan state bayraklarýný temizle
 	if (mActionState != ActionState::Attacking && mInComboWindow)
@@ -200,21 +188,31 @@ void Player::updateTimers(sf::Time dt)
 
 void Player::updateCurrent(sf::Time dt)
 {
-	if (mGodMode)
+	if (godMode)
 	{
-		/* delete this comment after reading it.
-		velocity.x = 0.f;
-		velocity.y = 0.f;
-		You can instead set velocity to zero like this: */
+		invincible = true;
+		collisionGroup = CollisionGroup::DefaultNode;
+		properties.gravityEnabled = false;
 		velocity = sf::Vector2f();
+		acceleration = sf::Vector2f();
 	}
-	else if (mActionState == ActionState::Sliding && !mSlideEnding)
+	else
 	{
-		velocity.x = getFacingDirection() * properties.maxMovementSpeed;
-	}
-	else if (isGrounded() && mActionState != ActionState::Sliding)
-	{
-		acceleration.x = 0.f;
+		if (collisionGroup != CollisionGroup::Player)
+		{
+			invincible = false;
+			collisionGroup = CollisionGroup::Player;
+			properties.gravityEnabled = true;
+		}
+
+		if (mActionState == ActionState::Sliding && !mSlideEnding)
+		{
+			velocity.x = getFacingDirection() * properties.maxMovementSpeed;
+		}
+		else if (isGrounded() && mActionState != ActionState::Sliding)
+		{
+			acceleration.x = 0.f;
+		}
 	}
 
 	if (mActionState == ActionState::Sliding && mSlideEnding &&
@@ -230,61 +228,44 @@ void Player::updateCurrent(sf::Time dt)
 
 void Player::handleActions()
 {
-	if (mGodMode)
+	if (godMode)
 	{
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
+		if (Input::isPressed(Input::ID::MoveRight))
 			executeAction(ActionID::MoveRight);
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
+		if (Input::isPressed(Input::ID::MoveLeft))
 			executeAction(ActionID::MoveLeft);
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::W))
+		if (Input::isPressed(Input::ID::MoveUp))
 			velocity.y = -PLAYER_GOD_MODE_SPEED;
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::S))
+		if (Input::isPressed(Input::ID::MoveDown))
 			velocity.y = PLAYER_GOD_MODE_SPEED;
 		return;
 	}
 
-	/*
-		Move the Heal to its own action, add an ActionID for it called "Heal".
-	*/
-
-	// Heal (C key)
-	bool healPressedNow = sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::C);
-	bool healJustPressed = healPressedNow && !mHealPressedLastFrame;
-	mHealPressedLastFrame = healPressedNow;
-
-	if (healJustPressed && healCount > 0 && getHealth() < maxHealth)
+	if (Input::isJustPressed(Input::ID::Heal))
 	{
-		healCount--;
-		heal(PLAYER_HEAL_AMOUNT);
+		executeAction(ActionID::Heal);
 	}
-
-	bool attackPressedNow = sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
-	bool attackJustPressed = attackPressedNow && !mAttackPressedLastFrame;
-	mAttackPressedLastFrame = attackPressedNow;
 
 	bool canAct = (mActionState != ActionState::Attacking || mInComboWindow) &&
 		mActionState != ActionState::Sliding;
 
-	bool ctrlPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::LControl) ||
-		sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::RControl);
-
-	if (canAct && attackJustPressed && isGrounded())
+	if (canAct && Input::isJustPressed(Input::ID::Attack) && isGrounded())
 	{
 		executeAction(ActionID::Attack);
 	}
-	else if (canAct && ctrlPressed && isGrounded() && isMoving())
+	else if (canAct && Input::isPressed(Input::ID::Slide) && isGrounded() && isMoving())
 	{
 		executeAction(ActionID::Slide);
 	}
-	else if (canAct && sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Space) && isGrounded())
+	else if (canAct && Input::isPressed(Input::ID::Jump) && isGrounded())
 	{
 		executeAction(ActionID::Jump);
 	}
-	else if (canAct && sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D))
+	else if (canAct && Input::isPressed(Input::ID::MoveRight))
 	{
 		executeAction(ActionID::MoveRight);
 	}
-	else if (canAct && sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A))
+	else if (canAct && Input::isPressed(Input::ID::MoveLeft))
 	{
 		executeAction(ActionID::MoveLeft);
 	}

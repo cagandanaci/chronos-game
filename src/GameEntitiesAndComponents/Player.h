@@ -38,10 +38,9 @@ public:
 	virtual PawnType getType() const override;
 
 	virtual void updateCurrent(sf::Time dt) override;
+	virtual void onCollision(SceneNode& other, CollisionSide side) override;
 
-	void setGodMode(bool enabled);
-	bool isGodMode() const;
-
+	bool godMode = false;
 	int healCount = PLAYER_MAX_HEALS;
 
 protected:
@@ -55,13 +54,11 @@ private:
 	int mAttackStep = 0; // 0: ready for Attack1, 1: Attack1, 2: Attack2, 3: Attack3
 	sf::Time mComboWindowTimer = sf::Time::Zero;
 	bool mInComboWindow = false;
-	bool mAttackPressedLastFrame = false;
 
 	// Slide tracking
 	sf::Time mSlideTimer = sf::Time::Zero;
 	bool mSlideEnding = false;
 
-	// God mode & heal tracking
-	bool mGodMode = false;
-	bool mHealPressedLastFrame = false;
+	// Heal color feedback
+	sf::Time mHealColorTimer = sf::Time::Zero;
 };

@@ -177,6 +177,7 @@ public:
 		Attack,
 		Fire,	// Fires with the canFire() check.
 		RaiseShield,
+		Heal,
 	};
 
 	enum class ActionState
@@ -364,4 +365,3 @@ enum class TestAnimID
 	Hurt,
 	Dead
 };
-
