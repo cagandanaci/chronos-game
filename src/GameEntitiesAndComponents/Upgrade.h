@@ -88,6 +88,7 @@ public:
 	virtual void onCollision(SceneNode& other, CollisionSide side, float push = 0.f) override;
 
 	bool isMarkedForRemoval() const;
+	bool isCollected() const { return mCollected; }
 
 	// The type of the one that isn't used is Null.
 	const TempUpgrade::Data tempData;

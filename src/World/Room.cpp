@@ -13,18 +13,6 @@
 #include <optional>
 #include <utility>
 
-// TODO(Bedirhan): Use the notes to create the rooms. Only Level 2, Room 4
-// should have a boss. See the teleporter notes and the fireball and robotBullet
-// examples in buildScene below.
-//
-// NEW: Implement the system for spawning permanent upgrades (see Upgrade.h) when
-// all enemies die in the last room of the level. The upgrade always spawns 50px to
-// the left of the teleporter. The teleporter in the last room now spawns when the
-// permanent upgrade is collected by the player, (NEW) unless player's permenant upgrade
-// slots are full, if so then both the teleporter and upgrade spawn together. Whenever 
-// player passes a level that it hasn't passed yet this playthrough, the slot is incremented
-// by one. See how temporary upgrades are spawned whenever an enemy dies in Room::spawnUpgrades.
-
 namespace
 {
 	// The room bounds are checked as four walls placed right outside of the room,
@@ -172,7 +160,7 @@ namespace
 
 		auto isStatic = [](const SceneNode& node) {
 			return node.collisionGroup == SceneNode::CollisionGroup::WorldStatic || node.collisionGroup == SceneNode::CollisionGroup::Platform;
-		};
+			};
 
 		// Static nodes ignore the push, so the other node is pushed by the full amount.
 		if (isStatic(a) || isStatic(b))
@@ -193,11 +181,11 @@ namespace
 	}
 }
 
-Room::Room(sf::RenderWindow& window, const TextureManager& textureManager, RoomData data)
+Room::Room(sf::RenderWindow& window, const TextureManager& textureManager, RoomData data, std::unique_ptr<::Player> player)
 	: mWindow(window),
 	mTextureManager(textureManager)
 {
-	buildScene(data);
+	buildScene(data, std::move(player));
 }
 
 float Room::getPlayerHealth() const
@@ -264,7 +252,7 @@ float Room::getBossMaxHealth() const
 
 bool Room::isBossAlive() const
 {
-	return mBoss->isAlive();
+	return mBoss && mBoss->isAlive();
 }
 
 bool Room::hasBossEnteredView() const
@@ -302,6 +290,14 @@ void Room::update(sf::Time dt)
 	// Begin Play for the nodes that haven't begun play before.
 	mSceneGraph.beginPlay();
 
+	if (mTeleporting)
+	{
+		// Keep the player in the portal while the two animations run.
+		mPlayer->update(dt);
+		mTeleporter->update(dt);
+		return;
+	}
+
 	mSceneGraph.update(dt);
 
 	collectProjectiles();
@@ -310,6 +306,7 @@ void Room::update(sf::Time dt)
 	checkProjectiles();
 	removeDeadEnemies();
 	removeCollectedUpgrades();
+	updateExit();
 }
 
 void Room::draw()
@@ -317,11 +314,13 @@ void Room::draw()
 	mWindow.draw(mSceneGraph);
 }
 
-void Room::buildScene(RoomData& data)
+void Room::buildScene(RoomData& data, std::unique_ptr<::Player> player)
 {
 	// Room bounds and spawn point
 	mRoomBounds = data.bounds;
 	mPlayerSpawn = data.playerSpawn;
+	mExitPosition = data.teleporterPosition;
+	mLastInLevel = data.lastInLevel;
 
 	const sf::Vector2f position = mRoomBounds.position;
 	const sf::Vector2f size = mRoomBounds.size;
@@ -352,12 +351,9 @@ void Room::buildScene(RoomData& data)
 	filler->setColor(sf::Color(40, 40, 40));
 	mSceneLayers[Background]->attachChild(std::move(filler));
 
-	// Background, stretched to fit the room bounds.
-	const sf::Texture& backgroundTexture = mTextureManager.get(TextureID::Room1Background);
-
-	auto background = std::make_unique<SpriteNode>(backgroundTexture);
+	auto background = std::make_unique<SpriteNode>(mTextureManager.get(data.background), data.backgroundRect);
 	background->setPosition(mRoomBounds.position);
-	background->setScale({ mRoomBounds.size.x / backgroundTexture.getSize().x, mRoomBounds.size.y / backgroundTexture.getSize().y });
+	background->setScale({ 2.f, 2.f });
 	mSceneLayers[Background]->attachChild(std::move(background));
 
 	// Room sprite nodes
@@ -367,115 +363,26 @@ void Room::buildScene(RoomData& data)
 		mSceneLayers[Platforms]->attachChild(std::move(spriteNode));
 	}
 
-	// Player
-	auto player = std::make_unique<::Player>(mTextureManager.get(TextureID::Player));
+	// Keep the same player (health, heals and upgrades) across rooms.
+	if (!player)
+	{
+		player = std::make_unique<::Player>(mTextureManager.get(TextureID::Player));
+		player->setScale(PLAYER_SCALE);
+		player->invincible = false;
+		player->drawHitbox = false;
+		player->drawDamagebox = false;
+	}
 	player->setPosition(mPlayerSpawn);
-	player->setScale(PLAYER_SCALE);
+	player->velocity = {};
+	player->acceleration = {};
+	player->properties.physicsEnabled = true;
+	player->invisible = false;
 	mPlayer = player.get();
-	mPlayer->invincible = false;
-	mPlayer->drawHitbox = false;
-	mPlayer->drawDamagebox = false;
-	mPlayer->addUpgrade(PermUpgrade::Data());
-	mEntities.push_back(player.get());
+	mEntities.push_back(mPlayer);
 	mSceneLayers[Player]->attachChild(std::move(player));
 
-	// Test enemies
-
-	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
-	testEnemy->setPosition({ 750.f, 0.f });
-	testEnemy->setScale(ROOM1_SCALE);
-	// mEntities.push_back(testEnemy.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testEnemy));
-
-	auto testEnemy1 = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
-	testEnemy1->setPosition({ 400.f, 0.f });
-	testEnemy1->setScale(ROOM1_SCALE);
-	// mEntities.push_back(testEnemy1.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testEnemy1));
-
-	auto testMinotaur = std::make_unique<Minotaur>(mTextureManager.get(TextureID::Minotaur), mPlayer);
-	testMinotaur->setPosition({ 700.f, -32.f });
-	testMinotaur->setScale(ROOM1_SCALE);
-	// mEntities.push_back(testMinotaur.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testMinotaur));
-
-	ProjectileData fireball{
-		&mTextureManager.get(TextureID::Fireball),
-		WIZARD_FIREBALL_HITBOX,
-		WIZARD_FIREBALL_FRAME_SIZE,
-		WIZARD_FIREBALL_SCALE,
-		WIZARD_FIREBALL_SPEED,
-		WIZARD_FIREBALL_DAMAGE,
-		AnimationClip(0, WIZARD_FIREBALL_FLY_FRAME_COUNT, WIZARD_FIREBALL_FLY_FRAME_DURATION),
-		AnimationClip(0, WIZARD_FIREBALL_COLLIDE_FRAME_COUNT, WIZARD_FIREBALL_COLLIDE_FRAME_DURATION, false)
-	};
-
-	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mPlayer, fireball);
-	testWizard->setPosition({ 500.f, 0.f });
-	testWizard->setScale(ROOM1_SCALE);
-	// mEntities.push_back(testWizard.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testWizard));
-
-	ProjectileData robotBullet{
-		&mTextureManager.get(TextureID::RobotBullet),
-		ROBOT_BULLET_HITBOX,
-		ROBOT_BULLET_FRAME_SIZE,
-		ROBOT_BULLET_SCALE,
-	};
-
-	auto testRobot = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mPlayer, robotBullet);
-	testRobot->setPosition({ 620.f, -32.f });
-	testRobot->setScale(ROBOT_SCALE);
-	// mEntities.push_back(testRobot.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testRobot));
-
-	auto testRobot1 = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mPlayer, robotBullet);
-	testRobot1->setPosition({ 820.f, -32.f });
-	testRobot1->setScale(ROBOT_SCALE);
-	// mEntities.push_back(testRobot1.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testRobot1));
-
-	// The boss's jump points are BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE inside the left and right room walls.
-	auto testBossRobot = std::make_unique<BossRobot>(mTextureManager.get(TextureID::BossRobot), mTextureManager.get(TextureID::DeathRayStart), mTextureManager.get(TextureID::DeathRay), mPlayer,
-		std::make_pair(mRoomBounds.position.x + BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE, mRoomBounds.position.x + mRoomBounds.size.x - BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE), robotBullet);
-	testBossRobot->setPosition({ 1220.f, -32.f });
-	testBossRobot->setScale(BOSS_ROBOT_SCALE);
-	mEntities.push_back(testBossRobot.get());
-	mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
-
-	// INFO FOR TELEPORTER, THIS ONE IS A TEST VERSION, THIS IS NOT HOW IT SHOULD BE IMPLEMENTED.
-
-	// For the actual rooms, teleporters should be created when all enemies are dead 
-	// (and if there is a boss, the check should skip it, because its body isn't removed, 
-	// and ask mBoss if it's alive instead).
-	auto teleporter = std::make_unique<AnimatedSpriteNode>(mTextureManager.get(TextureID::Teleporter),
-		sf::Vector2i{ 64, 64 },
-		SceneNode::CollisionGroup::DetectionZone);
-	// The bottom left corner is the most intuitive origin for the teleporter.
-	teleporter->setOrigin({ 0, teleporter->getCollisionBounds().size.y });
-	teleporter->setPosition({ 800.f, 32.f });
-	teleporter->setScale({ 4.f, 4.f });
-	enum class TeleporterAnim { Idle, Teleportation };
-	teleporter->animationComp.addClip(TeleporterAnim::Idle, AnimationClip(0, 4, sf::seconds(0.1f)), true);
-	teleporter->animationComp.addClip(TeleporterAnim::Teleportation, AnimationClip(1, 18, sf::seconds(0.1f), false));
-	// There will only be one teleporter. Add a fitting line to detect it. DetectionZone ignores collision with everything but the player.
-	// When it detects the player, the room should call the Entity::disappear function. It will ask for a duration, which should be the Teleportation 
-	// animation clip's duration. Use animationComp.getCurrentClipDuration to get it. This function will set the player invisible after playing an
-	// animation through code. After it's invisible, it should be detached from the scene graph, moved to the World, attached 
-	// to the scene graph in the next room before it's built, and set visible (invisible = false) again.
-	mSceneLayers[Teleportation]->attachChild(std::move(teleporter));
-
-	auto platform = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::BlackTexture), SceneNode::CollisionGroup::Platform);
-	platform->setPosition({ 400.f, -260.f });
-	platform->setScale({ 30.f, 1.f });
-	mSpriteNodes.push_back(platform.get());
-	mSceneLayers[Platforms]->attachChild(std::move(platform));
-
-	auto spikes = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::Spikes), SceneNode::CollisionGroup::KillZone);
-	spikes->setPosition({ 700.f, -48.f });
-	spikes->setScale({ 3.f, 3.f });
-	// mSpriteNodes.push_back(spikes.get());
-	// mSceneLayers[Platforms]->attachChild(std::move(spikes));
+	for (std::size_t i = 0; i < data.enemies.size(); ++i)
+		spawnEnemy(data.enemies[i], "enemy" + std::to_string(i + 1));
 
 	// Only enemies registered in the scene can be the room's boss.
 	for (Entity* entity : mEntities)
@@ -496,7 +403,9 @@ void Room::buildScene(RoomData& data)
 		mFloors.push_back(wall.get());
 
 	for (SpriteNode* spriteNode : mSpriteNodes)
-		mFloors.push_back(spriteNode);
+		if (spriteNode->collisionGroup == SceneNode::CollisionGroup::Platform)
+			mFloors.push_back(spriteNode);
+	mPlayer->updateGrounded(mFloors);
 }
 
 void Room::checkCollisions()
@@ -654,4 +563,112 @@ void Room::removeCollectedUpgrades()
 			return true;
 		});
 	mEntities.erase(removed, mEntities.end());
+}
+
+void Room::spawnEnemy(const EnemyData& data, const std::string& name)
+{
+	std::unique_ptr<Enemy> enemy;
+	switch (data.type)
+	{
+	case EnemyType::Knight:
+		enemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer, name);
+		break;
+	case EnemyType::Minotaur:
+		enemy = std::make_unique<Minotaur>(mTextureManager.get(TextureID::Minotaur), mPlayer, name);
+		break;
+	case EnemyType::Wizard:
+		enemy = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mPlayer, data.projectileData, name);
+		break;
+	case EnemyType::Robot:
+		enemy = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mPlayer, data.projectileData, name);
+		break;
+	case EnemyType::BossRobot:
+		enemy = std::make_unique<BossRobot>(mTextureManager.get(TextureID::BossRobot),
+			mTextureManager.get(TextureID::DeathRayStart), mTextureManager.get(TextureID::DeathRay), mPlayer,
+			std::make_pair(mRoomBounds.position.x + BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE,
+				mRoomBounds.position.x + mRoomBounds.size.x - BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE),
+			data.projectileData, name);
+		break;
+	}
+	enemy->setPosition(data.position);
+	enemy->setScale(data.scale);
+	mEntities.push_back(enemy.get());
+	mSceneLayers[Objects]->attachChild(std::move(enemy));
+}
+
+void Room::updateExit()
+{
+	if (!mPlayer->isAlive())
+		return;
+
+	if (!mTeleporter)
+	{
+		for (auto* entity : mEntities)
+		{
+			const auto* enemy = dynamic_cast<const Enemy*>(entity);
+			if (enemy && enemy->isAlive())
+				return;
+		}
+
+		const auto held = mPlayer->getPermUpgrades().size();
+		if (mLastInLevel && held < static_cast<std::size_t>(PermUpgrade::Type::Null))
+		{
+			if (!mRewardSpawned)
+			{
+				auto reward = std::make_unique<Upgrade>(mTextureManager, mPlayer, "Permanent upgrade");
+				reward->setScale({ 4.f, 4.f });
+				reward->setPosition({ mExitPosition.x - 50.f, mExitPosition.y });
+				mEntities.push_back(reward.get());
+				mSceneLayers[Upgrades]->attachChild(std::move(reward));
+				mRewardSpawned = true;
+				if (held < static_cast<std::size_t>(mPlayer->permenantUpgradeSlots))
+					return;
+			}
+			else
+			{
+				// A collected reward can still be playing its removal animation.
+				for (auto* entity : mEntities)
+				{
+					const auto* upgrade = dynamic_cast<const Upgrade*>(entity);
+					if (upgrade && upgrade->permData.type != PermUpgrade::Type::Null && !upgrade->isCollected())
+						return;
+				}
+			}
+		}
+		spawnTeleporter();
+	}
+
+	if (!mPlayer->getCollisionBounds().findIntersection(mTeleporter->getCollisionBounds()))
+		return;
+
+	mTeleporting = true;
+	mPlayer->properties.physicsEnabled = false;
+	mTeleporter->animationComp.play(ExitAnimation::Teleportation);
+	mPlayer->disappear(mTeleporter->animationComp.getCurrentClipDuration());
+}
+
+void Room::spawnTeleporter()
+{
+	auto portal = std::make_unique<AnimatedSpriteNode>(mTextureManager.get(TextureID::Teleporter),
+		sf::Vector2i{ 64, 64 }, SceneNode::CollisionGroup::DetectionZone, "teleporter");
+	portal->setPosition(mExitPosition);
+	portal->setScale({ 3.f, 3.f });
+	portal->animationComp.addClip(ExitAnimation::Idle, AnimationClip(0, 4, sf::seconds(0.1f)), true);
+	portal->animationComp.addClip(ExitAnimation::Teleportation, AnimationClip(1, 18, sf::seconds(0.1f), false));
+	mTeleporter = portal.get();
+	mSceneLayers[Teleportation]->attachChild(std::move(portal));
+}
+
+bool Room::readyToLeave() const
+{
+	return mTeleporting && mPlayer && mPlayer->invisible;
+}
+
+std::unique_ptr<::Player> Room::releasePlayer()
+{
+	assert(readyToLeave());
+	auto node = mSceneLayers[Player]->detachChild(*mPlayer);
+	mEntities.erase(std::remove(mEntities.begin(), mEntities.end(), mPlayer), mEntities.end());
+	mPlayer = nullptr;
+	return std::unique_ptr<::Player>(static_cast<::Player*>(node.release()));
 }

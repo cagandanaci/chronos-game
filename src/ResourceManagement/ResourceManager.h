@@ -36,8 +36,10 @@ enum class TextureID
 
 	MenuBackground,
 	Room1Background,
+	Room2Background,
+	RoomPlatform,
 	BackgroundFiller1,
-	
+
 	Player,
 	Knight,
 	Wizard,
@@ -91,7 +93,7 @@ void ResourceManager<Resource, ID>::load(ID id, const std::string& filepath)
 }
 
 template<typename Resource, typename ID>
-Resource& ResourceManager<Resource,ID>::get(ID id)
+Resource& ResourceManager<Resource, ID>::get(ID id)
 {
 	auto found = mResourceList.find(id);
 	assert(found != mResourceList.end());

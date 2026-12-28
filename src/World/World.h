@@ -3,6 +3,9 @@
 #include "ResourceManager.h"
 #include "Room.h"
 
+#include <memory>
+#include <set>
+
 #include <SFML/Graphics.hpp>
 
 /*
@@ -23,6 +26,7 @@ public:
 	void processEvents(const sf::Event& event);
 	void update(sf::Time dt);
 	void render();
+	bool levelComplete() const { return mLevelComplete; }
 
 	// Returns the players health. Returns 0 if player is dead.
 	// Returns PLAYER_MAX_HEALTH if mPlayer is nullptr.
@@ -63,9 +67,8 @@ private:
 	sf::View mWorldView;					// Camera
 	const TextureManager& mTextureManager;
 
-	// Temporary: a single room until Level is implemented, then Level will own the rooms.
-	// World will need access to the current room being played, when Levels are implemented.
-	Room mRoom;
-
-	// Player pointer will be added here; it will hold the player during room transitions.
+	std::unique_ptr<Room> mRoom;
+	unsigned mLevelNumber = 1;
+	std::set<unsigned> mClearedLevels;
+	bool mLevelComplete = false;
 };

@@ -13,13 +13,6 @@
 
 #include <SFML/Graphics.hpp>
 
-// NEW: Rooms are now decided to have one background texture, whose bottom-left corner will be always positioned at 0,0.
-// And the four walls surrounding it won't be inside the room bounds.
-// For reference, the top-left corner of the floor should also be at 0,0.
-
-// Room 1 background texture is repeated now. Scale its bounds size horizontally by a factor of four to make the room larger.
-// Add two platforms to experiment with jumping.
-
 /*
 *===============================================================
 *						ROOM DATA STRUCT
@@ -31,6 +24,10 @@ struct RoomData
 {
 	// Bounds of the room in world coordinates. The room's background is stretched to fit these bounds.
 	sf::FloatRect bounds;
+	TextureID background = TextureID::Room1Background;
+	sf::IntRect backgroundRect;
+	sf::Vector2f teleporterPosition;
+	bool lastInLevel = false;
 
 	// The scene graph takes ownership of these nodes when the room is built.
 	std::vector<std::unique_ptr<SpriteNode>> spriteNodes;
@@ -58,7 +55,13 @@ struct RoomData
 class Room
 {
 public:
-	Room(sf::RenderWindow& window, const TextureManager& textureManager, RoomData data);
+	Room(sf::RenderWindow& window, const TextureManager& textureManager, RoomData data,
+		std::unique_ptr<::Player> player = nullptr);
+
+	bool readyToLeave() const;
+	bool isLastInLevel() const { return mLastInLevel; }
+	std::unique_ptr<::Player> releasePlayer();
+	void grantUpgradeSlot() { ++mPlayer->permenantUpgradeSlots; }
 
 	// Deleted copy constructors.
 	Room(const Room&) = delete;
@@ -117,7 +120,10 @@ private:
 	};
 
 	// Sets the room's bounds and spawn point, creates the layers and attaches the scene nodes to them using the room data.
-	void buildScene(RoomData& data);
+	void buildScene(RoomData& data, std::unique_ptr<::Player> player);
+	void updateExit();
+	void spawnTeleporter();
+	void spawnEnemy(const EnemyData& data, const std::string& name);
 
 	// Checks the collisions of the entities with the room bounds, the platforms and other entities,
 	// and calls onCollision for every colliding node. It must be called after the update.
@@ -127,7 +133,7 @@ private:
 	void checkProjectiles();
 
 	// Checks every entity, when an enemy dies it spawns a temporary upgrade.
-	// When all enemies die and if the room is the last room of the level it spawns a permanent upgrade. 
+	// Permanent rewards and teleporters are handled in updateExit().
 	void spawnUpgrades();
 
 	// Removes the enemies marked for removal. It must be called after all the collision checks.
@@ -145,6 +151,12 @@ private:
 
 	sf::FloatRect mRoomBounds;
 	sf::Vector2f mPlayerSpawn;
+	sf::Vector2f mExitPosition;
+	bool mLastInLevel = false;
+	bool mRewardSpawned = false;
+	bool mTeleporting = false;
+	AnimatedSpriteNode* mTeleporter = nullptr;
+	enum class ExitAnimation { Idle, Teleportation };
 
 	// The room bounds as four invisible walls just outside of the room. They aren't in the scene graph,
 	// they exist so that the bounds can be passed to onCollision like any other scene node.

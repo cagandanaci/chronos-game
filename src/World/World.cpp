@@ -6,38 +6,102 @@
 
 namespace
 {
-	// Temporary: builds a test room until the levels can provide the room data.
-	RoomData makeTestRoomData(const TextureManager& textureManager)
+	ProjectileData wizardFireball(const TextureManager& mTextureManager)
+	{
+		return {
+			&mTextureManager.get(TextureID::Fireball),
+			WIZARD_FIREBALL_HITBOX,
+			WIZARD_FIREBALL_FRAME_SIZE,
+			WIZARD_FIREBALL_SCALE,
+			WIZARD_FIREBALL_SPEED,
+			WIZARD_FIREBALL_DAMAGE,
+			AnimationClip(0, WIZARD_FIREBALL_FLY_FRAME_COUNT, WIZARD_FIREBALL_FLY_FRAME_DURATION),
+			AnimationClip(0, WIZARD_FIREBALL_COLLIDE_FRAME_COUNT, WIZARD_FIREBALL_COLLIDE_FRAME_DURATION, false)
+		};
+	}
+
+	void addEnemy(RoomData& room, const TextureManager& textures, EnemyType type, sf::Vector2f position)
+	{
+		EnemyData enemy;
+		enemy.type = type;
+		enemy.position = position;
+		enemy.scale = { 3.f, 3.f };
+		if (type == EnemyType::Wizard)
+			enemy.projectileData = wizardFireball(textures);
+		room.enemies.push_back(std::move(enemy));
+	}
+
+	RoomData makeRoom1(const TextureManager& textures)
 	{
 		RoomData data;
+		data.background = TextureID::Room1Background;
+		data.backgroundRect = { { 0, 0 },{ 2880, 596 } };
+		data.bounds = { { 0.f, -1192.f },{ 5760.f, 1192.f } };
+		data.playerSpawn = { 176.f, 0.f };
+		data.teleporterPosition = { 5392.f, -165.f };
 
-		// The room is the size of the 2x scaled room background.
-		const sf::Vector2f backgroundSize = sf::Vector2f(textureManager.get(TextureID::Room1Background).getSize()) * 2.f;
-		data.bounds = sf::FloatRect({ 0.f, -backgroundSize.y }, backgroundSize);
-		data.playerSpawn = ROOM_1_PLAYER_SPAWN;
+		// Keep the platform draw order from room1and2-notes.txt.
+		const sf::Vector2f platforms[] = {
+			{ 2208.f, -320.f },{ 2016.f, -320.f },{ 1824.f, -320.f },{ 1632.f, -320.f },
+			{ 736.f, -224.f },{ 2560.f, -416.f },{ 2848.f, -512.f },{ 3104.f, -608.f },
+			{ 4544.f, -608.f },{ 4352.f, -608.f },{ 4160.f, -608.f },{ 3968.f, -608.f },
+			{ 352.f, -128.f },{ 1184.f, -320.f },{ 3776.f, -480.f },{ 3648.f, -480.f },
+			{ 3456.f, -480.f },{ 3328.f, -480.f }
+		};
+		int index = 0;
+		for (auto position : platforms)
+		{
+			auto platform = std::make_unique<SpriteNode>(textures.get(TextureID::RoomPlatform),
+				sf::IntRect({ 0, 0 }, { 64, 7 }), SceneNode::CollisionGroup::Platform,
+				"platform" + std::to_string(++index));
+			platform->setPosition(position);
+			platform->setScale({ 4.f, 4.f });
+			data.spriteNodes.push_back(std::move(platform));
+		}
 
-		// Transparent collidable platforms.
-		auto addPlatform = [&](sf::Vector2f position, sf::Vector2f scale)
-			{
-				auto platform = std::make_unique<SpriteNode>(textureManager.get(TextureID::Empty), SceneNode::CollisionGroup::Platform);
-				platform->setPosition(position);
-				platform->setScale(scale);
-				data.spriteNodes.push_back(std::move(platform));
-			};
+		index = 0;
+		for (float x : { 3328.f, 3424.f, 3520.f, 3616.f, 3712.f, 3808.f, 3904.f, 3936.f })
+		{
+			auto trap = std::make_unique<SpriteNode>(textures.get(TextureID::Spikes),
+				SceneNode::CollisionGroup::KillZone, "trap" + std::to_string(++index));
+			trap->setPosition({ x, -528.f });
+			trap->setScale({ 3.f, 3.f });
+			data.spriteNodes.push_back(std::move(trap));
+		}
 
-		addPlatform({ -200.f, 1192.f }, { 200.f, 1.f });					// Floor
-		addPlatform({ 0.f, 0.f }, { 2.f, 300.f });							// Left wall
-		addPlatform({ backgroundSize.x - 24.f, 0.f }, { 2.f, 300.f });		// Right wall
-
+		addEnemy(data, textures, EnemyType::Knight, { 1392.f, 0.f });
+		addEnemy(data, textures, EnemyType::Wizard, { 2352.f, -320.f });
+		addEnemy(data, textures, EnemyType::Knight, { 2864.f, 0.f });
+		addEnemy(data, textures, EnemyType::Minotaur, { 4688.f, -608.f });
+		addEnemy(data, textures, EnemyType::Minotaur, { 4336.f, 0.f });
+		addEnemy(data, textures, EnemyType::Wizard, { 4752.f, 0.f });
 		return data;
 	}
+
+	RoomData makeRoom2(const TextureManager& textures)
+	{
+		RoomData data;
+		data.background = TextureID::Room2Background;
+		data.backgroundRect = { { 0, 0 },{ 1980, 300 } };
+		data.bounds = { { 0.f, -600.f },{ 3960.f, 600.f } };
+		data.playerSpawn = { 112.f, 0.f };
+		data.teleporterPosition = { 3696.f, -176.f };
+		data.lastInLevel = true;
+
+		addEnemy(data, textures, EnemyType::Knight, { 1104.f, 0.f });
+		addEnemy(data, textures, EnemyType::Wizard, { 1648.f, 0.f });
+		addEnemy(data, textures, EnemyType::Minotaur, { 2352.f, 0.f });
+		addEnemy(data, textures, EnemyType::Wizard, { 3056.f, 0.f });
+		return data;
+	}
+
 }
 
 World::World(sf::RenderWindow& window, const TextureManager& textureManager)
 	: mWindow(window),
 	mWorldView(window.getDefaultView()),
 	mTextureManager(textureManager),
-	mRoom(window, textureManager, makeTestRoomData(textureManager))
+	mRoom(std::make_unique<Room>(window, textureManager, makeRoom1(textureManager)))
 {
 	mWorldView.zoom(2.f);
 	updateView();
@@ -45,85 +109,102 @@ World::World(sf::RenderWindow& window, const TextureManager& textureManager)
 
 void World::processEvents(const sf::Event& event)
 {
-	mRoom.processEvents(event);
+	mRoom->processEvents(event);
 }
 
 void World::update(sf::Time dt)
 {
-	mRoom.update(dt);
+	if (mLevelComplete)
+		return;
+
+	mRoom->update(dt);
+	if (mRoom->readyToLeave())
+	{
+		if (mRoom->isLastInLevel())
+		{
+			// Only the first clear of this level in this run grants a slot.
+			if (mClearedLevels.insert(mLevelNumber).second)
+				mRoom->grantUpgradeSlot();
+			mLevelComplete = true;
+			return;
+		}
+
+		auto player = mRoom->releasePlayer();
+		mRoom = std::make_unique<Room>(mWindow, mTextureManager, makeRoom2(mTextureManager), std::move(player));
+	}
 
 	updateView();
-	mRoom.checkBossEnteredView({ mWorldView.getCenter() - mWorldView.getSize() / 2.f, mWorldView.getSize() });
+	mRoom->checkBossEnteredView({ mWorldView.getCenter() - mWorldView.getSize() / 2.f, mWorldView.getSize() });
 }
 
 void World::render()
 {
 	mWindow.setView(mWorldView);
-	mRoom.draw();
+	mRoom->draw();
 }
 
 void World::updateView()
 {
-	sf::Vector2f viewCenter = mRoom.getPlayerCenter() + sf::Vector2f(0.f, -300.f);
+	sf::Vector2f viewCenter = mRoom->getPlayerCenter() + sf::Vector2f(0.f, -300.f);
 	mWorldView.setCenter(viewCenter);
 }
 
 float World::getPlayerHealth() const
 {
-	return mRoom.getPlayerHealth();
+	return mRoom->getPlayerHealth();
 }
 
 float World::getPlayerMaxHealth() const
 {
-	return mRoom.getPlayerMaxHealth();
+	return mRoom->getPlayerMaxHealth();
 }
 
 int World::getPlayerHealCount() const
 {
-	return mRoom.getPlayerHealCount();
+	return mRoom->getPlayerHealCount();
 }
 
 const std::vector<TempUpgrade::Data>& World::getPlayerTempUpgrades() const
 {
-	return mRoom.getPlayerTempUpgrades();
+	return mRoom->getPlayerTempUpgrades();
 }
 
 const std::vector<PermUpgrade::Data>& World::getPlayerPermUpgrades() const
 {
-	return mRoom.getPlayerPermUpgrades();
+	return mRoom->getPlayerPermUpgrades();
 }
 
 bool World::isPlayerAlive() const
 {
-	return mRoom.isPlayerAlive();
+	return mRoom->isPlayerAlive();
 }
 
 bool World::isPlayerDeathFinished() const
 {
-	return mRoom.isPlayerDeathFinished();
+	return mRoom->isPlayerDeathFinished();
 }
 
 bool World::hasBoss() const
 {
-	return mRoom.hasBoss();
+	return mRoom->hasBoss();
 }
 
 float World::getBossHealth() const
 {
-	return mRoom.getBossHealth();
+	return mRoom->getBossHealth();
 }
 
 float World::getBossMaxHealth() const
 {
-	return mRoom.getBossMaxHealth();
+	return mRoom->getBossMaxHealth();
 }
 
 bool World::isBossAlive() const
 {
-	return mRoom.isBossAlive();
+	return mRoom->isBossAlive();
 }
 
 bool World::hasBossEnteredView() const
 {
-	return mRoom.hasBossEnteredView();
+	return mRoom->hasBossEnteredView();
 }

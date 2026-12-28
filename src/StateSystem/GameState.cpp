@@ -11,8 +11,8 @@ GameState::GameState(StateStack& stack, Context context)
 {
 	auto healthBar = std::make_shared<GUI::Bar>(
 		*getContext().textureManager,
-		[this]() { return mWorld.getPlayerHealth(); },
-		mWorld.getPlayerMaxHealth(),
+		[this]() { return mWorld.getPlayerHealth() / mWorld.getPlayerMaxHealth(); },
+		1.f,
 		"Player Health Bar"
 	);
 	healthBar->setPosition({ 20.f, 20.f });
@@ -28,7 +28,7 @@ GameState::GameState(StateStack& stack, Context context)
 	bossHealthBar->visible = false;
 	bossHealthBar->setText(getContext().fontManager->get(FontID::PixelOp), "Alpha-728");
 	bossHealthBar->centerOrigin();
-	bossHealthBar->setPosition({ getContext().window->getDefaultView().getCenter().x, getContext().window->getDefaultView().getSize().y * 0.925f});
+	bossHealthBar->setPosition({ getContext().window->getDefaultView().getCenter().x, getContext().window->getDefaultView().getSize().y * 0.925f });
 	bossHealthBar->setScale({ 2.f, 2.f });
 	mBossBar = bossHealthBar.get();
 
@@ -60,7 +60,7 @@ GameState::GameState(StateStack& stack, Context context)
 		"Temporary Upgrades"
 	);
 	tempUpgrades->setPosition({ 25.f, 84.f });
-	
+
 	mGUI_Container.addToChildren(healthBar);
 	mGUI_Container.addToChildren(bossHealthBar);
 	mGUI_Container.addToChildren(healCount);
@@ -71,7 +71,7 @@ GameState::GameState(StateStack& stack, Context context)
 	std::string text = "Press A-D to move left or right\nPress Space for jump.\nPress LMB for attack.\nPress C to heal\nPress CTRL to slide";
 	auto debugText = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), text);
 	debugText->setCharacterSize(16);
-//	mGUI_Container.addToChildren(debugText);
+	//	mGUI_Container.addToChildren(debugText);
 }
 
 void GameState::checkForBoss()
@@ -81,6 +81,17 @@ void GameState::checkForBoss()
 
 bool GameState::processEvents(const sf::Event& event)
 {
+	if (mWorld.levelComplete())
+	{
+		if (const auto* key = event.getIf<sf::Event::KeyPressed>();
+			key && key->code == sf::Keyboard::Key::Enter)
+		{
+			requestStackClear();
+			requestStackPush(StateID::MainMenu);
+		}
+		return false;
+	}
+
 	if (event.is<sf::Event::FocusLost>() || event.is<sf::Event::JoystickDisconnected>())
 		requestStackPush(StateID::Pause);
 
@@ -90,6 +101,9 @@ bool GameState::processEvents(const sf::Event& event)
 
 bool GameState::update(sf::Time dt)
 {
+	if (mWorld.levelComplete())
+		return false;
+
 	if (Input::isJustPressed(Input::ID::Pause))
 		requestStackPush(StateID::Pause);
 
@@ -128,4 +142,16 @@ void GameState::draw()
 	mWorld.render();
 	window.setView(window.getDefaultView());
 	window.draw(mGUI_Container);
+	if (mWorld.levelComplete())
+	{
+		const auto view = window.getDefaultView();
+		sf::RectangleShape shade(view.getSize());
+		shade.setFillColor(sf::Color(0, 0, 0, 175));
+		window.draw(shade);
+		sf::Text message(getContext().fontManager->get(FontID::PixelOp),
+			"Level complete!\n+1 permanent upgrade slot\nPress Enter for main menu", 32);
+		message.setOrigin(message.getLocalBounds().getCenter());
+		message.setPosition(view.getCenter());
+		window.draw(message);
+	}
 }

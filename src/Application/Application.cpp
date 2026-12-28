@@ -8,6 +8,7 @@
 #include "Input.h"
 
 #include <optional>
+#include <filesystem>
 
 Application::Application()
 	: mWindow(sf::VideoMode({ WINDOW_WIDTH, WINDOW_HEIGHT }), "Chronos", sf::Style::Titlebar | sf::Style::Close),
@@ -41,7 +42,8 @@ void Application::loadTextures()
 
 	// Rooms
 	mTextureManager.load(TextureID::Room1Background, "assets/textures/backgrounds/med-room1.png");
-	mTextureManager.get(TextureID::Room1Background).setRepeated(true);
+	mTextureManager.load(TextureID::Room2Background, "assets/textures/backgrounds/med-room2.png");
+	mTextureManager.load(TextureID::RoomPlatform, "assets/textures/platforms/64x6-platform.png");
 	mTextureManager.load(TextureID::BackgroundFiller1, "assets/textures/backgrounds/med-filler-background1.png");
 	mTextureManager.get(TextureID::BackgroundFiller1).setRepeated(true);
 
@@ -62,7 +64,8 @@ void Application::loadTextures()
 
 	mTextureManager.load(TextureID::Spikes, "assets/textures/platforms/spikes.png");
 
-	mTextureManager.load(TextureID::Teleporter, "assets/textures/teleporter.png");
+	mTextureManager.load(TextureID::Teleporter, std::filesystem::exists("assets/textures/teleporter.png")
+		? "assets/textures/teleporter.png" : "assets/textures/teleportation.png");
 
 	// Upgrades
 	mTextureManager.load(TextureID::TempUpgrade, "assets/textures/upgrades/temp-upgrade.png");
