@@ -26,7 +26,7 @@ class SceneNode : public sf::Transformable, public sf::Drawable
 {
 public:
 	using Ptr = std::unique_ptr<SceneNode>;
-	enum class CollisionGroup { Player, Enemy, DeadPawn, WorldStatic, PlayerProjectile, EnemyProjectile, Platform, Upgrade, Animation, DetectionZone, KillZone, DefaultNode };
+	enum class CollisionGroup { Player, Enemy, DeadPawn, GodMode, WorldStatic, PlayerProjectile, EnemyProjectile, Platform, Upgrade, Animation, DetectionZone, KillZone, DefaultNode };
 	enum class CollisionType { NoCollision, Block, Overlap };
 
 	explicit SceneNode(const std::string& name = DEFAULT_STRING.data());

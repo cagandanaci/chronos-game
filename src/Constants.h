@@ -187,6 +187,8 @@ inline constexpr float PLAYER_ATTACK_2_DAMAGE = 15.f;
 inline constexpr float PLAYER_ATTACK_3_DAMAGE = 25.f;
 // Player movement speed in god mode.
 inline constexpr float PLAYER_GOD_MODE_SPEED = 900.f;
+// Player damage multiplier in god mode.
+inline constexpr float PLAYER_GOD_MODE_DAMAGE_MULTIPLIER = 10000.f;
 // Player heal settings.
 inline constexpr int PLAYER_MAX_HEALS = 3;
 inline constexpr float PLAYER_HEAL_AMOUNT = 60.f;
@@ -196,6 +198,10 @@ inline constexpr sf::Time PLAYER_HEAL_COLOR_DURATION = sf::seconds(0.2f);
 
 // The time a temporary upgrade lasts by default.
 inline constexpr sf::Time DEFAULT_TEMP_UPGRADE_DURATION = sf::seconds(10.f);
+// The time the heal upgrade lasts. Longer than the others, because the player doesn't heal often.
+inline constexpr sf::Time TEMP_UPGRADE_HEAL_DURATION = sf::seconds(30.f);
+// The chance of a temporary upgrade spawning when an enemy dies, as a percentage.
+inline constexpr int TEMP_UPGRADE_SPAWN_CHANCE = 75;
 // What the temporary upgrades multiply.
 inline constexpr float TEMP_UPGRADE_DAMAGE_MULTIPLIER = 2.f;
 inline constexpr float TEMP_UPGRADE_HEAL_MULTIPLIER = 1.2f;
@@ -210,11 +216,11 @@ inline constexpr float PERM_UPGRADE_DAMAGE = 10.f;
 inline constexpr sf::Vector2i TEMP_UPGRADE_FRAME_SIZE{ 8, 8 };
 inline constexpr sf::FloatRect TEMP_UPGRADE_HITBOX{ { 0.f, 0.f }, { 8.f, 8.f } };
 inline constexpr sf::Vector2i HEALERS_WILL_FRAME_SIZE{ 64, 64 };
-inline constexpr sf::FloatRect HEALERS_WILL_HITBOX{ { 16.f, 16.f }, { 32.f, 32.f } };
+inline constexpr sf::FloatRect HEALERS_WILL_HITBOX{ { 16.f, 0.f }, { 32.f, 64.f } };
 inline constexpr sf::Vector2i SHIELD_OF_ATLAS_FRAME_SIZE{ 64, 64 };
-inline constexpr sf::FloatRect SHIELD_OF_ATLAS_HITBOX{ { 22.f, 22.f }, { 21.f, 21.f } };
+inline constexpr sf::FloatRect SHIELD_OF_ATLAS_HITBOX{ { 22.f, 0.f }, { 21.f, 64.f } };
 inline constexpr sf::Vector2i LASER_SWORD_FRAME_SIZE{ 104, 112 };
-inline constexpr sf::FloatRect LASER_SWORD_HITBOX{ { 40.f, 46.f }, { 25.f, 56.f } };
+inline constexpr sf::FloatRect LASER_SWORD_HITBOX{ { 40.f, 0.f }, { 25.f, 112.f } };
 
 // The first idle frames of the permanent upgrades on their sheets, without the empty space around them. Used by the GUI.
 inline constexpr sf::IntRect HEALERS_WILL_ICON_RECT{ { 16, 80 }, { 32, 32 } };
@@ -303,7 +309,6 @@ inline constexpr float MINOTAUR_WEIGHT = 200.f;
 inline constexpr float MINOTAUR_DAMAGE = 40.f;
 // Minotaur knockback velocity, given for a right-facing minotaur.
 inline constexpr sf::Vector2f MINOTAUR_KNOCKBACK_VELOCITY{ 1000.f, -600.f };
-inline constexpr float MINOTAUR_KNOCKBACK_RESISTANCE = 0.7f;
 // Minotaur frame size
 inline constexpr sf::Vector2i MINOTAUR_FRAME_SIZE{ 128, 128 };
 // Minotaur hitbox
@@ -488,6 +493,13 @@ inline constexpr sf::Time WIZARD_FIREBALL_COLLIDE_FRAME_DURATION = sf::seconds(0
 inline constexpr float WIZARD_FIREBALL_SPEED = 1000.f;
 inline constexpr float WIZARD_FIREBALL_DAMAGE = 20.f;
 
+
+/* ---------------------
+		Teleporter
+ ---------------------- */
+
+// Teleporter hitbox in frame pixels. One pixel wide in the center, so the player has to walk into the middle of it.
+inline constexpr sf::FloatRect TELEPORTER_HITBOX{ { 31.5f, 0.f }, { 1.f, 64.f } };
 
 /* ---------------------
 		  Room 1

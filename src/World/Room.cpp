@@ -352,9 +352,33 @@ void Room::buildScene(RoomData& data, std::unique_ptr<::Player> player)
 	mSceneLayers[Background]->attachChild(std::move(filler));
 
 	auto background = std::make_unique<SpriteNode>(mTextureManager.get(data.background), data.backgroundRect);
+	const sf::Vector2f backgroundScale{ 2.f, 2.f };
 	background->setPosition(mRoomBounds.position);
-	background->setScale({ 2.f, 2.f });
+	background->setScale(backgroundScale);
 	mSceneLayers[Background]->attachChild(std::move(background));
+
+	// The floor and the walls are only visuals just outside of the room bounds, the boundary walls handle the collision.
+	const sf::Texture& floorTexture = mTextureManager.get(data.floor);
+	const sf::Texture& leftWallTexture = mTextureManager.get(data.leftWall);
+	const sf::Texture& rightWallTexture = mTextureManager.get(data.rightWall);
+
+	const int leftWallWidth = static_cast<int>(leftWallTexture.getSize().x);
+	const int rightWallWidth = static_cast<int>(rightWallTexture.getSize().x);
+	const int floorHeight = static_cast<int>(floorTexture.getSize().y);
+
+	auto addBorder = [&](const sf::Texture& texture, const sf::IntRect& textureRect, sf::Vector2f borderPosition)
+		{
+			auto border = std::make_unique<SpriteNode>(texture, textureRect);
+			border->setPosition(borderPosition);
+			border->setScale(backgroundScale);
+			mSceneLayers[Background]->attachChild(std::move(border));
+		};
+
+	addBorder(leftWallTexture, { { 0, 0 }, { leftWallWidth, data.backgroundRect.size.y } }, { position.x - leftWallWidth * backgroundScale.x, position.y });
+	addBorder(rightWallTexture, { { 0, 0 }, { rightWallWidth, data.backgroundRect.size.y } }, { position.x + size.x, position.y });
+	// The floor also continues under the walls. The texture is repeated.
+	addBorder(floorTexture, { { -leftWallWidth, 0 }, { leftWallWidth + data.backgroundRect.size.x + rightWallWidth, floorHeight } },
+		{ position.x - leftWallWidth * backgroundScale.x, position.y + size.y });
 
 	// Room sprite nodes
 	for (auto& spriteNode : data.spriteNodes)
@@ -363,7 +387,7 @@ void Room::buildScene(RoomData& data, std::unique_ptr<::Player> player)
 		mSceneLayers[Platforms]->attachChild(std::move(spriteNode));
 	}
 
-	// Keep the same player (health, heals and upgrades) across rooms.
+	// Keep the same player (health and permanent upgrades) across rooms. The heals are refilled and the temporary upgrades are removed.
 	if (!player)
 	{
 		player = std::make_unique<::Player>(mTextureManager.get(TextureID::Player));
@@ -373,6 +397,8 @@ void Room::buildScene(RoomData& data, std::unique_ptr<::Player> player)
 		player->drawDamagebox = false;
 	}
 	player->setPosition(mPlayerSpawn);
+	player->healCount = PLAYER_MAX_HEALS;
+	player->clearTempUpgrades();
 	player->velocity = {};
 	player->acceleration = {};
 	player->properties.physicsEnabled = true;
@@ -510,11 +536,11 @@ void Room::spawnUpgrades()
 {
 	std::vector<std::unique_ptr<Upgrade>> newUpgrades;
 
-	// Spawn upgrades for every enemy that just died with a 50% chance.
+	// Every enemy that just died has a chance to spawn an upgrade.
 	for (Entity* entity : mEntities)
 	{
 		auto* enemy = dynamic_cast<Enemy*>(entity);
-		if (enemy && !enemy->isBoss() && enemy->didJustDie() && randomInt(0, 1) == 1)
+		if (enemy && !enemy->isBoss() && enemy->didJustDie() && randomInt(1, 100) <= TEMP_UPGRADE_SPAWN_CHANCE)
 		{
 			auto upgrade = std::make_unique<Upgrade>(mTextureManager, TempUpgrade::Data(), "Upgrade");
 			upgrade->setPosition(enemy->getWorldCenter());
@@ -653,6 +679,7 @@ void Room::spawnTeleporter()
 		sf::Vector2i{ 64, 64 }, SceneNode::CollisionGroup::DetectionZone, "teleporter");
 	portal->setPosition(mExitPosition);
 	portal->setScale({ 3.f, 3.f });
+	portal->setHitbox(TELEPORTER_HITBOX);
 	portal->animationComp.addClip(ExitAnimation::Idle, AnimationClip(0, 4, sf::seconds(0.1f)), true);
 	portal->animationComp.addClip(ExitAnimation::Teleportation, AnimationClip(1, 18, sf::seconds(0.1f), false));
 	mTeleporter = portal.get();

@@ -36,7 +36,13 @@ enum class TextureID
 
 	MenuBackground,
 	Room1Background,
+	Room1Floor,
+	Room1LeftWall,
+	Room1RightWall,
 	Room2Background,
+	Room2Floor,
+	Room2LeftWall,
+	Room2RightWall,
 	RoomPlatform,
 	BackgroundFiller1,
 

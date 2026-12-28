@@ -84,6 +84,16 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	if (otherGroup == CollisionGroup::DeadPawn)
 		return isStatic(collisionGroup) ? CollisionType::Block : CollisionType::NoCollision;
 
+	// GodMode
+	auto overlapsGodMode = [](CollisionGroup group) {
+		return group == CollisionGroup::Enemy || group == CollisionGroup::Upgrade;
+	};
+
+	if (collisionGroup == CollisionGroup::GodMode)
+		return overlapsGodMode(otherGroup) ? CollisionType::Overlap : CollisionType::NoCollision;
+	if (otherGroup == CollisionGroup::GodMode)
+		return overlapsGodMode(collisionGroup) ? CollisionType::Overlap : CollisionType::NoCollision;
+
 	// Player-Enemy
 	if (collisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::Enemy)
 		return CollisionType::Overlap;

@@ -42,10 +42,20 @@ void Application::loadTextures()
 
 	// Rooms
 	mTextureManager.load(TextureID::Room1Background, "assets/textures/backgrounds/med-room1.png");
+	mTextureManager.get(TextureID::Room1Background).setRepeated(true);
+	mTextureManager.load(TextureID::Room1Floor, "assets/textures/backgrounds/floors/med-floor1.png");
+	mTextureManager.get(TextureID::Room1Floor).setRepeated(true);
+	mTextureManager.load(TextureID::Room1LeftWall, "assets/textures/backgrounds/walls/med-left-wall1.png");
+	mTextureManager.load(TextureID::Room1RightWall, "assets/textures/backgrounds/walls/med-right-wall.png");
 	mTextureManager.load(TextureID::Room2Background, "assets/textures/backgrounds/med-room2.png");
-	mTextureManager.load(TextureID::RoomPlatform, "assets/textures/platforms/64x6-platform.png");
+	mTextureManager.get(TextureID::Room2Background).setRepeated(true);
+	mTextureManager.load(TextureID::Room2Floor, "assets/textures/backgrounds/floors/med-floor2.png");
+	mTextureManager.get(TextureID::Room2Floor).setRepeated(true);
+	mTextureManager.load(TextureID::Room2LeftWall, "assets/textures/backgrounds/walls/med-left-wall2.png");
+	mTextureManager.load(TextureID::Room2RightWall, "assets/textures/backgrounds/walls/med-right-wall2.png");
 	mTextureManager.load(TextureID::BackgroundFiller1, "assets/textures/backgrounds/med-filler-background1.png");
 	mTextureManager.get(TextureID::BackgroundFiller1).setRepeated(true);
+	mTextureManager.load(TextureID::RoomPlatform, "assets/textures/platforms/64x6-platform.png");
 
 	// Pawns
 	mTextureManager.load(TextureID::Player, "assets/textures/sheets/player-sheet.png");

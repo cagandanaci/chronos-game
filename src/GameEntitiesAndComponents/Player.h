@@ -45,6 +45,8 @@ public:
 	void addUpgrade(TempUpgrade::Data upgrade);
 	void addUpgrade(PermUpgrade::Data upgrade);
 
+	void clearTempUpgrades();
+
 	const std::vector<TempUpgrade::Data>& getTempUpgrades() const;
 	const std::vector<PermUpgrade::Data>& getPermUpgrades() const;
 

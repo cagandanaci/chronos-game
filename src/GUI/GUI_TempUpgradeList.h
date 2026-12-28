@@ -13,7 +13,7 @@
 
 namespace GUI
 {
-	// Lists the names of the temporary upgrades from top to bottom, in the color of their orbs.
+	// Lists the names of the temporary upgrades and the seconds they have left from top to bottom, in the color of their orbs.
 	class TempUpgradeList : public Component
 	{
 	public:

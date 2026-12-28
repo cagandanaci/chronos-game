@@ -2,6 +2,7 @@
 #include "Constants.h"
 #include "Input.h"
 
+#include <algorithm>
 #include <cmath>
 
 Player::Player(const sf::Texture& texture, const std::string& name)
@@ -156,6 +157,11 @@ void Player::addUpgrade(PermUpgrade::Data upgrade)
 	}
 }
 
+void Player::clearTempUpgrades()
+{
+	mTempUpgrades.clear();
+}
+
 const std::vector<TempUpgrade::Data>& Player::getTempUpgrades() const
 {
 	return mTempUpgrades;
@@ -225,10 +231,18 @@ void Player::updateCurrent(sf::Time dt)
 {
 	updateUpgrades(dt);
 
+#ifdef _DEBUG
+
+	if (Input::isJustPressed(Input::ID::ToggleGodMode))
+		godMode = !godMode;
+
+#endif // _DEBUG
+
 	if (godMode)
 	{
 		invincible = true;
-		collisionGroup = CollisionGroup::DefaultNode;
+		damageMultiplier = PLAYER_GOD_MODE_DAMAGE_MULTIPLIER;
+		collisionGroup = CollisionGroup::GodMode;
 		properties.gravityEnabled = false;
 		velocity = sf::Vector2f();
 		acceleration = sf::Vector2f();
@@ -238,6 +252,7 @@ void Player::updateCurrent(sf::Time dt)
 		if (collisionGroup != CollisionGroup::Player)
 		{
 			invincible = false;
+			damageMultiplier = mStats.damageMultiplier;
 			collisionGroup = CollisionGroup::Player;
 			properties.gravityEnabled = true;
 		}
@@ -275,7 +290,6 @@ void Player::handleActions()
 			velocity.y = -PLAYER_GOD_MODE_SPEED;
 		if (Input::isPressed(Input::ID::MoveDown))
 			velocity.y = PLAYER_GOD_MODE_SPEED;
-		return;
 	}
 
 	if (Input::isJustPressed(Input::ID::Heal))
@@ -286,7 +300,7 @@ void Player::handleActions()
 	bool canAct = (mActionState != ActionState::Attacking || mInComboWindow) &&
 		mActionState != ActionState::Sliding;
 
-	if (canAct && Input::isJustPressed(Input::ID::Attack) && isGrounded())
+	if (canAct && Input::isJustPressed(Input::ID::Attack) && (isGrounded() || godMode))
 	{
 		executeAction(ActionID::Attack);
 	}
@@ -334,7 +348,14 @@ void Player::updateUpgrades(sf::Time dt)
 	for (const TempUpgrade::Data& upgrade : mTempUpgrades)
 		applyUpgrade(upgrade.type, mStats);
 
-	maxHealth = mStats.maxHealth;
+	if (isAlive() && maxHealth != mStats.maxHealth)
+	{
+		const float gainedHealth = std::max(mStats.maxHealth - maxHealth, 0.f);
+		maxHealth = mStats.maxHealth;
+		// Also lowers the health to the new maximum if an upgrade was lost.
+		setHealth(getHealth() + gainedHealth);
+	}
+
 	properties.maxMovementSpeed = mStats.maxMovementSpeed;
 	if (speedIncreaseRunOff && std::abs(velocity.x) > properties.maxMovementSpeed && mActionState != ActionState::Hurt)
 		velocity.x = std::copysign(properties.maxMovementSpeed, velocity.x);

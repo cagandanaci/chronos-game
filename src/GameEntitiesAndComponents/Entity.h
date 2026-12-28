@@ -156,7 +156,7 @@ protected:
 
 private:
 
-	// Returns true if the ground probe overlaps the node and the node blocks the entity.
+	// Returns true if the ground probe overlaps the top row of the node and the node blocks the entity.
 	bool checkGroundProbe(const SceneNode& other) const;
 
 	// Updates the shown part of the sprite while disappearing or appearing.

@@ -5,7 +5,7 @@
 namespace Input
 {
 	// Null must be the last one at all times.
-	enum class ID { MoveLeft, MoveRight, MoveUp, MoveDown, Jump, Attack, Slide, Heal, SelectNext, SelectPrevious, Accept, Cancel, Pause, Null };
+	enum class ID { MoveLeft, MoveRight, MoveUp, MoveDown, Jump, Attack, Slide, Heal, SelectNext, SelectPrevious, Accept, Cancel, Pause, ToggleGodMode, Null };
 
 	// Updates the last pressed buttons list, and disables the input while the window doesn't have focus.
 	// Call it once per tick, after everything that uses isJustPressed.

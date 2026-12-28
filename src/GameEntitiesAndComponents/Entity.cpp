@@ -106,8 +106,12 @@ void Entity::updateGrounded(const std::vector<SceneNode*>& floors)
 
 bool Entity::checkGroundProbe(const SceneNode& other) const
 {
+	// Only the top row counts as ground, so an entity inside a platform isn't grounded.
+	sf::FloatRect topRow = other.getCollisionBounds();
+	topRow.size.y = 1.f;
+
 	return getCollisionTypeWith(other) == CollisionType::Block 
-		&& getGroundProbe().findIntersection(other.getCollisionBounds()).has_value();
+		&& getGroundProbe().findIntersection(topRow).has_value();
 }
 
 sf::Vector2f Entity::getWorldCenter() const

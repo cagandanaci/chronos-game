@@ -1,5 +1,7 @@
 #include "GUI_TempUpgradeList.h"
 
+#include <cmath>
+
 GUI::TempUpgradeList::TempUpgradeList(const sf::Font& font, const std::function<std::vector<TempUpgrade::Data>()>& upgradeGetter, const std::string& name)
 	: Component(name), mFont(font), mGetUpgrades(upgradeGetter)
 {
@@ -25,7 +27,10 @@ void GUI::TempUpgradeList::update(sf::Time dt)
 
 	for (const TempUpgrade::Data& upgrade : mGetUpgrades())
 	{
-		sf::Text text(mFont, TempUpgrade::getName(upgrade.type), TEMP_UPGRADE_LIST_TEXT_SIZE);
+		// Rounded up, so it never shows 0 while the upgrade is active.
+		const int secondsLeft = static_cast<int>(std::ceil((upgrade.duration - upgrade.timer).asSeconds()));
+
+		sf::Text text(mFont, TempUpgrade::getName(upgrade.type) + " " + std::to_string(secondsLeft) + "s", TEMP_UPGRADE_LIST_TEXT_SIZE);
 		text.setFillColor(TempUpgrade::getColor(upgrade.type));
 		text.setOutlineColor(sf::Color::Black);
 		text.setOutlineThickness(1.f);

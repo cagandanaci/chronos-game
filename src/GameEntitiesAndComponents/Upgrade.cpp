@@ -63,6 +63,11 @@ namespace
 	}
 }
 
+sf::Time TempUpgrade::getDuration(Type type)
+{
+	return type == Type::IncreaseHeal ? TEMP_UPGRADE_HEAL_DURATION : DEFAULT_TEMP_UPGRADE_DURATION;
+}
+
 std::string TempUpgrade::getName(Type type)
 {
 	switch (type)
@@ -158,19 +163,19 @@ Upgrade::Upgrade(const TextureManager& textureManager, PermUpgrade::Data data, c
 	switch (permData.type)
 	{
 	case PermUpgrade::Type::HealersWill:
-		addAnimationClip(AnimID::Initial, AnimationClip(0, 6, sf::seconds(0.07f), false), true);
+		addAnimationClip(AnimID::Initial, AnimationClip(0, 6, sf::seconds(0.15f), false), true);
 		addAnimationClip(AnimID::Idle, AnimationClip(1, 1, sf::seconds(1.f)));
-		addAnimationClip(AnimID::Removal, AnimationClip(2, 3, sf::seconds(0.07f), false));
+		addAnimationClip(AnimID::Removal, AnimationClip(2, 3, sf::seconds(0.15f), false));
 		break;
 	case PermUpgrade::Type::ShieldOfAtlas:
-		addAnimationClip(AnimID::Initial, AnimationClip(0, 6, sf::seconds(0.07f), false), true);
-		addAnimationClip(AnimID::Idle, AnimationClip(1, 2, sf::seconds(0.3f)));
-		addAnimationClip(AnimID::Removal, AnimationClip(2, 6, sf::seconds(0.07f), false));
+		addAnimationClip(AnimID::Initial, AnimationClip(0, 6, sf::seconds(0.15f), false), true);
+		addAnimationClip(AnimID::Idle, AnimationClip(1, 2, sf::seconds(0.6f)));
+		addAnimationClip(AnimID::Removal, AnimationClip(2, 6, sf::seconds(0.15f), false));
 		break;
 	case PermUpgrade::Type::LaserSword:
-		addAnimationClip(AnimID::Initial, AnimationClip(0, 8, sf::seconds(0.06f), false), true);
+		addAnimationClip(AnimID::Initial, AnimationClip(0, 8, sf::seconds(0.15f), false), true);
 		addAnimationClip(AnimID::Idle, AnimationClip(1, 1, sf::seconds(1.f)));
-		addAnimationClip(AnimID::Removal, AnimationClip(2, 4, sf::seconds(0.06f), false));
+		addAnimationClip(AnimID::Removal, AnimationClip(2, 4, sf::seconds(0.15f), false));
 		break;
 	case PermUpgrade::Type::Null:
 		break;

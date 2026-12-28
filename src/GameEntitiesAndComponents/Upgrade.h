@@ -26,11 +26,14 @@ namespace TempUpgrade
 		Null
 	};
 
+	// Returns how long the upgrade lasts.
+	sf::Time getDuration(Type type);
+
 	// The type is random by default.
 	struct Data
 	{
 		Type type = randomEnum(0, Type::Null);
-		sf::Time duration = DEFAULT_TEMP_UPGRADE_DURATION;
+		sf::Time duration = getDuration(type);
 		sf::Time timer = sf::Time::Zero;
 	};
 

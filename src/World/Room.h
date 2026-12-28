@@ -26,6 +26,9 @@ struct RoomData
 	sf::FloatRect bounds;
 	TextureID background = TextureID::Room1Background;
 	sf::IntRect backgroundRect;
+	TextureID floor = TextureID::Room1Floor;
+	TextureID leftWall = TextureID::Room1LeftWall;
+	TextureID rightWall = TextureID::Room1RightWall;
 	sf::Vector2f teleporterPosition;
 	bool lastInLevel = false;
 

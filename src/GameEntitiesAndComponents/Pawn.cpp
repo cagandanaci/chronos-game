@@ -1,4 +1,5 @@
 #include "Pawn.h"
+#include "Player.h"
 #include "Constants.h"
 #include "Debug.h"
 #include "Random.h"
@@ -145,15 +146,22 @@ void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVel
 {
 	assert(damage >= 0 && "Damage can't be negative");
 
+	if (auto player = dynamic_cast<Player*>(&causer))
+	{
+		if (player->godMode)
+			mActionState = ActionState::Idle;
+	}
+
 	if (invincible)
 		return;
 
 	assert(knockbackResistance > 0.f && "Knockback resistance must be positive.");
 	knockbackVelocity /= knockbackResistance;
-
 	// Blocked hit: no damage, shorter hitstun and weaker horizontal knockback. The pawn stays Shielded.
+	// This check is ignored if the causer is in god mode.
 	if (mActionState == ActionState::Shielded && isInFront(causer))
 	{
+
 		if (knockbackVelocity != sf::Vector2f())
 			velocity = knockbackVelocity * BLOCKED_HIT_KNOCKBACK_MULTIPLIER;
 
@@ -204,7 +212,7 @@ bool Pawn::onHit(Pawn& other, bool isDamageboxHit)
 		mHitListPerSwing.push_back(other.getID());
 
 		// Hitting a shield from the front stops the attack slide. 
-		// Hit pawn being pushed into wall stops the attack slide.	
+		// Hit pawn being pushed into wall stops the attack slide.
 		if ((other.getActionState() == ActionState::Shielded && other.isInFront(*this))
 			|| other.wasPushedIntoWall())
 		{

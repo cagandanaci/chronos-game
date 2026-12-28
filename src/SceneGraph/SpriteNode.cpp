@@ -22,9 +22,14 @@ void SpriteNode::setColor(sf::Color color)
 	mSprite.setColor(color);
 }
 
+void SpriteNode::setHitbox(const sf::FloatRect& hitbox)
+{
+	mHitbox = hitbox;
+}
+
 sf::FloatRect SpriteNode::getCollisionBounds() const
 {
-	return getWorldTransform().transformRect(mSprite.getGlobalBounds());
+	return getWorldTransform().transformRect(mHitbox.value_or(mSprite.getGlobalBounds()));
 }
 
 void SpriteNode::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const

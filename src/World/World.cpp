@@ -35,6 +35,9 @@ namespace
 	{
 		RoomData data;
 		data.background = TextureID::Room1Background;
+		data.floor = TextureID::Room1Floor;
+		data.leftWall = TextureID::Room1LeftWall;
+		data.rightWall = TextureID::Room1RightWall;
 		data.backgroundRect = { { 0, 0 },{ 2880, 596 } };
 		data.bounds = { { 0.f, -1192.f },{ 5760.f, 1192.f } };
 		data.playerSpawn = { 176.f, 0.f };
@@ -82,6 +85,9 @@ namespace
 	{
 		RoomData data;
 		data.background = TextureID::Room2Background;
+		data.floor = TextureID::Room2Floor;
+		data.leftWall = TextureID::Room2LeftWall;
+		data.rightWall = TextureID::Room2RightWall;
 		data.backgroundRect = { { 0, 0 },{ 1980, 300 } };
 		data.bounds = { { 0.f, -600.f },{ 3960.f, 600.f } };
 		data.playerSpawn = { 112.f, 0.f };

@@ -4,6 +4,7 @@
 #include "AnimationComponent.h"
 #include "Constants.h"
 
+#include <optional>
 #include <string>
 
 #include <SFML/Graphics.hpp>
@@ -37,7 +38,10 @@ public:
 	// Changes the color of the sprite node.
 	void setColor(sf::Color color);
 
-	// Returns this sprite node's bounding box in world coordinates.	
+	// Changes the hitbox, in frame pixels. The whole sprite is the hitbox by default.
+	void setHitbox(const sf::FloatRect& hitbox);
+
+	// Returns this sprite node's hitbox in world coordinates.	
 	virtual sf::FloatRect getCollisionBounds() const override;
 
 private:
@@ -45,6 +49,7 @@ private:
 	void drawCurrent(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 	sf::Sprite mSprite;
+	std::optional<sf::FloatRect> mHitbox;
 };
 
 class AnimatedSpriteNode : public SpriteNode

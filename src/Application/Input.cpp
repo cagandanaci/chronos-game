@@ -107,6 +107,9 @@ namespace
 				return sf::Joystick::isButtonPressed(0, isDualshock ? 9 : 7);
 			else
 				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Escape);
+		case ID::ToggleGodMode:
+			// Always on the keyboard, it's only used for debugging.
+			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::RShift) && sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::G);
 		case ID::Null:
 			break;
 		}
