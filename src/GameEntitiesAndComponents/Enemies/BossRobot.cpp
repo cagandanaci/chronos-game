@@ -1,4 +1,5 @@
 #include "BossRobot.h"
+#include "Random.h"
 
 #include <cmath>
 
@@ -68,6 +69,10 @@ void BossRobot::updateCurrent(sf::Time dt)
 
 	Boss::updateCurrent(dt);
 
+	// Getting hurt or dying interrupts the charge.
+	if (mCharging && (mActionState == ActionState::Hurt || mActionState == ActionState::Dead))
+		endCharge();
+
 	// The boss is invincible while jumping.
 	invincible = (mActionState == ActionState::Jumping);
 
@@ -135,6 +140,80 @@ void BossRobot::updateBehavior()
 
 	if (canAttack())
 		mBehaviorState = BehaviorState::Attack;
+	else if (shouldCharge())
+		startCharge();
+	else if (mBehaviorState == BehaviorState::Engage)
+	{
+		// Faces the player, but doesn't follow it.
+		mBehaviorState = BehaviorState::Idle;
+
+		const float distance = mPlayer->getPosition().x - getPosition().x;
+		if (distance != 0.f)
+			setFacingDirection(distance);
+	}
+}
+
+void BossRobot::handleActions()
+{
+	if (!mCharging)
+	{
+		Boss::handleActions();
+		return;
+	}
+
+	if ((mChargeTarget - getPosition().x) * mChargeDirection <= 0.f)
+	{
+		endCharge();
+		return;
+	}
+
+	setFacingDirection(mChargeDirection);
+	executeAction(mChargeDirection > 0.f ? ActionID::MoveRight : ActionID::MoveLeft);
+}
+
+bool BossRobot::shouldCharge()
+{
+	if (mChargeDecisionTimer > sf::Time::Zero || mActionState != ActionState::Idle || !isGrounded() || std::abs(mPlayer->getPosition().y - getPosition().y) > BOSS_ROBOT_CHARGE_MAX_HEIGHT_DIFFERENCE)
+		return false;
+
+	// The boss can't charge if it's already at the jump point, or between it and the wall.
+	const float playerSide = mPlayer->getPosition().x - getPosition().x;
+	if ((getChargeTarget() - getPosition().x) * playerSide <= 0.f)
+		return false;
+
+	mChargeDecisionTimer = BOSS_ROBOT_CHARGE_DECISION_COOLDOWN;
+	return randomInt(1, 100) <= BOSS_ROBOT_CHARGE_CHANCE;
+}
+
+void BossRobot::startCharge()
+{
+	mCharging = true;
+	mChargeTarget = getChargeTarget();
+	mChargeDirection = (mChargeTarget > getPosition().x) ? 1.f : -1.f;
+
+	properties.maxMovementSpeed = BOSS_ROBOT_CHARGE_SPEED;
+	contactDamage = BOSS_ROBOT_CHARGE_CONTACT_DAMAGE;
+
+	// The charge starts in the next tick, no other action should start in this one.
+	mBehaviorState = BehaviorState::Idle;
+}
+
+void BossRobot::endCharge()
+{
+	mCharging = false;
+	mChargeDecisionTimer = BOSS_ROBOT_CHARGE_DECISION_COOLDOWN;
+
+	properties.maxMovementSpeed = DEFAULT_ENEMY_MOVEMENT_SPEED;
+	contactDamage = DEFAULT_PAWN_CONTACT_DAMAGE;
+
+	// The knockback of the hit that interrupted the charge isn't cut off.
+	if (mActionState == ActionState::Moving)
+		velocity.x = 0.f;
+}
+
+float BossRobot::getChargeTarget() const
+{
+	return mPlayer->getPosition().x < getPosition().x ? leftJumpPoint : rightJumpPoint;
 }
 
 bool BossRobot::shouldLowerShield() const
@@ -145,6 +224,10 @@ bool BossRobot::shouldLowerShield() const
 void BossRobot::updateTimers(sf::Time dt)
 {
 	Boss::updateTimers(dt);
+
+	// Charge decision timer. Paused while shooting.
+	if (mActionState != ActionState::Firing && mChargeDecisionTimer > sf::Time::Zero)
+		mChargeDecisionTimer -= (dt < mChargeDecisionTimer) ? dt : mChargeDecisionTimer;
 
 	// The jump reaction timer counts down while the shield is up, and resets otherwise.
 	if (mActionState == ActionState::Shielded)

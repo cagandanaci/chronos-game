@@ -59,6 +59,11 @@ sf::FloatRect SceneNode::getCollisionBounds() const
 	return sf::FloatRect();
 }
 
+sf::FloatRect SceneNode::getLastCollisionBounds() const
+{
+	return getCollisionBounds();
+}
+
 SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGroup) const
 {
 	// DefaultNode

@@ -21,6 +21,11 @@ sf::FloatRect Entity::getCollisionBounds() const
 	 return transform.transformRect(mHitbox);
 }
 
+sf::FloatRect Entity::getLastCollisionBounds() const
+{
+	return mLastCollisionBounds.value_or(getCollisionBounds());
+}
+
 sf::FloatRect Entity::getHitbox() const
 {
 	return mHitbox;
@@ -292,6 +297,10 @@ void Entity::flipFacing()
 void Entity::updateCurrent(sf::Time dt)
 {
 	assert(weight > 0.f && "Weight must be positive.");
+
+	// Needs to be saved before the entity moves.
+	mLastCollisionBounds = getCollisionBounds();
+
 	// Physics handling
 	if (properties.physicsEnabled)
 	{

@@ -50,6 +50,10 @@ public:
 	// Returns this scene node's bounding box in world coordinates.	
 	virtual sf::FloatRect getCollisionBounds() const;
 
+	// Returns the bounding box from before the node moved in this game tick, in world coordinates.
+	// Nodes don't move by default, so it returns the current bounding box.
+	virtual sf::FloatRect getLastCollisionBounds() const;
+
 	// Returns the collision type of the group of this node and the other node's group entered as the argument.
 	// * Collision with DefaultNodes and Animations are NoCollision.
 	// * Collision between Player-Enemy is Overlap.

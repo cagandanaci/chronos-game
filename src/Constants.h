@@ -95,7 +95,7 @@ inline constexpr float DEFAULT_ENTITY_MAX_MOVEMENT_SPEED = 1000.f;
 // Default entity max falling speed.
 inline constexpr float DEFAULT_ENTITY_MAX_TERMINAL_SPEED = 5000.f;
 // Default entity jumping speed. Positive, regardless of the axis.
-inline constexpr float DEFAULT_ENTITY_JUMPING_SPEED = 1125.f;
+inline constexpr float DEFAULT_ENTITY_JUMPING_SPEED = 1250.f;
 // Default friction for grounded entities.
 inline constexpr float DEFAULT_ENTITY_GROUND_DECELERATION = 4800.f;
 // Default friction for airborne entities.
@@ -363,8 +363,8 @@ inline constexpr sf::Time DEFAULT_BOSS_ENTRANCE_DELAY = sf::seconds(1.f);
 inline constexpr float BOSS_ROBOT_MAX_HEALTH = 400.f;
 // Boss robot scale.
 inline constexpr sf::Vector2f BOSS_ROBOT_SCALE{ 4.f, 4.f };
-// Boss robot hitbox. Covers the head, torso and legs, without the forearms.
-inline constexpr sf::FloatRect BOSS_ROBOT_HITBOX{ { 58.f, 30.f }, { 44.f, 66.f } };
+// Boss robot hitbox. Covers the torso and legs, without the head and the forearms.
+inline constexpr sf::FloatRect BOSS_ROBOT_HITBOX{ { 58.f, 40.f }, { 44.f, 56.f } };
 // Boss robot zone origin, at zone center.
 inline constexpr sf::Vector2f BOSS_ROBOT_ZONE_ORIGIN{ 79.f, 36.f };
 // Boss robot death ray damage.
@@ -388,6 +388,15 @@ inline constexpr sf::Time BOSS_ROBOT_SHIELD_REACTION_TIME = BOSS_ROBOT_JUMP_REAC
 inline constexpr float BOSS_ROBOT_JUMPING_SPEED = 1500.f;
 // The distance of the boss robot's jump points from the room's left and right walls.
 inline constexpr float BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE = 100.f;
+// The time between two decisions of the boss robot to charge or not.
+inline constexpr sf::Time BOSS_ROBOT_CHARGE_DECISION_COOLDOWN = sf::seconds(2.f);
+// The chance of the boss robot choosing to charge in a decision, in percent.
+inline constexpr int BOSS_ROBOT_CHARGE_CHANCE = 25;
+// The boss robot doesn't choose to charge if the player's feet are further above or below its own than this.
+inline constexpr float BOSS_ROBOT_CHARGE_MAX_HEIGHT_DIFFERENCE = 50.f;
+// Boss robot charge speed and contact damage.
+inline constexpr float BOSS_ROBOT_CHARGE_SPEED = DEFAULT_ENEMY_MOVEMENT_SPEED * 7.5f;
+inline constexpr float BOSS_ROBOT_CHARGE_CONTACT_DAMAGE = DEFAULT_PAWN_CONTACT_DAMAGE * 5.f;
 
 // The frame of the boss robot's death ray animation where the death ray nodes start playing.
 inline constexpr int BOSS_ROBOT_DEATH_RAY_PLAY_FRAME = 3;

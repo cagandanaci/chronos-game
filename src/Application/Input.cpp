@@ -12,6 +12,107 @@ namespace
 
 	// True while the joystick is used, false while the keyboard and mouse are used.
 	bool joystickActive = false;
+
+	// Buttons that were held during a state change. They don't count as pressed until they are released.
+	std::array<bool, static_cast<size_t>(Input::ID::Null)> ignoredButtons{};
+
+	// Returns true if the button is physically held, even if the input is ignored or the window doesn't have focus.
+	bool getInputDefinition(Input::ID id)
+	{
+		using Input::ID;
+
+		// The keyboard and mouse are used if the joystick gets disconnected.
+		const bool useJoystick = joystickActive && sf::Joystick::isConnected(0);
+		const auto AxisX = sf::Joystick::Axis::X;
+		const auto AxisY = sf::Joystick::Axis::Y;
+		const auto AxisPovX = sf::Joystick::Axis::PovX;
+		const auto AxisPovY = sf::Joystick::Axis::PovY;
+
+		// Xbox and PlayStation controllers have different button indices. Every controller that isn't made by Sony uses the Xbox indices.
+		const bool isDualshock = useJoystick && sf::Joystick::getIdentification(0).vendorId == SONY_VENDOR_ID;
+
+		switch (id)
+		{
+		case ID::MoveLeft:
+			if (useJoystick)
+				return sf::Joystick::getAxisPosition(0, AxisX) <= -JOYSTICK_DEADZONE
+				|| sf::Joystick::getAxisPosition(0, AxisPovX) <= -JOYSTICK_DEADZONE;
+
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A);
+		case ID::MoveRight:
+			if (useJoystick)
+				return sf::Joystick::getAxisPosition(0, AxisX) >= JOYSTICK_DEADZONE
+				|| sf::Joystick::getAxisPosition(0, AxisPovX) >= JOYSTICK_DEADZONE;
+
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D);
+		case ID::MoveUp:
+			if (useJoystick)
+				return sf::Joystick::getAxisPosition(0, AxisY) <= -JOYSTICK_DEADZONE
+				|| sf::Joystick::getAxisPosition(0, AxisPovY) >= JOYSTICK_DEADZONE;
+
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::W);
+		case ID::MoveDown:
+			if (useJoystick)
+				return sf::Joystick::getAxisPosition(0, AxisY) >= JOYSTICK_DEADZONE
+				|| sf::Joystick::getAxisPosition(0, AxisPovY) <= -JOYSTICK_DEADZONE;
+
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::S);
+		case ID::Jump:
+			if (useJoystick)
+				return sf::Joystick::isButtonPressed(0, isDualshock ? 1 : 0);
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Space);
+		case ID::Attack:
+			if (useJoystick)
+				return sf::Joystick::isButtonPressed(0, isDualshock ? 0 : 2);
+			else
+				return sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
+		case ID::Slide:
+			if (useJoystick)
+				return sf::Joystick::isButtonPressed(0, isDualshock ? 2 : 1);
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::LControl)
+				|| sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::RControl);
+		case ID::Heal:
+			if (useJoystick)
+				return sf::Joystick::isButtonPressed(0, 3);
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::C);
+		case ID::SelectNext:
+			if (useJoystick)
+				return sf::Joystick::getAxisPosition(0, AxisPovY) <= -JOYSTICK_DEADZONE;
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Tab);
+		case ID::SelectPrevious:
+			if (useJoystick)
+				return sf::Joystick::getAxisPosition(0, AxisPovY) >= JOYSTICK_DEADZONE;
+			else
+				return false;
+		case ID::Accept:
+			if (useJoystick)
+				return sf::Joystick::isButtonPressed(0, isDualshock ? 1 : 0);
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Enter);
+		case ID::Cancel:
+			if (useJoystick)
+				return sf::Joystick::isButtonPressed(0, isDualshock ? 2 : 1);
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Escape);
+		case ID::Pause:
+			if (useJoystick)
+				return sf::Joystick::isButtonPressed(0, isDualshock ? 9 : 7);
+			else
+				return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Escape);
+		case ID::Null:
+			break;
+		}
+
+		return false;
+	}
 }
 	
 void Input::update(const sf::Window& window)
@@ -20,8 +121,22 @@ void Input::update(const sf::Window& window)
 	
 	for (size_t i = 0; i < pressedButtons.size(); i++)
 	{
-		bool& button = pressedButtons[i];
-		button = isPressed(static_cast<ID>(i));
+		const ID id = static_cast<ID>(i);
+
+		// A button is ignored only until it's released.
+		if (!getInputDefinition(id))
+			ignoredButtons[i] = false;
+
+		pressedButtons[i] = isPressed(id);
+	}
+}
+
+void Input::ignoreHeldButtons()
+{
+	for (size_t i = 0; i < ignoredButtons.size(); i++)
+	{
+		if (getInputDefinition(static_cast<ID>(i)))
+			ignoredButtons[i] = true;
 	}
 }
 
@@ -65,100 +180,7 @@ bool Input::isAnyInputPressed(sf::Event event)
 
 bool Input::isPressed(ID id)
 {
-	if (!inputActive)
-		return false;
-
-	// The keyboard and mouse are used if the joystick gets disconnected.
-	const bool useJoystick = joystickActive && sf::Joystick::isConnected(0);
-	const auto AxisX = sf::Joystick::Axis::X;
-	const auto AxisY = sf::Joystick::Axis::Y;
-	const auto AxisPovX = sf::Joystick::Axis::PovX;
-	const auto AxisPovY = sf::Joystick::Axis::PovY;
-
-	// Xbox and PlayStation controllers have different button indices. Every controller that isn't made by Sony uses the Xbox indices.
-	const bool isDualshock = useJoystick && sf::Joystick::getIdentification(0).vendorId == SONY_VENDOR_ID;
-
-	switch (id)
-	{
-	case ID::MoveLeft:
-		if (useJoystick)
-			return sf::Joystick::getAxisPosition(0, AxisX) <= -JOYSTICK_DEADZONE
-			|| sf::Joystick::getAxisPosition(0, AxisPovX) <= -JOYSTICK_DEADZONE;
-
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::A);
-	case ID::MoveRight:
-		if (useJoystick)
-			return sf::Joystick::getAxisPosition(0, AxisX) >= JOYSTICK_DEADZONE
-			|| sf::Joystick::getAxisPosition(0, AxisPovX) >= JOYSTICK_DEADZONE;
-
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::D);
-	case ID::MoveUp:
-		if (useJoystick)
-			return sf::Joystick::getAxisPosition(0, AxisY) <= -JOYSTICK_DEADZONE
-			|| sf::Joystick::getAxisPosition(0, AxisPovY) >= JOYSTICK_DEADZONE;
-
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::W);
-	case ID::MoveDown:
-		if (useJoystick)
-			return sf::Joystick::getAxisPosition(0, AxisY) >= JOYSTICK_DEADZONE
-			|| sf::Joystick::getAxisPosition(0, AxisPovY) <= -JOYSTICK_DEADZONE;
-
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::S);
-	case ID::Jump:
-		if (useJoystick)
-			return sf::Joystick::isButtonPressed(0, isDualshock ? 1 : 0);
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Space);
-	case ID::Attack:
-		if (useJoystick)
-			return sf::Joystick::isButtonPressed(0, isDualshock ? 0 : 2);
-		else
-			return sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
-	case ID::Slide:
-		if (useJoystick)
-			return sf::Joystick::isButtonPressed(0, isDualshock ? 2 : 1);
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::LControl)
-			|| sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::RControl);
-	case ID::Heal:
-		if (useJoystick)
-			return sf::Joystick::isButtonPressed(0, 3);
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::C);
-	case ID::SelectNext:
-		if (useJoystick)
-			return sf::Joystick::getAxisPosition(0, AxisPovY) <= -JOYSTICK_DEADZONE;
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Tab);
-	case ID::SelectPrevious:
-		if (useJoystick)
-			return sf::Joystick::getAxisPosition(0, AxisPovY) >= JOYSTICK_DEADZONE;
-		else
-			return false;
-	case ID::Accept:
-		if (useJoystick)
-			return sf::Joystick::isButtonPressed(0, isDualshock ? 1 : 0);
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Enter);
-	case ID::Cancel:
-		if (useJoystick)
-			return sf::Joystick::isButtonPressed(0, isDualshock ? 2 : 1);
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Escape);
-	case ID::Pause:
-		if (useJoystick)
-			return sf::Joystick::isButtonPressed(0, isDualshock ? 9 : 7);
-		else
-			return sf::Keyboard::isKeyPressed(sf::Keyboard::Scan::Escape);
-	case ID::Null:
-		break;
-	}
-
-	return false;
+	return inputActive && !ignoredButtons[static_cast<size_t>(id)] && getInputDefinition(id);
 }
 
 bool Input::isJustPressed(ID id)

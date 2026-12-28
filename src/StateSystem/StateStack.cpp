@@ -1,4 +1,5 @@
 #include "StateStack.h"
+#include "Input.h"
 #include "Debug.h"
 
 StateStack::StateStack(State::Context context)
@@ -80,6 +81,9 @@ State::Ptr StateStack::createState(StateID stateID)
 
 void StateStack::applyPendingChanges()
 {
+	if (mPendingList.empty())
+		return;
+
 	mApplyingChanges = true;
 
 	for (const PendingAction change : mPendingList)
@@ -101,4 +105,6 @@ void StateStack::applyPendingChanges()
 
 	mPendingList.clear();
 	mApplyingChanges = false;
+
+	Input::ignoreHeldButtons();
 }

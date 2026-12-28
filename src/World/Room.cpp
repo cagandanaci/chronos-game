@@ -71,9 +71,27 @@ namespace
 		if (!overlap)
 			return std::nullopt;
 
+		const sf::FloatRect lastBounds = node.getLastCollisionBounds();
+		const sf::FloatRect otherLastBounds = other.getLastCollisionBounds();
+
+		// If the nodes were apart in the last tick, the side is known from where they were, no matter how fast they move.
+		if (!lastBounds.findIntersection(otherLastBounds))
+		{
+			// Checked first, so a node that lands on a corner stands on it instead of being pushed off.
+			if (lastBounds.position.y + lastBounds.size.y <= otherLastBounds.position.y)
+				return CollisionInfo(CollisionSide::Bottom, overlap->size.y);
+			if (lastBounds.position.x + lastBounds.size.x <= otherLastBounds.position.x)
+				return CollisionInfo(CollisionSide::Right, overlap->size.x);
+			if (lastBounds.position.x >= otherLastBounds.position.x + otherLastBounds.size.x)
+				return CollisionInfo(CollisionSide::Left, overlap->size.x);
+			if (lastBounds.position.y >= otherLastBounds.position.y + otherLastBounds.size.y)
+				return CollisionInfo(CollisionSide::Top, overlap->size.y);
+		}
+
 		const sf::Vector2f center = bounds.getCenter();
 		const sf::Vector2f otherCenter = otherBounds.getCenter();
 
+		// The nodes already overlapped in the last tick.
 		// The overlap is thinner on the axis that the collision happened on.
 		if (overlap->size.x < overlap->size.y)
 			return CollisionInfo((center.x < otherCenter.x) ? CollisionSide::Right : CollisionSide::Left, overlap->size.x);
@@ -121,10 +139,23 @@ namespace
 			first->onHit(*second, false);
 	}
 
+	// Platforms only block nodes whose feet were above them in the last tick.
+	bool passesThroughPlatform(const SceneNode& node, const SceneNode& platform)
+	{
+		if (platform.collisionGroup != SceneNode::CollisionGroup::Platform || node.getCollisionTypeWith(platform) != SceneNode::CollisionType::Block)
+			return false;
+
+		const sf::FloatRect lastBounds = node.getLastCollisionBounds();
+		return lastBounds.position.y + lastBounds.size.y > platform.getLastCollisionBounds().position.y;
+	}
+
 	// Calls onCollision for both of the colliding nodes, with the side of each node that was hit and the amount it is pushed by.
 	void notifyCollision(SceneNode& a, SceneNode& b)
 	{
 		if (a.getCollisionTypeWith(b) == SceneNode::CollisionType::NoCollision)
+			return;
+
+		if (passesThroughPlatform(a, b) || passesThroughPlatform(b, a))
 			return;
 
 		std::optional info = findCollisionInfo(a, b);
@@ -344,6 +375,7 @@ void Room::buildScene(RoomData& data)
 	mPlayer->invincible = false;
 	mPlayer->drawHitbox = false;
 	mPlayer->drawDamagebox = false;
+	mPlayer->addUpgrade(PermUpgrade::Data());
 	mEntities.push_back(player.get());
 	mSceneLayers[Player]->attachChild(std::move(player));
 
@@ -356,16 +388,16 @@ void Room::buildScene(RoomData& data)
 	// mSceneLayers[Objects]->attachChild(std::move(testEnemy));
 
 	auto testEnemy1 = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
-	testEnemy1->setPosition({ 600.f, 0.f });
+	testEnemy1->setPosition({ 400.f, 0.f });
 	testEnemy1->setScale(ROOM1_SCALE);
-	mEntities.push_back(testEnemy1.get());
-	mSceneLayers[Objects]->attachChild(std::move(testEnemy1));
+	// mEntities.push_back(testEnemy1.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testEnemy1));
 
 	auto testMinotaur = std::make_unique<Minotaur>(mTextureManager.get(TextureID::Minotaur), mPlayer);
 	testMinotaur->setPosition({ 700.f, -32.f });
 	testMinotaur->setScale(ROOM1_SCALE);
-	mEntities.push_back(testMinotaur.get());
-	mSceneLayers[Objects]->attachChild(std::move(testMinotaur));
+	// mEntities.push_back(testMinotaur.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testMinotaur));
 
 	ProjectileData fireball{
 		&mTextureManager.get(TextureID::Fireball),
@@ -381,8 +413,8 @@ void Room::buildScene(RoomData& data)
 	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mPlayer, fireball);
 	testWizard->setPosition({ 500.f, 0.f });
 	testWizard->setScale(ROOM1_SCALE);
-	mEntities.push_back(testWizard.get());
-	mSceneLayers[Objects]->attachChild(std::move(testWizard));
+	// mEntities.push_back(testWizard.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testWizard));
 
 	ProjectileData robotBullet{
 		&mTextureManager.get(TextureID::RobotBullet),
@@ -392,18 +424,24 @@ void Room::buildScene(RoomData& data)
 	};
 
 	auto testRobot = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mPlayer, robotBullet);
-	testRobot->setPosition({ 1220.f, -32.f });
+	testRobot->setPosition({ 620.f, -32.f });
 	testRobot->setScale(ROBOT_SCALE);
 	// mEntities.push_back(testRobot.get());
 	// mSceneLayers[Objects]->attachChild(std::move(testRobot));
+
+	auto testRobot1 = std::make_unique<Robot>(mTextureManager.get(TextureID::Robot), mPlayer, robotBullet);
+	testRobot1->setPosition({ 820.f, -32.f });
+	testRobot1->setScale(ROBOT_SCALE);
+	// mEntities.push_back(testRobot1.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testRobot1));
 
 	// The boss's jump points are BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE inside the left and right room walls.
 	auto testBossRobot = std::make_unique<BossRobot>(mTextureManager.get(TextureID::BossRobot), mTextureManager.get(TextureID::DeathRayStart), mTextureManager.get(TextureID::DeathRay), mPlayer,
 		std::make_pair(mRoomBounds.position.x + BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE, mRoomBounds.position.x + mRoomBounds.size.x - BOSS_ROBOT_JUMP_POINT_WALL_DISTANCE), robotBullet);
 	testBossRobot->setPosition({ 1220.f, -32.f });
 	testBossRobot->setScale(BOSS_ROBOT_SCALE);
-	// mEntities.push_back(testBossRobot.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
+	mEntities.push_back(testBossRobot.get());
+	mSceneLayers[Objects]->attachChild(std::move(testBossRobot));
 
 	// INFO FOR TELEPORTER, THIS ONE IS A TEST VERSION, THIS IS NOT HOW IT SHOULD BE IMPLEMENTED.
 
@@ -428,7 +466,7 @@ void Room::buildScene(RoomData& data)
 	mSceneLayers[Teleportation]->attachChild(std::move(teleporter));
 
 	auto platform = std::make_unique<SpriteNode>(mTextureManager.get(TextureID::BlackTexture), SceneNode::CollisionGroup::Platform);
-	platform->setPosition({ 400.f, -250.f });
+	platform->setPosition({ 400.f, -260.f });
 	platform->setScale({ 30.f, 1.f });
 	mSpriteNodes.push_back(platform.get());
 	mSceneLayers[Platforms]->attachChild(std::move(platform));

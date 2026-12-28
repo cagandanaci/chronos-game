@@ -4,6 +4,7 @@
 #include "SceneNode.h"
 #include "AnimationComponent.h"
 
+#include <optional>
 #include <string>
 
 #include <SFML/Graphics.hpp>
@@ -34,6 +35,10 @@ public:
 
 	// Returns this entity's bounding box in world coordinates.	
 	virtual sf::FloatRect getCollisionBounds() const override;
+
+	// Returns the bounding box from before the entity moved in this game tick, in world coordinates.
+	// Returns the current one if the entity hasn't been updated yet.
+	virtual sf::FloatRect getLastCollisionBounds() const override;
 
 	// Returns entity's hitbox in local coordinates.
 	sf::FloatRect getHitbox() const;
@@ -216,6 +221,8 @@ private:
 	sf::Sprite mSprite;
 	// Hitbox of the entity.
 	sf::FloatRect mHitbox;
+	// The bounding box before the last movement. Empty until the first update.
+	std::optional<sf::FloatRect> mLastCollisionBounds;
 	// Animation component that allows the animations for entities.
 	AnimationComponent mAnimationComp;
 
