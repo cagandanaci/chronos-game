@@ -102,9 +102,22 @@ Entity::PawnType Enemy::getType() const
 	return PawnType::Enemy;
 }
 
-void Enemy::onCollision(SceneNode& other, CollisionSide side)
+void Enemy::onCollision(SceneNode& other, CollisionSide side, float push)
 {
-	Pawn::onCollision(other, side);
+	// Enemies push each other softly instead of blocking, so Pawn::onCollision isn't called for them.
+	if (other.collisionGroup == CollisionGroup::Enemy)
+	{
+		push *= ENEMY_SOFT_PUSH_FACTOR;
+
+		if (side == CollisionSide::Left)
+			move({ push, 0.f });
+		else if (side == CollisionSide::Right)
+			move({ -push, 0.f });
+
+		return;
+	}
+
+	Pawn::onCollision(other, side, push);
 
 	if (mActionState == ActionState::Moving 
 		&& getCollisionTypeWith(other) == CollisionType::Block 

@@ -20,8 +20,10 @@
 // NEW: Implement the system for spawning permanent upgrades (see Upgrade.h) when
 // all enemies die in the last room of the level. The upgrade always spawns 50px to
 // the left of the teleporter. The teleporter in the last room now spawns when the
-// permanent upgrade is collected by the player. See how temporary upgrades are
-// spawned whenever an enemy dies in Room::spawnUpgrades.
+// permanent upgrade is collected by the player, (NEW) unless player's permenant upgrade
+// slots are full, if so then both the teleporter and upgrade spawn together. Whenever 
+// player passes a level that it hasn't passed yet this playthrough, the slot is incremented
+// by one. See how temporary upgrades are spawned whenever an enemy dies in Room::spawnUpgrades.
 
 namespace
 {
@@ -49,9 +51,17 @@ namespace
 		sf::FloatRect mBounds;
 	};
 
+	struct CollisionInfo
+	{
+		CollisionInfo(CollisionSide side, float push) : side(side), push(push) {}
+
+		CollisionSide side;
+		float push;
+	};
+
 	// Returns the side of the node that hit the other node, or std::nullopt if they don't overlap.
-	// e.g: If A hits B with its left side, findHitSide(A, B) returns Left.
-	std::optional<CollisionSide> findHitSide(const SceneNode& node, const SceneNode& other)
+	// e.g: If A hits B with its left side, findCollisionInfo(A, B) returns Left.
+	std::optional<CollisionInfo> findCollisionInfo(const SceneNode& node, const SceneNode& other)
 	{
 		const sf::FloatRect bounds = node.getCollisionBounds();
 		const sf::FloatRect otherBounds = other.getCollisionBounds();
@@ -66,9 +76,9 @@ namespace
 
 		// The overlap is thinner on the axis that the collision happened on.
 		if (overlap->size.x < overlap->size.y)
-			return (center.x < otherCenter.x) ? CollisionSide::Right : CollisionSide::Left;
+			return CollisionInfo((center.x < otherCenter.x) ? CollisionSide::Right : CollisionSide::Left, overlap->size.x);
 
-		return (center.y < otherCenter.y) ? CollisionSide::Bottom : CollisionSide::Top;
+		return CollisionInfo((center.y < otherCenter.y) ? CollisionSide::Bottom : CollisionSide::Top, overlap->size.y);
 	}
 
 	bool damageboxHits(const Pawn& attacker, const sf::FloatRect& target)
@@ -111,29 +121,44 @@ namespace
 			first->onHit(*second, false);
 	}
 
-	// Calls onCollision for both of the colliding nodes, with the side of each node that was hit.
-	//
-	// Resolving a collision in Entity::onCollision moves the node, and it expects the two nodes to still overlap when it is called.
-	// So the node that won't be pushed is notified first, and the second call is only made if the nodes still overlap.
-	// If both nodes will be pushed, "a" is notified first, so pass the static node (platform, wall) as "a".
+	// Calls onCollision for both of the colliding nodes, with the side of each node that was hit and the amount it is pushed by.
 	void notifyCollision(SceneNode& a, SceneNode& b)
 	{
 		if (a.getCollisionTypeWith(b) == SceneNode::CollisionType::NoCollision)
 			return;
 
-		std::optional sideA = findHitSide(a, b);
-		if (!sideA)
+		std::optional info = findCollisionInfo(a, b);
+		if (!info)
 			return;
 
+		CollisionSide sideA = info->side;
 		CollisionSide sideB;
 
-		if (*sideA == CollisionSide::Left || *sideA == CollisionSide::Right)
-			sideB = (*sideA == CollisionSide::Left) ? CollisionSide::Right : CollisionSide::Left;
+		if (sideA == CollisionSide::Left || sideA == CollisionSide::Right)
+			sideB = (sideA == CollisionSide::Left) ? CollisionSide::Right : CollisionSide::Left;
 		else
-			sideB = (*sideA == CollisionSide::Top) ? CollisionSide::Bottom : CollisionSide::Top;
+			sideB = (sideA == CollisionSide::Top) ? CollisionSide::Bottom : CollisionSide::Top;
 
-		a.onCollision(b, *sideA);
-		b.onCollision(a, sideB);
+		auto isStatic = [](const SceneNode& node) {
+			return node.collisionGroup == SceneNode::CollisionGroup::WorldStatic || node.collisionGroup == SceneNode::CollisionGroup::Platform;
+		};
+
+		// Static nodes ignore the push, so the other node is pushed by the full amount.
+		if (isStatic(a) || isStatic(b))
+		{
+			a.onCollision(b, sideA, info->push);
+			b.onCollision(a, sideB, info->push);
+		}
+		// The push is distributed inversely proportional to the weights.
+		else
+		{
+			const float totalWeight = a.weight + b.weight;
+			const float pushA = info->push * (b.weight / totalWeight);
+			const float pushB = info->push * (a.weight / totalWeight);
+
+			a.onCollision(b, sideA, pushA);
+			b.onCollision(a, sideB, pushB);
+		}
 	}
 }
 
@@ -163,6 +188,16 @@ float Room::getPlayerMaxHealth() const
 int Room::getPlayerHealCount() const
 {
 	return mPlayer->healCount;
+}
+
+const std::vector<TempUpgrade::Data>& Room::getPlayerTempUpgrades() const
+{
+	return mPlayer->getTempUpgrades();
+}
+
+const std::vector<PermUpgrade::Data>& Room::getPlayerPermUpgrades() const
+{
+	return mPlayer->getPermUpgrades();
 }
 
 bool Room::isPlayerAlive() const
@@ -317,8 +352,8 @@ void Room::buildScene(RoomData& data)
 	auto testEnemy = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
 	testEnemy->setPosition({ 750.f, 0.f });
 	testEnemy->setScale(ROOM1_SCALE);
-	mEntities.push_back(testEnemy.get());
-	mSceneLayers[Objects]->attachChild(std::move(testEnemy));
+	// mEntities.push_back(testEnemy.get());
+	// mSceneLayers[Objects]->attachChild(std::move(testEnemy));
 
 	auto testEnemy1 = std::make_unique<Knight>(mTextureManager.get(TextureID::Knight), mPlayer);
 	testEnemy1->setPosition({ 600.f, 0.f });
@@ -329,8 +364,8 @@ void Room::buildScene(RoomData& data)
 	auto testMinotaur = std::make_unique<Minotaur>(mTextureManager.get(TextureID::Minotaur), mPlayer);
 	testMinotaur->setPosition({ 700.f, -32.f });
 	testMinotaur->setScale(ROOM1_SCALE);
-	// mEntities.push_back(testMinotaur.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testMinotaur));
+	mEntities.push_back(testMinotaur.get());
+	mSceneLayers[Objects]->attachChild(std::move(testMinotaur));
 
 	ProjectileData fireball{
 		&mTextureManager.get(TextureID::Fireball),
@@ -344,10 +379,10 @@ void Room::buildScene(RoomData& data)
 	};
 
 	auto testWizard = std::make_unique<Wizard>(mTextureManager.get(TextureID::Wizard), mPlayer, fireball);
-	testWizard->setPosition({ 450.f, 0.f });
+	testWizard->setPosition({ 500.f, 0.f });
 	testWizard->setScale(ROOM1_SCALE);
-	// mEntities.push_back(testWizard.get());
-	// mSceneLayers[Objects]->attachChild(std::move(testWizard));
+	mEntities.push_back(testWizard.get());
+	mSceneLayers[Objects]->attachChild(std::move(testWizard));
 
 	ProjectileData robotBullet{
 		&mTextureManager.get(TextureID::RobotBullet),

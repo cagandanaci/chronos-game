@@ -42,9 +42,9 @@ Projectile::Projectile(
 		mHasCollisionAnimation = true;
 }
 
-void Projectile::onCollision(SceneNode& other, CollisionSide side)
+void Projectile::onCollision(SceneNode& other, CollisionSide side, float push)
 {
-	Entity::onCollision(other, side);
+	Entity::onCollision(other, side, push);
 
 	// A projectile that already hit something only plays its collision animation.
 	if (mCollided)

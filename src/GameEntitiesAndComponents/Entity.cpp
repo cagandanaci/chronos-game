@@ -45,36 +45,37 @@ void Entity::setHitbox(sf::FloatRect hitbox)
 	mHitbox = hitbox;
 }
 
-void Entity::onCollision(SceneNode& other, CollisionSide side)
+void Entity::onCollision(SceneNode& other, CollisionSide side, float push)
 {
+	assert(push >= 0 && "Entity can't be pushed by a negative amount, direction is handled inside onCollision.");
 	if (getCollisionTypeWith(other) == CollisionType::Block)
 	{
 		// Collision Resolution
-		std::optional overlap = getCollisionBounds().findIntersection(other.getCollisionBounds());
 		switch (side)
 		{
 		case CollisionSide::Top:
-			move({ 0, overlap->size.y });
+			move({ 0.f, push });
 			if(velocity.y < 0)
 				velocity.y = 0;
-			break;
 
+			break;
 		case CollisionSide::Bottom:
-			move({ 0, -overlap->size.y });
+			move({ 0.f, -push });
 			if(velocity.y > 0)
 				velocity.y = 0;
-			break;
 
+			break;
 		case CollisionSide::Left:
-			move({ overlap->size.x, 0 });
+			move({ push, 0.f });
 			if (velocity.x < 0)
 				velocity.x = 0;
-			break;
 
+			break;
 		case CollisionSide::Right:
-			move({ -overlap->size.x, 0 });
+			move({ -push, 0.f });
 			if (velocity.x > 0)
 				velocity.x = 0;
+	
 			break;
 		}
 	}
@@ -290,6 +291,7 @@ void Entity::flipFacing()
 
 void Entity::updateCurrent(sf::Time dt)
 {
+	assert(weight > 0.f && "Weight must be positive.");
 	// Physics handling
 	if (properties.physicsEnabled)
 	{

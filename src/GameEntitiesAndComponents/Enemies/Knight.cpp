@@ -9,6 +9,7 @@ Knight::Knight(
 	mDamagebox = KNIGHT_DAMAGEBOX;
 	shieldReactionTime = KNIGHT_SHIELD_REACTION_TIME;
 	shieldEnabled = true;
+	weight = KNIGHT_WEIGHT;
 
 	addAnimationClip(AnimID::Walk, AnimationClip(0, 8, sf::seconds(0.1f)), true);
 	addAnimationClip(AnimID::Attack, AnimationClip(1, 6, sf::seconds(0.15f), false));

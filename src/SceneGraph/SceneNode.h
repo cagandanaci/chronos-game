@@ -26,7 +26,7 @@ class SceneNode : public sf::Transformable, public sf::Drawable
 {
 public:
 	using Ptr = std::unique_ptr<SceneNode>;
-	enum class CollisionGroup { Player, Enemy, WorldStatic, PlayerProjectile, EnemyProjectile, Platform, Upgrade, Animation, DetectionZone, KillZone, DefaultNode };
+	enum class CollisionGroup { Player, Enemy, DeadPawn, WorldStatic, PlayerProjectile, EnemyProjectile, Platform, Upgrade, Animation, DetectionZone, KillZone, DefaultNode };
 	enum class CollisionType { NoCollision, Block, Overlap };
 
 	explicit SceneNode(const std::string& name = DEFAULT_STRING.data());
@@ -71,7 +71,7 @@ public:
 	// Function called when scene node collides with another collidable node. 
 	// "side" is the side of this node that was hit.
 	// e.g.: If A hits B with its left side, A.onCollision(...) receives left.
-	virtual void onCollision(SceneNode& other, CollisionSide side);
+	virtual void onCollision(SceneNode& other, CollisionSide side, float push = 0.f);
 
 	void beginPlay();
 
@@ -97,6 +97,10 @@ private:
 public:
 	// Name of the scene node.
 	std::string name;
+
+	// Weight of the node, used for pushing entities. Must be positive.
+	// Platforms and walls can't be pushed, regardless of their weight.
+	float weight = DEFAULT_NODE_WEIGHT;
 
 	// Every node belongs to a collision group, every group has a collision type.
 	CollisionGroup collisionGroup = CollisionGroup::DefaultNode;

@@ -125,9 +125,9 @@ Entity::PawnType Player::getType() const
 	return PawnType::Player;
 }
 
-void Player::onCollision(SceneNode& other, CollisionSide side)
+void Player::onCollision(SceneNode& other, CollisionSide side, float push)
 {
-	Pawn::onCollision(other, side);
+	Pawn::onCollision(other, side, push);
 
 	if (side == CollisionSide::Top && mActionState == ActionState::Jumping)
 	{
@@ -142,7 +142,28 @@ void Player::addUpgrade(TempUpgrade::Data upgrade)
 
 void Player::addUpgrade(PermUpgrade::Data upgrade)
 {
-	mPermUpgrades.push_back(upgrade);
+	if(mPermUpgrades.size() < permenantUpgradeSlots)
+		mPermUpgrades.push_back(upgrade);
+	else
+	{
+		// Currently, this will just remove one upgrade and add the new one.
+		// In the future, it would be better to allow player to remove an upgrade
+		// themselves before picking the new one. Which at that point, the else
+		// case would be removed and any upgrade wouldn't be allowed to be switched
+		// without player wanting to.
+		mPermUpgrades.pop_back();
+		mPermUpgrades.push_back(upgrade);
+	}
+}
+
+const std::vector<TempUpgrade::Data>& Player::getTempUpgrades() const
+{
+	return mTempUpgrades;
+}
+
+const std::vector<PermUpgrade::Data>& Player::getPermUpgrades() const
+{
+	return mPermUpgrades;
 }
 
 void Player::updateTimers(sf::Time dt)

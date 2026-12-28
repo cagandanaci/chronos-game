@@ -1,4 +1,6 @@
 #include "GameState.h"
+#include "GUI_PermUpgradeList.h"
+#include "GUI_TempUpgradeList.h"
 #include "Input.h"
 
 #include <memory>
@@ -14,7 +16,7 @@ GameState::GameState(StateStack& stack, Context context)
 		"Player Health Bar"
 	);
 	healthBar->setPosition({ 20.f, 20.f });
-	healthBar->setScale({ 2.f, 2.f });
+	healthBar->setScale({ 2.5f, 2.5f });
 
 	auto bossHealthBar = std::make_shared<GUI::Bar>(
 		getContext().textureManager->get(TextureID::BossHealthBarFrame),
@@ -35,20 +37,36 @@ GameState::GameState(StateStack& stack, Context context)
 		[this]() { return std::to_string(mWorld.getPlayerHealCount()); },
 		"Player Heal Count"
 	);
-	healCount->setPosition({ 60.f, 40.f });
-	healCount->setCharacterSize(24.f);
+	healCount->setPosition({ 60.f, 42.f });
+	healCount->setCharacterSize(32.f);
 
 	auto syringe = std::make_shared<GUI::Image>(
 		getContext().textureManager->get(TextureID::SyringeSymbol),
 		"Syringe Symbol"
 	);
-	syringe->setPosition({ 25.f, 45.f });
-	syringe->setScale({ 1.5f, 1.5f });
+	syringe->setPosition({ 25.f, 50.f });
+	syringe->setScale({ 1.8f, 1.8f });
+
+	auto permUpgrades = std::make_shared<GUI::PermUpgradeList>(
+		*getContext().textureManager,
+		[this]() { return mWorld.getPlayerPermUpgrades(); },
+		"Permanent Upgrades"
+	);
+	permUpgrades->setPosition({ 90.f, 48.f });
+
+	auto tempUpgrades = std::make_shared<GUI::TempUpgradeList>(
+		getContext().fontManager->get(FontID::PixelOp),
+		[this]() { return mWorld.getPlayerTempUpgrades(); },
+		"Temporary Upgrades"
+	);
+	tempUpgrades->setPosition({ 25.f, 84.f });
 	
 	mGUI_Container.addToChildren(healthBar);
 	mGUI_Container.addToChildren(bossHealthBar);
 	mGUI_Container.addToChildren(healCount);
 	mGUI_Container.addToChildren(syringe);
+	mGUI_Container.addToChildren(permUpgrades);
+	mGUI_Container.addToChildren(tempUpgrades);
 
 	std::string text = "Press A-D to move left or right\nPress Space for jump.\nPress LMB for attack.\nPress C to heal\nPress CTRL to slide";
 	auto debugText = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), text);

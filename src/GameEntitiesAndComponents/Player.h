@@ -39,14 +39,18 @@ public:
 	virtual PawnType getType() const override;
 
 	virtual void updateCurrent(sf::Time dt) override;
-	virtual void onCollision(SceneNode& other, CollisionSide side) override;
+	virtual void onCollision(SceneNode& other, CollisionSide side, float push = 0.f) override;
 
 	// Adds the upgrade asked in its parameter to the upgrade list of the player.
 	void addUpgrade(TempUpgrade::Data upgrade);
 	void addUpgrade(PermUpgrade::Data upgrade);
 
+	const std::vector<TempUpgrade::Data>& getTempUpgrades() const;
+	const std::vector<PermUpgrade::Data>& getPermUpgrades() const;
+
 	bool godMode = false;
 	int healCount = PLAYER_MAX_HEALS;
+	int permenantUpgradeSlots = 1;
 
 protected:
 	virtual void handleActions() override;

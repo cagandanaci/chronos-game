@@ -69,16 +69,22 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	if (collisionGroup == CollisionGroup::Animation || otherGroup == CollisionGroup::Animation)
 		return CollisionType::NoCollision;
 
+	auto isStatic = [](CollisionGroup group) {
+		return group == CollisionGroup::WorldStatic || group == CollisionGroup::Platform;
+	};
+
+	// DeadPawn
+	if (collisionGroup == CollisionGroup::DeadPawn)
+		return isStatic(otherGroup) ? CollisionType::Block : CollisionType::NoCollision;
+	if (otherGroup == CollisionGroup::DeadPawn)
+		return isStatic(collisionGroup) ? CollisionType::Block : CollisionType::NoCollision;
+
 	// Player-Enemy
 	if (collisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::Enemy)
 		return CollisionType::Overlap;
 	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Player)
 		return CollisionType::Overlap;
 	
-	// Enemy-Enemy
-	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Enemy)
-		return CollisionType::NoCollision;
-
 	// Player-Upgrade
 	if (collisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::Upgrade)
 		return CollisionType::Overlap;
@@ -147,7 +153,7 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(const SceneNode& otherN
 	return getCollisionTypeWith(otherNode.collisionGroup);
 }
 
-void SceneNode::onCollision(SceneNode& other, CollisionSide side)
+void SceneNode::onCollision(SceneNode& other, CollisionSide side, float push)
 {
 }
 

@@ -83,6 +83,16 @@ int World::getPlayerHealCount() const
 	return mRoom.getPlayerHealCount();
 }
 
+const std::vector<TempUpgrade::Data>& World::getPlayerTempUpgrades() const
+{
+	return mRoom.getPlayerTempUpgrades();
+}
+
+const std::vector<PermUpgrade::Data>& World::getPlayerPermUpgrades() const
+{
+	return mRoom.getPlayerPermUpgrades();
+}
+
 bool World::isPlayerAlive() const
 {
 	return mRoom.isPlayerAlive();

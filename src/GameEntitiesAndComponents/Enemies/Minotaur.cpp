@@ -8,6 +8,8 @@ Minotaur::Minotaur(
 {
 	mDamage = MINOTAUR_DAMAGE;
 	knockbackVelocity = MINOTAUR_KNOCKBACK_VELOCITY;
+	knockbackResistance = MINOTAUR_KNOCKBACK_RESISTANCE;
+	weight = MINOTAUR_WEIGHT;
 
 	addAnimationClip(AnimID::Idle, AnimationClip(0, 10, sf::seconds(0.1f)), true);
 	addAnimationClip(AnimID::Walk, AnimationClip(1, 12, sf::seconds(0.1f)));

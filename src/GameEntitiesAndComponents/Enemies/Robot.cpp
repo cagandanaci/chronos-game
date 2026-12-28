@@ -15,6 +15,7 @@ Robot::Robot(const sf::Texture& texture,
 	addAnimationClip(AnimID::Dead, AnimationClip(6, 10, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::ShieldRaise, AnimationClip(3, 7, sf::seconds(0.05f), false));
 	addAnimationClip(AnimID::ShieldUp, AnimationClip(8, 3, sf::seconds(0.15f)));
+	weight = ROBOT_WEIGHT;
 
 	fireVariation = 2;
 	patrolRadius = ROBOT_PATROL_RADIUS;

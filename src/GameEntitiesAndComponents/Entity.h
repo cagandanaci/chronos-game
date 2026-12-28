@@ -46,7 +46,9 @@ public:
 	// e.g.: If A hits B with its left side, A.onCollision(...) receives left.
 	// 
 	// For every entity, if this function gets overridden, Entity::onCollision(...) must be called.
-	virtual void onCollision(SceneNode& other, CollisionSide side) override;
+	// If entity collides with an object that is blocks, entity is pushed by push in the normal 
+	// direction of the collision side. Push must be non-negative as direction is handled in function.
+	virtual void onCollision(SceneNode& other, CollisionSide side, float push = 0.f) override;
 
 	// Sets whether the entity is grounded, from its ground probe and the given floors. Called after collision resolution.
 	void updateGrounded(const std::vector<SceneNode*>& floors);

@@ -58,7 +58,7 @@ public:
 
 	virtual PawnType getType() const override;
 
-	virtual void onCollision(SceneNode& other, CollisionSide side) override;
+	virtual void onCollision(SceneNode& other, CollisionSide side, float push = 0.f) override;
 
 	virtual void takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity = sf::Vector2f()) override;
 

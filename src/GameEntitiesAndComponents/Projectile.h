@@ -42,7 +42,7 @@ public:
 
 	virtual ~Projectile() = default;
 
-	virtual void onCollision(SceneNode& other, CollisionSide side) override;
+	virtual void onCollision(SceneNode& other, CollisionSide side, float push = 0.f) override;
 
 	bool isMarkedForRemoval() const;
 

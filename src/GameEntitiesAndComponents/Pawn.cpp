@@ -148,6 +148,9 @@ void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVel
 	if (invincible)
 		return;
 
+	assert(knockbackResistance > 0.f && "Knockback resistance must be positive.");
+	knockbackVelocity /= knockbackResistance;
+
 	// Blocked hit: no damage, shorter hitstun and weaker horizontal knockback. The pawn stays Shielded.
 	if (mActionState == ActionState::Shielded && isInFront(causer))
 	{
@@ -248,9 +251,9 @@ void Pawn::executeAction(ActionID id)
 	found->second();
 }
 
-void Pawn::onCollision(SceneNode& other, CollisionSide side)
+void Pawn::onCollision(SceneNode& other, CollisionSide side, float push)
 {
-	Entity::onCollision(other, side);
+	Entity::onCollision(other, side, push);
 
 	if (getCollisionTypeWith(other) == CollisionType::Block
 		&& (side == CollisionSide::Right || side == CollisionSide::Left))
@@ -271,6 +274,9 @@ void Pawn::onCollision(SceneNode& other, CollisionSide side)
 void Pawn::updateCurrent(sf::Time dt)
 {
 	mExecutedAction = std::nullopt;
+
+	if (mActionState == ActionState::Dead)
+		collisionGroup = CollisionGroup::DeadPawn;
 
 	updateTimers(dt);
 

@@ -209,7 +209,7 @@ public:
 	===========================================*/
 
 	// Handles what pawn will do on collision.
-	virtual void onCollision(SceneNode& other, CollisionSide side) override;
+	virtual void onCollision(SceneNode& other, CollisionSide side, float push = 0.f) override;
 
 	// Updates the entity. Call Pawn::updateCurrent in derived classes if overridden.
 	virtual void updateCurrent(sf::Time dt) override;
@@ -258,6 +258,8 @@ public:
 	sf::Vector2f knockbackVelocity = {};
 	// Used instead of knockbackVelocity when the pawn hits another pawn by touching it. Flipped the same way.
 	sf::Vector2f contactKnockbackVelocity = DEFAULT_PAWN_CONTACT_KNOCKBACK_VELOCITY;
+	// The pawn's resistance to knockback. The knockback it takes is divided by it. Must be positive.
+	float knockbackResistance = 1.f;
 	// Disables entity from taking damage.
 	bool invincible = false;
 	// If true, a pawn whose hit this pawn blocks with its shield takes this pawn's damage and knockback.

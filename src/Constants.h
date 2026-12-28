@@ -67,10 +67,24 @@ inline constexpr sf::Vector2f DEFAULT_HEALTH_BAR_OFFSET = { 3.f, 3.f };
 inline constexpr sf::Vector2f DEFAULT_BAR_TEXT_OFFSET = { 0.f, -4.f };
 inline constexpr unsigned DEFAULT_BAR_TEXT_SIZE = 16;
 
+// The size of the temporary upgrade names, and the distance between two lines.
+inline constexpr unsigned TEMP_UPGRADE_LIST_TEXT_SIZE = 20;
+inline constexpr float TEMP_UPGRADE_LIST_LINE_HEIGHT = 22.f;
+// The height of the permanent upgrade icons, and the space between two icons.
+inline constexpr float PERM_UPGRADE_LIST_ICON_HEIGHT = 32.f;
+inline constexpr float PERM_UPGRADE_LIST_ICON_SPACING = 8.f;
+
 // The color overlay for the sprite when a button is selected.
 inline constexpr sf::Color BUTTON_SPRITE_SELECTION_COLOR = sf::Color(160, 160, 160);
 // The color overlay for the text when a button is selected.
 inline constexpr sf::Color BUTTON_TEXT_SELECTION_COLOR = sf::Color(120, 120, 120);
+
+/* ---------------------
+		Scene Node
+  ---------------------- */
+
+// Default node weight.
+inline constexpr float DEFAULT_NODE_WEIGHT = 50.f;
 
 /* ---------------------
 		 Entity
@@ -202,6 +216,11 @@ inline constexpr sf::FloatRect SHIELD_OF_ATLAS_HITBOX{ { 22.f, 22.f }, { 21.f, 2
 inline constexpr sf::Vector2i LASER_SWORD_FRAME_SIZE{ 104, 112 };
 inline constexpr sf::FloatRect LASER_SWORD_HITBOX{ { 40.f, 46.f }, { 25.f, 56.f } };
 
+// The first idle frames of the permanent upgrades on their sheets, without the empty space around them. Used by the GUI.
+inline constexpr sf::IntRect HEALERS_WILL_ICON_RECT{ { 16, 80 }, { 32, 32 } };
+inline constexpr sf::IntRect SHIELD_OF_ATLAS_ICON_RECT{ { 13, 77 }, { 38, 38 } };
+inline constexpr sf::IntRect LASER_SWORD_ICON_RECT{ { 24, 155 }, { 56, 69 } };
+
 /* ---------------------
 		  Enemy
  ---------------------- */
@@ -210,6 +229,8 @@ inline constexpr sf::FloatRect LASER_SWORD_HITBOX{ { 40.f, 46.f }, { 25.f, 56.f 
 inline constexpr float DEFAULT_ENEMY_MAX_HEALTH = 100.f;
 // Default enemy movement speed
 inline constexpr float DEFAULT_ENEMY_MOVEMENT_SPEED = 200.f;
+// The part of the overlap that enemies push each other by in every tick.
+inline constexpr float ENEMY_SOFT_PUSH_FACTOR = 0.15f;
 // Default enemy hitstun duration
 inline constexpr sf::Time DEFAULT_ENEMY_HITSTUN_DURATION = sf::seconds(0.4f);
 // Default enemy cooldown duration
@@ -256,6 +277,8 @@ inline constexpr float BLOCKED_HIT_KNOCKBACK_MULTIPLIER = 0.15f;
 
 // Knight maximum health.
 inline constexpr float KNIGHT_MAX_HEALTH = 100.f;
+// Knight weight
+inline constexpr float KNIGHT_WEIGHT = 80.f;
 // Knight frame size
 inline constexpr sf::Vector2i KNIGHT_FRAME_SIZE{ 128, 128 };
 // Knight hitbox
@@ -274,11 +297,13 @@ inline constexpr sf::Time KNIGHT_SHIELD_REACTION_TIME = sf::seconds(0.75f);
  ---------------------- */
 
 // Minotaur maximum health.
-inline constexpr float MINOTAUR_MAX_HEALTH = 150.f;
+inline constexpr float MINOTAUR_MAX_HEALTH = 200.f;
+inline constexpr float MINOTAUR_WEIGHT = 200.f;
 // Minotaur damage.
 inline constexpr float MINOTAUR_DAMAGE = 40.f;
 // Minotaur knockback velocity, given for a right-facing minotaur.
 inline constexpr sf::Vector2f MINOTAUR_KNOCKBACK_VELOCITY{ 1000.f, -600.f };
+inline constexpr float MINOTAUR_KNOCKBACK_RESISTANCE = 0.7f;
 // Minotaur frame size
 inline constexpr sf::Vector2i MINOTAUR_FRAME_SIZE{ 128, 128 };
 // Minotaur hitbox
@@ -297,6 +322,7 @@ inline const std::vector<int> MINOTAUR_ATTACK_DAMAGE_FRAMES{ 3 };
 
 // Robot maximum health.
 inline constexpr float ROBOT_MAX_HEALTH = 200.f;
+inline constexpr float ROBOT_WEIGHT = 200.f;
 // Robot frame size
 inline constexpr sf::Vector2i ROBOT_FRAME_SIZE{ 160, 96 };
 // Robot hitbox
@@ -333,9 +359,8 @@ inline constexpr sf::Vector2f ROBOT_BULLET_SCALE{ 4.f, 4.f };
 
 // The time a boss waits after it enters the view, before it starts acting.
 inline constexpr sf::Time DEFAULT_BOSS_ENTRANCE_DELAY = sf::seconds(1.f);
-
 // Boss robot max health.
-inline constexpr float BOSS_ROBOT_MAX_HEALTH = 300.f;
+inline constexpr float BOSS_ROBOT_MAX_HEALTH = 400.f;
 // Boss robot scale.
 inline constexpr sf::Vector2f BOSS_ROBOT_SCALE{ 4.f, 4.f };
 // Boss robot hitbox. Covers the head, torso and legs, without the forearms.

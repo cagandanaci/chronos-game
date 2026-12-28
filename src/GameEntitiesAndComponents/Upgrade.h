@@ -33,6 +33,11 @@ namespace TempUpgrade
 		sf::Time duration = DEFAULT_TEMP_UPGRADE_DURATION;
 		sf::Time timer = sf::Time::Zero;
 	};
+
+	// Returns the name that is shown to the player.
+	std::string getName(Type type);
+	// Returns the color of the orb and the name.
+	sf::Color getColor(Type type);
 }
 
 // Upgrades that the player keeps.
@@ -52,7 +57,13 @@ namespace PermUpgrade
 	{
 		Type type = randomEnum(0, Type::Null);
 	};
+
+	TextureID getTextureID(Type type);
+	// Returns the part of the texture that is shown in the GUI.
+	sf::IntRect getIconRect(Type type);
 }
+
+class Player;
 
 class Upgrade : public Entity
 {
@@ -63,16 +74,18 @@ public:
 		TempUpgrade::Data data,
 		const std::string& name = DEFAULT_STRING.data()
 	);
+	// The type of a permanent upgrade is chosen randomly from the ones that the player doesn't have.
+	// The player must not have all of them.
 	Upgrade(
 		const TextureManager& textureManager,
-		PermUpgrade::Data data,
+		const Player* player,
 		const std::string& name = DEFAULT_STRING.data()
 	);
 	virtual ~Upgrade() = default;
 
 	// Gives the upgrade to the player it collides with.
 	// Temporary ones are marked for removal immediately, permanent ones after their removal animation.
-	virtual void onCollision(SceneNode& other, CollisionSide side) override;
+	virtual void onCollision(SceneNode& other, CollisionSide side, float push = 0.f) override;
 
 	bool isMarkedForRemoval() const;
 
@@ -87,6 +100,12 @@ private:
 		Idle,
 		Removal
 	};
+
+	Upgrade(
+		const TextureManager& textureManager,
+		PermUpgrade::Data data,
+		const std::string& name
+	);
 
 	virtual void updateAnimations() override;
 

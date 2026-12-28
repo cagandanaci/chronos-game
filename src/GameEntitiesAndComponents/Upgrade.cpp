@@ -1,26 +1,12 @@
 #include "Upgrade.h"
 #include "Player.h"
 
+#include <algorithm>
 #include <cassert>
+#include <vector>
 
 namespace
 {
-	TextureID getTextureID(PermUpgrade::Type type)
-	{
-		switch (type)
-		{
-		case PermUpgrade::Type::HealersWill:
-			return TextureID::HealersWill;
-		case PermUpgrade::Type::ShieldOfAtlas:
-			return TextureID::ShieldOfAtlas;
-		case PermUpgrade::Type::LaserSword:
-			return TextureID::LaserSword;
-		default:
-			assert(false && "The upgrade type has no texture.");
-			return TextureID::Empty;
-		}
-	}
-
 	sf::Vector2i getFrameSize(PermUpgrade::Type type)
 	{
 		switch (type)
@@ -50,6 +36,99 @@ namespace
 			return {};
 		}
 	}
+
+	// Returns a random type that the player doesn't have.
+	PermUpgrade::Type getRandomNewType(const Player* player)
+	{
+		assert(player && "Permanent upgrades need the player.");
+
+		const std::vector<PermUpgrade::Data>& held = player->getPermUpgrades();
+		std::vector<PermUpgrade::Type> newTypes;
+
+		for (int i = 0; i < static_cast<int>(PermUpgrade::Type::Null); ++i)
+		{
+			const auto type = static_cast<PermUpgrade::Type>(i);
+			const bool isHeld = std::any_of(held.begin(), held.end(),
+				[type](const PermUpgrade::Data& upgrade) { return upgrade.type == type; });
+
+			if (!isHeld)
+				newTypes.push_back(type);
+		}
+
+		assert(!newTypes.empty() && "The player already has every permanent upgrade.");
+		if (newTypes.empty())
+			return PermUpgrade::Type::Null;
+
+		return newTypes[randomInt(0, static_cast<int>(newTypes.size()) - 1)];
+	}
+}
+
+std::string TempUpgrade::getName(Type type)
+{
+	switch (type)
+	{
+	case Type::IncreaseDamage:
+		return "Enhanced Strength";
+	case Type::IncreaseHeal:
+		return "Enhanced Healing";
+	case Type::IncreaseSpeed:
+		return "Enhanced Speed";
+	case Type::IncreaseResistance:
+		return "Enhanced Resistance";
+	default:
+		assert(false && "The upgrade type has no name.");
+		return "";
+	}
+}
+
+sf::Color TempUpgrade::getColor(Type type)
+{
+	switch (type)
+	{
+	case Type::IncreaseDamage:
+		return sf::Color::Red;
+	case Type::IncreaseHeal:
+		return sf::Color::Green;
+	case Type::IncreaseSpeed:
+		return sf::Color::Yellow;
+	case Type::IncreaseResistance:
+		return sf::Color(90, 170, 255);
+	default:
+		assert(false && "The upgrade type has no color.");
+		return sf::Color::White;
+	}
+}
+
+TextureID PermUpgrade::getTextureID(Type type)
+{
+	switch (type)
+	{
+	case Type::HealersWill:
+		return TextureID::HealersWill;
+	case Type::ShieldOfAtlas:
+		return TextureID::ShieldOfAtlas;
+	case Type::LaserSword:
+		return TextureID::LaserSword;
+	default:
+		assert(false && "The upgrade type has no texture.");
+		return TextureID::Empty;
+	}
+}
+
+sf::IntRect PermUpgrade::getIconRect(Type type)
+{
+	switch (type)
+	{
+	case Type::HealersWill:
+		return HEALERS_WILL_ICON_RECT;
+	case Type::ShieldOfAtlas:
+		return SHIELD_OF_ATLAS_ICON_RECT;
+	case Type::LaserSword:
+		return LASER_SWORD_ICON_RECT;
+	default:
+		assert(false && "The upgrade type has no icon.");
+		return {};
+	}
 }
 
 Upgrade::Upgrade(const TextureManager& textureManager, TempUpgrade::Data data, const std::string& name)
@@ -61,27 +140,16 @@ Upgrade::Upgrade(const TextureManager& textureManager, TempUpgrade::Data data, c
 
 	addAnimationClip(AnimID::Idle, AnimationClip(0, 1, sf::seconds(1.f)), true);
 
-	switch (tempData.type)
-	{
-	case TempUpgrade::Type::IncreaseDamage:
-		setColor(sf::Color::Red);
-		break;
-	case TempUpgrade::Type::IncreaseHeal:
-		setColor(sf::Color::Green);
-		break;
-	case TempUpgrade::Type::IncreaseSpeed:
-		setColor(sf::Color::Yellow);
-		break;
-	case TempUpgrade::Type::IncreaseResistance:
-		setColor(sf::Color::Blue);
-		break;
-	case TempUpgrade::Type::Null:
-		break;
-	}
+	setColor(TempUpgrade::getColor(tempData.type));
+}
+
+Upgrade::Upgrade(const TextureManager& textureManager, const Player* player, const std::string& name)
+	: Upgrade(textureManager, PermUpgrade::Data{ getRandomNewType(player) }, name)
+{
 }
 
 Upgrade::Upgrade(const TextureManager& textureManager, PermUpgrade::Data data, const std::string& name)
-	: Entity(textureManager.get(getTextureID(data.type)), getFrameSize(data.type), ::getHitbox(data.type), name)
+	: Entity(textureManager.get(PermUpgrade::getTextureID(data.type)), getFrameSize(data.type), ::getHitbox(data.type), name)
 	, tempData{ TempUpgrade::Type::Null }
 	, permData(data)
 {
@@ -109,9 +177,9 @@ Upgrade::Upgrade(const TextureManager& textureManager, PermUpgrade::Data data, c
 	}
 }
 
-void Upgrade::onCollision(SceneNode& other, CollisionSide side)
+void Upgrade::onCollision(SceneNode& other, CollisionSide side, float push)
 {
-	Entity::onCollision(other, side);
+	Entity::onCollision(other, side, push);
 
 	if (mCollected)
 		return;

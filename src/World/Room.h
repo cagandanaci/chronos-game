@@ -71,6 +71,9 @@ public:
 	float getPlayerMaxHealth() const;
 	// Returns the heal count of the player.
 	int getPlayerHealCount() const;
+	// Return the upgrades that the player holds.
+	const std::vector<TempUpgrade::Data>& getPlayerTempUpgrades() const;
+	const std::vector<PermUpgrade::Data>& getPlayerPermUpgrades() const;
 	// Returns true while the player's health is above zero. Also true if there is no player.
 	bool isPlayerAlive() const;
 	// Returns true once the player is dead and its death animation has finished.
