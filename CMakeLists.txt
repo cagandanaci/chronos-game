@@ -110,7 +110,7 @@ target_precompile_headers(main PRIVATE
 
 # Copy SFML's DLLs next to the executable after the build.
 add_custom_command(TARGET main POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_RUNTIME_DLLS:main> $<TARGET_FILE_DIR:main>
+    COMMAND ${CMAKE_COMMAND} -E copy -t
+            $<TARGET_FILE_DIR:main> $<TARGET_RUNTIME_DLLS:main>
     COMMAND_EXPAND_LISTS)
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT main)
