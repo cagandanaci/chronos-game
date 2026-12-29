@@ -121,11 +121,6 @@ bool GameState::update(sf::Time dt)
 	mWorld.update(dt);
 	checkForBoss();
 
-	if (mWorld.isRoomCleared() && !mWorld.levelComplete())
-		mRoomClearedLabel->setOpaque();
-	else
-		mRoomClearedLabel->setTransparent();
-
 	// Needs to run after checkForBoss, which shows the bar even if the boss is dead.
 	if (mWorld.hasBoss() && !mWorld.isBossAlive())
 	{
