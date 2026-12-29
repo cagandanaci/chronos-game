@@ -61,12 +61,23 @@ GameState::GameState(StateStack& stack, Context context)
 	);
 	tempUpgrades->setPosition({ 25.f, 84.f });
 
+	auto roomClearedLabel = std::make_shared<GUI::Label>(
+		getContext().fontManager->get(FontID::PixelOp),
+		"Room cleared! Teleporter is to the right"
+	);
+	roomClearedLabel->setCharacterSize(24);
+	roomClearedLabel->centerOrigin();
+	roomClearedLabel->setPosition({ getContext().window->getDefaultView().getCenter().x, 64.f });
+	roomClearedLabel->setTransparent();
+	mRoomClearedLabel = roomClearedLabel.get();
+
 	mGUI_Container.addToChildren(healthBar);
 	mGUI_Container.addToChildren(bossHealthBar);
 	mGUI_Container.addToChildren(healCount);
 	mGUI_Container.addToChildren(syringe);
 	mGUI_Container.addToChildren(permUpgrades);
 	mGUI_Container.addToChildren(tempUpgrades);
+	mGUI_Container.addToChildren(roomClearedLabel);
 
 	std::string text = "Press A-D to move left or right\nPress Space for jump.\nPress LMB for attack.\nPress C to heal\nPress CTRL to slide";
 	auto debugText = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), text);
@@ -109,6 +120,11 @@ bool GameState::update(sf::Time dt)
 
 	mWorld.update(dt);
 	checkForBoss();
+
+	if (mWorld.isRoomCleared() && !mWorld.levelComplete())
+		mRoomClearedLabel->setOpaque();
+	else
+		mRoomClearedLabel->setTransparent();
 
 	// Needs to run after checkForBoss, which shows the bar even if the boss is dead.
 	if (mWorld.hasBoss() && !mWorld.isBossAlive())

@@ -104,6 +104,10 @@ void Application::run()
 	sf::Clock clock;
 	auto timeSinceLastUpdate = sf::Time::Zero;
 
+	// Applies the stack actions requested before the game loop. The first tick may have 
+	// no events and no update, so mStateStack would still be empty and the application 
+	// would close.
+	update(TIME_PER_FRAME);
 	do
 	{
 		processEvents();

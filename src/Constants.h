@@ -182,9 +182,9 @@ inline constexpr sf::Time PLAYER_ATTACK_COMBO_WINDOW = sf::seconds(0.25f);
 // Player slide duration.
 inline constexpr sf::Time PLAYER_SLIDE_DURATION = sf::seconds(0.4f);
 // Player attack damages.
-inline constexpr float PLAYER_ATTACK_1_DAMAGE = 10.f;
-inline constexpr float PLAYER_ATTACK_2_DAMAGE = 15.f;
-inline constexpr float PLAYER_ATTACK_3_DAMAGE = 25.f;
+inline constexpr float PLAYER_ATTACK_1_DAMAGE = 20.f;
+inline constexpr float PLAYER_ATTACK_2_DAMAGE = 25.f;
+inline constexpr float PLAYER_ATTACK_3_DAMAGE = 35.f;
 // Player movement speed in god mode.
 inline constexpr float PLAYER_GOD_MODE_SPEED = 900.f;
 // Player damage multiplier in god mode.

@@ -27,6 +27,8 @@ public:
 	void update(sf::Time dt);
 	void render();
 	bool levelComplete() const { return mLevelComplete; }
+	// Returns true once every enemy in the current room is dead.
+	bool isRoomCleared() const;
 
 	// Returns the players health. Returns 0 if player is dead.
 	// Returns PLAYER_MAX_HEALTH if mPlayer is nullptr.
