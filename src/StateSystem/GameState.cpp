@@ -77,7 +77,6 @@ GameState::GameState(StateStack& stack, Context context)
 	mGUI_Container.addToChildren(syringe);
 	mGUI_Container.addToChildren(permUpgrades);
 	mGUI_Container.addToChildren(tempUpgrades);
-	mGUI_Container.addToChildren(roomClearedLabel);
 
 	std::string text = "Press A-D to move left or right\nPress Space for jump.\nPress LMB for attack.\nPress C to heal\nPress CTRL to slide";
 	auto debugText = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), text);
@@ -120,11 +119,6 @@ bool GameState::update(sf::Time dt)
 
 	mWorld.update(dt);
 	checkForBoss();
-
-	if (mWorld.isRoomCleared() && !mWorld.levelComplete())
-		mRoomClearedLabel->setOpaque();
-	else
-		mRoomClearedLabel->setTransparent();
 
 	// Needs to run after checkForBoss, which shows the bar even if the boss is dead.
 	if (mWorld.hasBoss() && !mWorld.isBossAlive())
