@@ -46,8 +46,8 @@ namespace
 		// Keep the platform draw order from room1and2-notes.txt.
 		const sf::Vector2f platforms[] = {
 			{ 2208.f, -320.f },{ 2016.f, -320.f },{ 1824.f, -320.f },{ 1632.f, -320.f },
-			{ 736.f, -224.f },{ 2560.f, -416.f },{ 2848.f, -512.f },{ 3104.f, -608.f },
-			{ 4544.f, -608.f },{ 4352.f, -608.f },{ 4160.f, -608.f },{ 3968.f, -608.f },
+			{ 736.f, -224.f },{ 2560.f, -416.f },{ 2848.f, -512.f },{ 3104.f, -672.f },
+			{ 4544.f, -672.f },{ 4352.f, -672.f },{ 4160.f, -672.f },{ 3968.f, -672.f },
 			{ 352.f, -128.f },{ 1184.f, -320.f },{ 3776.f, -480.f },{ 3648.f, -480.f },
 			{ 3456.f, -480.f },{ 3328.f, -480.f }
 		};
@@ -75,7 +75,7 @@ namespace
 		addEnemy(data, textures, EnemyType::Knight, { 1392.f, 0.f });
 		addEnemy(data, textures, EnemyType::Wizard, { 2352.f, -320.f });
 		addEnemy(data, textures, EnemyType::Knight, { 2864.f, 0.f });
-		addEnemy(data, textures, EnemyType::Minotaur, { 4688.f, -608.f });
+		addEnemy(data, textures, EnemyType::Minotaur, { 4688.f, -672.f });
 		addEnemy(data, textures, EnemyType::Minotaur, { 4336.f, 0.f });
 		addEnemy(data, textures, EnemyType::Wizard, { 4752.f, 0.f });
 		return data;
@@ -153,6 +153,11 @@ void World::updateView()
 {
 	sf::Vector2f viewCenter = mRoom->getPlayerCenter() + sf::Vector2f(0.f, -300.f);
 	mWorldView.setCenter(viewCenter);
+}
+
+bool World::isRoomCleared() const
+{
+	return mRoom->isCleared();
 }
 
 float World::getPlayerHealth() const

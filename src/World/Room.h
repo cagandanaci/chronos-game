@@ -99,6 +99,9 @@ public:
 	// World calls this every tick with the area that the camera sees.
 	void checkBossEnteredView(const sf::FloatRect& viewBounds);
 
+	// Returns true once every enemy in the room is dead.
+	bool isCleared() const;
+
 	// World will call this function to set camera to the player's position.
 	sf::Vector2f getPlayerCenter() const;
 

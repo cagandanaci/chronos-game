@@ -24,6 +24,8 @@ private:
 
 	// Pointer to the boss bar, so that it can be set invisible after boss dies.
 	GUI::Bar* mBossBar = nullptr;
+	// Pointer to the text that is only shown while the current room is finished.
+	GUI::Label* mRoomFinishedLabel = nullptr;
 
 	// Counts the time since the player died. The "You Died" screen is pushed once it reaches YOU_DIED_SCREEN_DELAY.
 	sf::Time mDeathTimer = sf::Time::Zero;

@@ -622,6 +622,18 @@ void Room::spawnEnemy(const EnemyData& data, const std::string& name)
 	mSceneLayers[Objects]->attachChild(std::move(enemy));
 }
 
+bool Room::isCleared() const
+{
+	for (const auto* entity : mEntities)
+	{
+		const auto* enemy = dynamic_cast<const Enemy*>(entity);
+		if (enemy && enemy->isAlive())
+			return false;
+	}
+
+	return true;
+}
+
 void Room::updateExit()
 {
 	if (!mPlayer->isAlive())
@@ -629,12 +641,8 @@ void Room::updateExit()
 
 	if (!mTeleporter)
 	{
-		for (auto* entity : mEntities)
-		{
-			const auto* enemy = dynamic_cast<const Enemy*>(entity);
-			if (enemy && enemy->isAlive())
-				return;
-		}
+		if (!isCleared())
+			return;
 
 		const auto held = mPlayer->getPermUpgrades().size();
 		if (mLastInLevel && held < static_cast<std::size_t>(PermUpgrade::Type::Null))

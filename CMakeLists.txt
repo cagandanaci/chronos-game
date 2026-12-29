@@ -5,7 +5,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(SFML_DIR "C:/SFML/lib/cmake/SFML" CACHE PATH "Path to installed SFML" FORCE)
 
-find_package(SFML 3 COMPONENTS Graphics Audio System)
+find_package(SFML 3 COMPONENTS Graphics System Audio Main)
 
 if(NOT SFML_FOUND)
     message(STATUS "SFML not found locally, fetching 3.1.0")
@@ -65,8 +65,14 @@ set(SOURCES
 
     src/World/Room.cpp
     src/World/World.cpp
- )
+)
 add_executable(main ${SOURCES} "src/GameEntitiesAndComponents/Player.cpp")
+
+# This sets the name of the .exe file and hides the console.
+set_target_properties(main PROPERTIES 
+    OUTPUT_NAME "prototype"
+    WIN32_EXECUTABLE $<CONFIG:Release>
+)
 
 # This lets plain includes such as "SceneNode.h" work from any folder.
 target_include_directories(main PRIVATE
@@ -82,14 +88,20 @@ target_include_directories(main PRIVATE
 )
 
 # Copy the assets folder next to the executable on every build.
-add_custom_target(copy_assets ALL
-    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
-        ${CMAKE_SOURCE_DIR}/assets
-        $<TARGET_FILE_DIR:main>/assets
-)
-add_dependencies(main copy_assets)
+if(EXISTS ${CMAKE_SOURCE_DIR}/assets)
+    add_custom_target(copy_assets ALL
+        COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            ${CMAKE_SOURCE_DIR}/assets
+            $<TARGET_FILE_DIR:main>/assets
+    )   
+    add_dependencies(main copy_assets)
+endif()
 target_compile_features(main PRIVATE cxx_std_17)
 target_link_libraries(main PRIVATE SFML::Graphics SFML::System SFML::Audio)
+
+if(WIN32)
+    target_link_libraries(main PRIVATE SFML::Main)
+endif()
 
 # Precompiled header.
 target_precompile_headers(main PRIVATE
