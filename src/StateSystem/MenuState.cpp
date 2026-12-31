@@ -1,6 +1,7 @@
 #include "MenuState.h"
 #include "GUI_Button.h"
 #include "GUI_Label.h"
+#include "MusicPlayer.h"
 
 #include <memory>
 
@@ -28,10 +29,12 @@ MenuState::MenuState(StateStack& stack, Context context)
 
 	auto titleLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "CHRONOS", GUI::LabelPreset::Title);
 	titleLabel->setCharacterSize(64);
-	titleLabel->setFillColor(sf::Color::White);
+	titleLabel->setFillColor(sf::Color::Cyan);
 	titleLabel->centerOrigin();
 	titleLabel->setPosition(sf::Vector2f(getContext().window->getDefaultView().getSize().x / 6.f, getContext().window->getDefaultView().getSize().y / 6.f));
 	mGUIContainer.addToChildren(titleLabel);
+
+	MusicPlayer::play(MusicID::Menu, MUSIC_VOLUME);
 }
 
 bool MenuState::processEvents(const sf::Event& event)

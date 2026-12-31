@@ -50,10 +50,6 @@ public:
 	const std::vector<TempUpgrade::Data>& getTempUpgrades() const;
 	const std::vector<PermUpgrade::Data>& getPermUpgrades() const;
 
-	bool godMode = false;
-	int healCount = PLAYER_MAX_HEALS;
-	int permenantUpgradeSlots = 1;
-
 protected:
 	virtual void handleActions() override;
 	virtual void updateTimers(sf::Time dt) override;
@@ -80,6 +76,19 @@ private:
 
 	virtual void updateAnimations() override;
 
+public:
+/*==================================================================
+*							MEMBER DATA
+*=================================================================*/
+
+	// For debugging.
+	bool godMode = false;
+	// The number of heals the player has.
+	int healCount = PLAYER_MAX_HEALS;
+	// The number of permanent upgrades player can get.
+	int permanentUpgradeSlots = 1;
+
+private:
 	// Attack combo tracking (1 -> 2 -> 3 -> 1)
 	int mAttackStep = 0; // 0: ready for Attack1, 1: Attack1, 2: Attack2, 3: Attack3
 	sf::Time mComboWindowTimer = sf::Time::Zero;
@@ -92,8 +101,9 @@ private:
 	// Heal color feedback
 	sf::Time mHealColorTimer = sf::Time::Zero;
 
-	// Lists of the upgrades player holds.
+	// Lists of the temporary upgrades player holds.
 	std::vector<TempUpgrade::Data> mTempUpgrades;
+	// Lists of the permanent upgrades player holds.
 	std::vector<PermUpgrade::Data> mPermUpgrades;
 
 	// The stats without any upgrades.

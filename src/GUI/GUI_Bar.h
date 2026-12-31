@@ -4,11 +4,9 @@
 #include "ResourceManager.h"
 #include "Constants.h"
 
-#include <cassert>
 #include <functional>
 #include <optional>
 #include <string>
-#include <type_traits>
 
 #include <SFML/Graphics.hpp>
 
@@ -23,18 +21,18 @@ namespace GUI
 	class Bar : public Component
 	{
 	public:
-		template <typename BoundType>
-		Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const std::function<float()> boundVariableGetter, const BoundType maxBoundVariable, const std::string& name = DEFAULT_STRING.data());
+		// ratioGetter returns how full the bar is, from 0 to 1. It's called every tick.
+		Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const std::function<float()>& ratioGetter, const std::string& name = DEFAULT_STRING.data());
 
-		template <typename BoundType>
-		Bar(const TextureManager& textureManager, const std::function<float()> boundVariableGetter, const BoundType maxBoundVariable, const std::string& name = DEFAULT_STRING.data());
+		// Uses the health bar textures.
+		Bar(const TextureManager& textureManager, const std::function<float()>& ratioGetter, const std::string& name = DEFAULT_STRING.data());
 
 		virtual ~Bar() = default;
 
 		virtual bool isSelectable() const override;
 		virtual std::optional<sf::FloatRect> getCollisionBounds() const override;
 
-		float getBoundVariable() const;
+		float getRatio() const;
 
 		sf::Vector2f getInsideOffset() const;
 
@@ -67,28 +65,7 @@ namespace GUI
 		std::optional<sf::Text> mText;
 		sf::Vector2f mTextOffset = DEFAULT_BAR_TEXT_OFFSET;
 
-		std::function<float()> mGetBoundVariable;
-		const float mMaxBoundVariable;
+		std::function<float()> mGetRatio;
 		float mRatio = 1;
 	};
-
-	template<typename BoundType>
-	Bar::Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const std::function<float()> boundVariableGetter, const BoundType maxBoundVariable, const std::string& name)
-		: Component(name),
-		mFrameSprite(frameTexture), mInsideSprite(insideTexture),
-		mGetBoundVariable(boundVariableGetter),
-		mMaxBoundVariable(static_cast<float>(maxBoundVariable))
-	{
-		static_assert(std::is_arithmetic_v<BoundType>, "Bar needs a numeric variable");
-		assert(maxBoundVariable != 0 && "Max value of the bound variable cannot be 0");
-
-		mInsideSprite.setPosition(mFrameSprite.getPosition() + mInsideOffset);
-	}
-
-	template<typename BoundType>
-	Bar::Bar(const TextureManager& textureManager, const std::function<float()> boundVariableGetter, const BoundType maxBoundVariable, const std::string& name)
-		: Bar(textureManager.get(TextureID::HealthBarFrame),
-			textureManager.get(TextureID::HealthBarInside),
-			boundVariableGetter, maxBoundVariable, name)
-	{}
 }

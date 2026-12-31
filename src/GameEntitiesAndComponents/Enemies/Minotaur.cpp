@@ -15,6 +15,9 @@ Minotaur::Minotaur(
 	addAnimationClip(AnimID::Attack, AnimationClip(2, 7, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::Hurt, AnimationClip(3, 3, hitstun / 3.f, false));
 	addAnimationClip(AnimID::Dead, AnimationClip(4, 5, sf::seconds(0.1f), false));
+
+	attackSounds = { SoundID::HeavySwordAttack };
+	hitSounds = { SoundID::SwordHit1, SoundID::SwordHit2, SoundID::SwordHit3 };
 }
 
 void Minotaur::onAttackStart()

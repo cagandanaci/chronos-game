@@ -64,7 +64,7 @@ public:
 	bool readyToLeave() const;
 	bool isLastInLevel() const { return mLastInLevel; }
 	std::unique_ptr<::Player> releasePlayer();
-	void grantUpgradeSlot() { ++mPlayer->permenantUpgradeSlots; }
+	void grantUpgradeSlot() { ++mPlayer->permanentUpgradeSlots; }
 
 	// Deleted copy constructors.
 	Room(const Room&) = delete;

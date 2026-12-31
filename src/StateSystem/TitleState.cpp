@@ -1,5 +1,6 @@
 #include "TitleState.h"
 #include "Input.h"
+#include "MusicPlayer.h"
 
 #include <memory>
 
@@ -10,7 +11,6 @@ TitleState::TitleState(StateStack& stack, Context context)
 	const sf::Vector2f windowSize(getContext().window->getDefaultView().getSize());
 
 	auto titleLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "Title", GUI::LabelPreset::Title);
-	titleLabel->setFillColor(sf::Color::White);
 	titleLabel->setText("CHRONOS");
 	titleLabel->centerOrigin();
 	titleLabel->setPosition({ windowSize.x / 2.f, windowSize.y / 4.f });
@@ -24,6 +24,8 @@ TitleState::TitleState(StateStack& stack, Context context)
 
 	mGUIContainer.addToChildren(titleLabel);
 	mGUIContainer.addToChildren(promptLabel);
+
+	MusicPlayer::play(MusicID::Menu, MUSIC_VOLUME);
 }
 
 bool TitleState::processEvents(const sf::Event& event)

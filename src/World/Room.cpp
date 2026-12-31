@@ -120,10 +120,14 @@ namespace
 		if (firstHit || secondHit || !firstBounds.findIntersection(secondBounds))
 			return;
 
+		auto isEnemy = [](const Pawn& pawn) {
+			return pawn.collisionGroup == Group::Enemy || pawn.collisionGroup == Group::Boss;
+		};
+
 		// Only enemies deal contact damage. Inactive attack frames allow contact.
-		if (second->collisionGroup == Group::Enemy)
+		if (isEnemy(*second))
 			second->onHit(*first, false);
-		else if (first->collisionGroup == Group::Enemy)
+		else if (isEnemy(*first))
 			first->onHit(*second, false);
 	}
 
@@ -281,39 +285,6 @@ sf::Vector2f Room::getPlayerSpawn() const
 	return mPlayerSpawn;
 }
 
-void Room::processEvents(const sf::Event& event)
-{
-}
-
-void Room::update(sf::Time dt)
-{
-	// Begin Play for the nodes that haven't begun play before.
-	mSceneGraph.beginPlay();
-
-	if (mTeleporting)
-	{
-		// Keep the player in the portal while the two animations run.
-		mPlayer->update(dt);
-		mTeleporter->update(dt);
-		return;
-	}
-
-	mSceneGraph.update(dt);
-
-	collectProjectiles();
-	checkCollisions();
-	spawnUpgrades();
-	checkProjectiles();
-	removeDeadEnemies();
-	removeCollectedUpgrades();
-	updateExit();
-}
-
-void Room::draw()
-{
-	mWindow.draw(mSceneGraph);
-}
-
 void Room::buildScene(RoomData& data, std::unique_ptr<::Player> player)
 {
 	// Room bounds and spawn point
@@ -397,6 +368,7 @@ void Room::buildScene(RoomData& data, std::unique_ptr<::Player> player)
 		player->drawDamagebox = false;
 	}
 	player->setPosition(mPlayerSpawn);
+	player->setHealth(player->maxHealth);
 	player->healCount = PLAYER_MAX_HEALS;
 	player->clearTempUpgrades();
 	player->velocity = {};
@@ -433,6 +405,52 @@ void Room::buildScene(RoomData& data, std::unique_ptr<::Player> player)
 			mFloors.push_back(spriteNode);
 	mPlayer->updateGrounded(mFloors);
 }
+
+void Room::processEvents(const sf::Event& event)
+{
+}
+
+void Room::update(sf::Time dt)
+{
+	// Begin Play for the nodes that haven't begun play before.
+	mSceneGraph.beginPlay();
+
+	if (mTeleporting)
+	{
+		// Keep the player in the portal while the two animations run.
+		mPlayer->update(dt);
+		mTeleporter->update(dt);
+
+		// The permanent upgrades keep animating. Collisions aren't checked while teleporting, so they would fall through the floor with physics.
+		for (Entity* entity : mEntities)
+		{
+			auto* upgrade = dynamic_cast<Upgrade*>(entity);
+			if (!upgrade || upgrade->permData.type == PermUpgrade::Type::Null)
+				continue;
+
+			upgrade->properties.physicsEnabled = false;
+			upgrade->update(dt);
+		}
+		removeCollectedUpgrades();
+		return;
+	}
+
+	mSceneGraph.update(dt);
+
+	collectProjectiles();
+	checkCollisions();
+	spawnUpgrades();
+	checkProjectiles();
+	removeDeadEnemies();
+	removeCollectedUpgrades();
+	updateExit();
+}
+
+void Room::draw()
+{
+	mWindow.draw(mSceneGraph);
+}
+
 
 void Room::checkCollisions()
 {
@@ -655,7 +673,7 @@ void Room::updateExit()
 				mEntities.push_back(reward.get());
 				mSceneLayers[Upgrades]->attachChild(std::move(reward));
 				mRewardSpawned = true;
-				if (held < static_cast<std::size_t>(mPlayer->permenantUpgradeSlots))
+				if (held < static_cast<std::size_t>(mPlayer->permanentUpgradeSlots))
 					return;
 			}
 			else

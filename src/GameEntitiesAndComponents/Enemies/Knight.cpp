@@ -12,11 +12,15 @@ Knight::Knight(
 	weight = KNIGHT_WEIGHT;
 
 	addAnimationClip(AnimID::Walk, AnimationClip(0, 8, sf::seconds(0.1f)), true);
-	addAnimationClip(AnimID::Attack, AnimationClip(1, 6, sf::seconds(0.15f), false));
+	addAnimationClip(AnimID::Attack, AnimationClip(1, 6, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::Hurt, AnimationClip(2, 2, hitstun / 2.f, false));
 	addAnimationClip(AnimID::Dead, AnimationClip(3, 6, sf::seconds(0.1f), false));
 	addAnimationClip(AnimID::Idle, AnimationClip(4, 4, sf::seconds(0.15f)));
 	addAnimationClip(AnimID::ShieldUp, AnimationClip(5, 5, sf::seconds(0.1f)));
+
+	attackSounds = { SoundID::SwordAttack2 };
+	hitSounds = { SoundID::SwordHit2 };
+	blockedSounds = { SoundID::MetalBlock1, SoundID::MetalBlock2, SoundID::MetalBlock3 };
 }
 
 void Knight::onAttackStart()

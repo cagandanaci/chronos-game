@@ -71,6 +71,7 @@ void Pawn::resetAttackCooldown()
 void Pawn::onAttackStart()
 {
 	mCurrentAttackVariant = chooseAttackVariant();
+	mPlayedSoundThisAttack = false;
 }
 
 int Pawn::chooseAttackVariant() const
@@ -142,7 +143,7 @@ bool Pawn::isInFront(const SceneNode& causer) const
 	return (causer.getWorldPosition().x - getWorldPosition().x) * getFacingDirection() >= 0.f;
 }
 
-void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity)
+void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity, const std::vector<SoundID>& attackerHitSounds)
 {
 	assert(damage >= 0 && "Damage can't be negative");
 
@@ -161,6 +162,7 @@ void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVel
 	// This check is ignored if the causer is in god mode.
 	if (mActionState == ActionState::Shielded && isInFront(causer))
 	{
+		SoundPlayer::playRandom(blockedSounds, getID());
 
 		if (knockbackVelocity != sf::Vector2f())
 			velocity = knockbackVelocity * BLOCKED_HIT_KNOCKBACK_MULTIPLIER;
@@ -176,6 +178,10 @@ void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVel
 
 		return;
 	}
+
+	// The hit interrupts whatever the pawn was doing, so its sounds are stopped too.
+	SoundPlayer::stop(getID());
+	SoundPlayer::playRandom(attackerHitSounds, causer.getID());
 
 	if (knockbackVelocity != sf::Vector2f())
 		velocity = knockbackVelocity;
@@ -236,7 +242,13 @@ bool Pawn::onHit(Pawn& other, bool isDamageboxHit)
 	const sf::Vector2f knockback = isDamageboxHit ? knockbackVelocity : contactKnockbackVelocity;
 
 	// The knockback is set for a right-facing pawn, so its x is flipped when facing left.
-	other.takeDamage(damage * damageMultiplier, *this, { knockback.x * getFacingDirection(), knockback.y });
+	// Touching a pawn isn't an attack, so it doesn't use the hit sounds.
+	other.takeDamage(
+		damage * damageMultiplier,
+		*this,
+		{ knockback.x * getFacingDirection(), knockback.y },
+		isDamageboxHit ? hitSounds : std::vector<SoundID>()
+	);
 	return true;
 }
 
@@ -306,8 +318,21 @@ void Pawn::updateCurrent(sf::Time dt)
 	// updateAnimations has run inside Entity::updateCurrent, so the Hurt clip has already been restarted.
 	mRestartHurtAnimation = false;
 
-	// Projectile spawning. Each fire frame spawns once, even though it lasts several ticks.
 	const int frame = getCurrentFrameIndex();
+
+	if (mActionState == ActionState::Attacking && !mPlayedSoundThisAttack && !mDamageFrames.empty())
+	{
+		// The attack sound starts one frame before the first damage frame, or on the first frame of the animation.
+		const int soundFrame = playSoundOnFirstDamageFrame ? std::max(mDamageFrames.front() - 1, 0) : 0;
+
+		if (frame == soundFrame)
+		{
+			SoundPlayer::playRandom(attackSounds, getID(), PAWN_ATTACK_SOUND_VOLUME);
+			mPlayedSoundThisAttack = true;
+		}
+	}
+
+	// Projectile spawning. Each fire frame spawns once, even though it lasts several ticks.
 	if (mActionState == ActionState::Firing && frame != mLastFiredFrame
 		&& std::find(mFireFrames.begin(), mFireFrames.end(), frame) != mFireFrames.end())
 	{

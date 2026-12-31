@@ -26,7 +26,7 @@ class SceneNode : public sf::Transformable, public sf::Drawable
 {
 public:
 	using Ptr = std::unique_ptr<SceneNode>;
-	enum class CollisionGroup { Player, Enemy, DeadPawn, GodMode, WorldStatic, PlayerProjectile, EnemyProjectile, Platform, Upgrade, Animation, DetectionZone, KillZone, DefaultNode };
+	enum class CollisionGroup { Player, Enemy, Boss, DeadPawn, GodMode, WorldStatic, PlayerProjectile, EnemyProjectile, Platform, Upgrade, Animation, DetectionZone, KillZone, DefaultNode };
 	enum class CollisionType { NoCollision, Block, Overlap };
 
 	explicit SceneNode(const std::string& name = DEFAULT_STRING.data());
@@ -65,12 +65,13 @@ public:
 	// * Collision between PlayerProjectile-Player and EnemyProjectile-Enemy is NoCollision.
 	// * Collision between two projectiles, and between a projectile and an Upgrade, is NoCollision.
 	// * Collision of a projectile with anything else is Overlap.
+	// * Boss follows the rules of Enemy, except that its collision with Platform and KillZone is NoCollision.
 	// Everything else is Block.
-	virtual CollisionType getCollisionTypeWith(CollisionGroup otherGroup) const;
+	CollisionType getCollisionTypeWith(CollisionGroup otherGroup) const;
 
 	// Returns the collision type of the group of this node and the other node's group, the other node entered as the argument.
 	// Same rules as getCollisionTypeWith(CollisionGroup).
-	virtual CollisionType getCollisionTypeWith(const SceneNode& otherNode) const;
+	CollisionType getCollisionTypeWith(const SceneNode& otherNode) const;
 
 	// Function called when scene node collides with another collidable node. 
 	// "side" is the side of this node that was hit.

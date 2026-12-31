@@ -4,12 +4,47 @@
 #include <memory>
 #include <utility>
 
+// TODO(Bedirhan): addEnemy assumes that all enemies have a 3x3 scale. Fix that.
+//
+// Create Room 3 and Room 4 according to the notes.
+//
+// MOVEMENT SOUNDS: The movement sound of an entity changes according to:
+//	1. Floor material (stone, concrete)
+//	2. Method of movement (walking for most, rolling for the robots)
+//
+// Think of an ideal way to play a sound according to these two factors.
+// After doing so, implement it in the code. You can edit whichever file you want: World, Room,
+// Pawn etc.
+//
+// Implement the level system. You can create a level class as we originally considered, or use
+// something else if you decide it's more fitting. The last room of a level always gives a reward,
+// which is a permanent upgrade, and permanently increases the number of permanent upgrade slots
+// if it was the first time the player finished that room.
+//
+// In the future, we might create a UI that allows the player to choose one of multiple options for
+// a permanent upgrade, so consider building the system accordingly.
+//
+// Rooms 1 and 2 are Level 1, Rooms 3 and 4 are Level 2.
+//
+// If you find yourself needing something related to UI, like the creation of a State or GUI components,
+// let me know. Do not create things like Level Over screens without using the State System.
+//
+// Dying starts the player from Level 1 Room 1. Permanent upgrades and slots are kept. The player doesn't
+// get a new slot for finishing a room that was already finished in that playthrough. (Dying doesn't end
+// a playthrough.) I will add a playthrough data system this weekend.
+//
+// When player spawns in a room, it will be spawned invisible, and appear using the appear function and with
+// a teleporter animation playing from the reverse. That reverse play function will be created by Moustafa 
+// by this weekend.
+
 namespace
 {
 	ProjectileData wizardFireball(const TextureManager& mTextureManager)
 	{
 		return {
 			&mTextureManager.get(TextureID::Fireball),
+			{ SoundID::FireballShoot },
+			{ SoundID::FireballHit },
 			WIZARD_FIREBALL_HITBOX,
 			WIZARD_FIREBALL_FRAME_SIZE,
 			WIZARD_FIREBALL_SCALE,
@@ -17,6 +52,18 @@ namespace
 			WIZARD_FIREBALL_DAMAGE,
 			AnimationClip(0, WIZARD_FIREBALL_FLY_FRAME_COUNT, WIZARD_FIREBALL_FLY_FRAME_DURATION),
 			AnimationClip(0, WIZARD_FIREBALL_COLLIDE_FRAME_COUNT, WIZARD_FIREBALL_COLLIDE_FRAME_DURATION, false)
+		};
+	}
+
+	ProjectileData robotBullet (const TextureManager& mTextureManager)
+	{
+		return {
+			&mTextureManager.get(TextureID::RobotBullet),
+			{ SoundID::FireballShoot },
+			{ },
+			ROBOT_BULLET_HITBOX,
+			ROBOT_BULLET_FRAME_SIZE,
+			ROBOT_BULLET_SCALE
 		};
 	}
 
@@ -28,6 +75,8 @@ namespace
 		enemy.scale = { 3.f, 3.f };
 		if (type == EnemyType::Wizard)
 			enemy.projectileData = wizardFireball(textures);
+		if (type == EnemyType::Robot || type == EnemyType::BossRobot)
+			enemy.projectileData = robotBullet(textures);
 		room.enemies.push_back(std::move(enemy));
 	}
 
@@ -43,7 +92,6 @@ namespace
 		data.playerSpawn = { 176.f, 0.f };
 		data.teleporterPosition = { 5392.f, -165.f };
 
-		// Keep the platform draw order from room1and2-notes.txt.
 		const sf::Vector2f platforms[] = {
 			{ 2208.f, -320.f },{ 2016.f, -320.f },{ 1824.f, -320.f },{ 1632.f, -320.f },
 			{ 736.f, -224.f },{ 2560.f, -416.f },{ 2848.f, -512.f },{ 3104.f, -672.f },

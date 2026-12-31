@@ -42,6 +42,7 @@ BossRobot::BossRobot(
 	canSeePlayerFromEverywhere = true;
 	rangedEnabled = true;
 	shieldEnabled = true; 
+	playSoundOnFirstDamageFrame = false;
 }
 
 void BossRobot::updateCurrent(sf::Time dt)
@@ -107,7 +108,7 @@ void BossRobot::drawCurrent(sf::RenderTarget& target, sf::RenderStates states) c
 	// The ray is repeated tile by tile, enough times to cover the whole view's width from where it starts.
 	const sf::Vector2f tileStep = { static_cast<float>(DEATH_RAY_FRAME_SIZE.x), 0.f };
 	const float tileWorldWidth = std::abs(states.transform.transformPoint(tileStep).x - states.transform.transformPoint({}).x);
-	const int tileCount = static_cast<int>(std::ceil(target.getView().getSize().x / tileWorldWidth)) + 1;
+	const int tileCount = static_cast<int>(std::ceil(100.f * target.getView().getSize().x / tileWorldWidth));
 
 	for (int i = 0; i < tileCount; ++i)
 	{
@@ -245,6 +246,9 @@ void BossRobot::onAttackStart()
 
 	mDamagebox = BOSS_ROBOT_DEATH_RAY_DAMAGEBOX;
 	mDamageFrames = BOSS_ROBOT_DEATH_RAY_DAMAGE_FRAMES;	
+
+	attackSounds = { SoundID::DeathRay };
+	hitSounds = { SoundID::DeathRayHit };
 }
 
 void BossRobot::onFireStart()

@@ -26,10 +26,6 @@ public:
 
 	virtual bool isBoss() const override;
 
-	using Enemy::getCollisionTypeWith;
-	// Bosses pass through platforms, so they can only stand on the floor of the room.
-	virtual CollisionType getCollisionTypeWith(CollisionGroup otherGroup) const override;
-
 	// Can be used for multiple phase boss fights, it was not used in the scope of the current project.
 	int phase = 1;
 

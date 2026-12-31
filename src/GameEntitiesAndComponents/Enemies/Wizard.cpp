@@ -15,9 +15,6 @@ Wizard::Wizard(const sf::Texture& texture,
 	addAnimationClip(AnimID::Hurt, AnimationClip(6, 3, hitstun / 3.f, false));
 	addAnimationClip(AnimID::Dead, AnimationClip(7, 6, sf::seconds(0.15f), false));
 
-	// temp
-	addAnimationClip(AnimID::TempShield, AnimationClip(8, 2, sf::seconds(0.08f)), false);
-
 	attackCooldown = sf::seconds(0.7f);
 	fireCooldown = WIZARD_FIRE_COOLDOWN;
 	attackVariation = 3;
@@ -60,18 +57,24 @@ void Wizard::onAttackStart()
 		mDamage = 10.f;
 		mDamagebox = WIZARD_ATTACK_1_DAMAGEBOX;
 		mDamageFrames = WIZARD_ATTACK_1_DAMAGE_FRAMES;
+		attackSounds = { SoundID::SwordAttack1 };
+		hitSounds = { SoundID::SwordHit1, SoundID::SwordHit2, SoundID::SwordHit3 };
 		
 		break;
 	case 2:
 		mDamage = 10.f;
 		mDamagebox = WIZARD_ATTACK_2_DAMAGEBOX;
 		mDamageFrames = WIZARD_ATTACK_2_DAMAGE_FRAMES;
+		attackSounds = { SoundID::SwordAttack2 };
+		hitSounds = { SoundID::SwordHit1, SoundID::SwordHit2, SoundID::SwordHit3 };
 
 		break;
 	case 3:
 		mDamage = 25.f;
 		mDamagebox = WIZARD_ATTACK_3_DAMAGEBOX_A;
 		mDamageFrames = WIZARD_ATTACK_3_DAMAGE_FRAMES;
+		attackSounds = { SoundID::FireballShoot };
+		hitSounds = { SoundID::FireballHit };
 
 		break;
 	}
@@ -148,11 +151,6 @@ void Wizard::updateAnimations()
 	case ActionState::Dead:
 		playAnimation(AnimID::Dead);
 
-		break;
-	
-	case ActionState::Shielded:
-		playAnimation(AnimID::TempShield);
-		
 		break;
 	}
 }

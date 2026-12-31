@@ -2,6 +2,9 @@
 
 #include "Projectile.h"
 #include "Constants.h"
+#include "ResourceManager.h"
+
+#include <vector>
 
 #include <SFML/Graphics.hpp>
 
@@ -13,6 +16,8 @@ struct ProjectileData
 {
 	ProjectileData(
 		const sf::Texture* texture = nullptr,
+		std::vector<SoundID> attackSounds = {},
+		std::vector<SoundID> hitSounds = {},
 		sf::FloatRect hitbox = { {}, {} },
 		sf::Vector2i frameSize = DEFAULT_PROJECTILE_FRAME_SIZE,
 		sf::Vector2f scale = DEFAULT_PROJECTILE_SCALE,
@@ -20,7 +25,7 @@ struct ProjectileData
 		float damage = DEFAULT_PROJECTILE_DAMAGE,
 		AnimationClip flyClip = DEFAULT_PROJECTILE_FLY_CLIP,
 		AnimationClip collideClip = DEFAULT_PROJECTILE_COLLISION_CLIP
-	) : texture(texture), hitbox(hitbox), frameSize(frameSize), scale(scale), speed(speed), damage(damage), flyClip(flyClip), collideClip(collideClip)
+	) : texture(texture), attackSounds(attackSounds), hitSounds(hitSounds), hitbox(hitbox), frameSize(frameSize), scale(scale), speed(speed), damage(damage), flyClip(flyClip), collideClip(collideClip)
 	{}
 
 	const sf::Texture* texture = nullptr;
@@ -31,6 +36,11 @@ struct ProjectileData
 	float damage = DEFAULT_PROJECTILE_DAMAGE;
 	AnimationClip flyClip = DEFAULT_PROJECTILE_FLY_CLIP;
 	AnimationClip collideClip = DEFAULT_PROJECTILE_COLLISION_CLIP;
+
+	// One of them is played when the projectile is fired. Silent if empty.
+	std::vector<SoundID> attackSounds;
+	// One of them is played when the projectile hits something. Silent if empty.
+	std::vector<SoundID> hitSounds;
 };
 
 /*

@@ -2,6 +2,7 @@
 
 #include "Entity.h"
 #include "ProjectileComponent.h"
+#include "SoundPlayer.h"
 
 #include <functional>
 #include <optional>
@@ -17,47 +18,10 @@
 *===============================================================
 */
 
-// TODO(Moustafa): Implement the Player class derived from the Pawn.
-// Override all pure virtual functions of its abstract base classes (Pawn and Entity).
-// Use all available ActionIDs to add actions.
+// TODO(Moustafa): Document the classes you have written so far with comments in the code:
+// Player, Projectile, ProjectileComponent and AnimationComponent.
 //
-// It is going to handle input directly, which will be fine for a project of our scale.
-//
-//	Controls:
-// 
-// A-D: Left-Right Movement if grounded, by setting acceleration.x to the player's 
-//		acceleration. Create a default value for it and for the max speed and then
-//		add it to Constants.h, you can use the current entity defaults as I have been 
-//		testing them with Player in mind.
-// 
-// Space: Jump if grounded, by setting velocity.y to the player's jump velocity. Also create 
-//		a default. Jumping should start the jump animation, and when that animation ends the 
-//		falling animation should start and it should loop while the player is in air.
-//
-// Control: Slide if grounded and moving, by setting the velocity to max velocity 
-//		and disabling deceleration during the slide. Enable invincible during it as well.
-//		When slide action starts, the start slide animation should play. When that animation 
-//		ends, slide animations should play. When slide is over, slide end animation plays.
-//		After that the player goes on as usual. Invincibility can be disabled either before 
-//		the slide end animation starts or after it ends.
-//
-// LMB: Attack if grounded on press, not held (unlike what test entity is currently doing).
-//		Attack should set acceleration to 0 and disable all other actions including attack 
-//		again while animation is continuing. When Attack1 animation ends, it keeps the last 
-//		frame on for 1 second (add this as a constant too) and then switches to idle, during 
-//		that last frame player will be able to execute new actions. If player attacks again, 
-//		this time Attack2 animation plays. Same rules for it, after its animation ends the
-//		sequence will now play Attack3, after that it's Attack1 again.
-//
-//		Every animation has its own damage (10, 15 and 20 in that order, set mDamage),
-//		mDamagebox (see sheet notes) and mDamageFrames, the frames where the damagebox 
-//		is active (also sheet notes). If an enemy is hit during an animation by the damagebox, 
-//		Pawn::onHit will be called.
-//
-// Check the Pawn class, test the Player's physics and inputs after creating it with detailed test 
-// cases. You can add temporary test platforms for it if necessary.
-//
-// Especially ActionStates and StateExitConditions should be checked. Give feedback if a mistake is caught.
+// Create a playReversed function for animation component by this weekend.
 
 class Pawn : public Entity
 {
@@ -113,15 +77,21 @@ public:
 	// Returns the current attack variant, from 1 to attackVariation. 0 before the first attack.
 	int getAttackVariant() const;
 
-	// Returns true if the hit consumes this contact, including an active swing
-	// that already hit this target. Inactive damage frames return false.
+	// Returns true if the hit consumes this contact, including an active that already hit this target.
+	// Inactive damage frames return false.
 	bool onHit(Pawn& other, bool isDamageboxHit = true);
 
 	// Makes pawn take damage. Knocks back the pawn by replacing its speed with knockbackVelocity if it isn't a zero vector.
 	// causer is the node that physically hit the pawn (the attacking pawn or a projectile).
 	// While Shielded, a hit whose causer is in front of the pawn is blocked: no damage, a shorter hitstun and a weaker horizontal knockback.
 	// If shieldHurts is true, a blocked hit from a pawn also damages and knocks back that pawn. Blocked projectiles hurt no one.
-	virtual void takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity = sf::Vector2f());
+	// attackerHitSounds are the sounds of the attacker's hits, one of them is played if the hit isn't blocked.
+	virtual void takeDamage(
+		float damage,
+		SceneNode& causer,
+		sf::Vector2f knockbackVelocity = sf::Vector2f(),
+		const std::vector<SoundID>& attackerHitSounds = {}
+	);
 
 	// Returns true if the causer is on the side the pawn is facing.
 	bool isInFront(const SceneNode& causer) const;
@@ -236,9 +206,9 @@ private:
 	// Resets the flags that only last for one animation clip. Called when a clip finishes.
 	void resetClipFlags();
 
-	/*==================================================================
-	*							MEMBER DATA
-	*=================================================================*/
+/*==================================================================
+*							MEMBER DATA
+*=================================================================*/
 
 public:
 	// The time it takes to keep entity stunned on hit. Set it to zero if no stun is demanded.
@@ -270,6 +240,14 @@ public:
 	int fireVariation = 1;
 	// The acceleration towards the facing direction during the first damage frame of an attack. Zero means no slide.
 	float attackSlideAcceleration = 0.f;
+	// One of these is played when the pawn starts an attack. Silent if empty.
+	std::vector<SoundID> attackSounds;
+	// If true, the attack sound starts with the first damage frame (one frame before it). If false, it starts with the attack animation.
+	bool playSoundOnFirstDamageFrame = true;
+	// One of these is played when an attack of the pawn hits another pawn and isn't blocked. Silent if empty.
+	std::vector<SoundID> hitSounds;
+	// One of these is played when the pawn blocks a hit with its shield. Silent if empty.
+	std::vector<SoundID> blockedSounds;
 	// Draws the damagebox in red behind the hitbox and sprite. For debugging.
 	bool drawDamagebox = false;
 
@@ -325,6 +303,8 @@ private:
 
 	// True if the current attack hit a shielded pawn from the front. Stops the attack slide until the clip finishes.
 	bool mSlideBlocked = false;
+	// True if the current attack already played its sound, so it's only played once per attack.
+	bool mPlayedSoundThisAttack = false;
 	// True if the pawn is being pushed into a wall in this tick.
 	bool mPushedIntoWall = false;
 	// The attack variant currently being executed if attacking.

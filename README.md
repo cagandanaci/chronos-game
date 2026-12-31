@@ -41,7 +41,7 @@ They have been modified to work on SFML 3.1 and to fit the requirements of our p
 
 # Credits
 
-Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, **Elthen**, **Ansimuz**, **nerijs**, and **Jayvee Enaguas** for creating and publishing the free assets used in our project.  
+Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, **Elthen**, **Ansimuz**, **nerijs**, **TomMusic**, **Willosuna**, **AHTu20**, **VOiD1 Gaming**, **Chequered Ink**, **lentikula**, and **Jayvee Enaguas** for creating and publishing the free assets used in our project.  
 
 **MonoPixelArt:**
 - Creator's itch.io Page: https://itch.io/profile/monopixelart
@@ -77,6 +77,38 @@ Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, **Elthen**, **Ansi
 - Creator's itch.io Page: https://nerijs.itch.io
 - Asset Pack: https://nerijs.itch.io/pvfx-foundry (teleporter effect, modified from "Spirit Mend"; Shield of Atlas, modified from "Shield gain"; Laser Sword, modified from "Holy sword fall")
 - License (26/12/2026): CC0 1.0 Universal
+
+**TomMusic:**
+- Creator's itch.io Page: https://tommusic.itch.io
+- Sound Pack: https://tommusic.itch.io/free-fantasy-200-sfx-pack (sword attack, sword hit, shield block, fireball and footstep sounds)
+- Terms on the pack's page (30/12/2026): Royalty-free for commercial and non-commercial projects, credit is appreciated but not required, no resale or redistribution.
+
+**Willosuna:**
+- Creator's itch.io Page: https://willosuna.itch.io
+- Sound Pack: https://willosuna.itch.io/neon-terminal-ui-sfx-lite (confirm and cancel sounds)
+- License included in the pack (30/12/2026): Royalty-free for personal and commercial projects, attribution is appreciated but not required, no resale or redistribution of the audio files as a pack.
+- Sound Pack: https://willosuna.itch.io/free-game-ui-sound-pack (death sound)
+- License included in the pack (30/12/2026): Royalty-free for personal and commercial projects, attribution is appreciated but not required, no resale or redistribution of the files as an asset pack.
+
+**AHTu20:**
+- Creator's itch.io Page: https://ahtu20.itch.io
+- Sound Pack: https://ahtu20.itch.io/melee-combat-sfx (heavy sword attack sound, converted from OGG to WAV)
+- License included in the pack (30/12/2026): Free to use in unlimited personal and commercial projects, no resale or redistribution as a sound pack.
+
+**VOiD1 Gaming:**
+- Creator's itch.io Page: https://void1gaming.itch.io
+- Music Pack: https://void1gaming.itch.io/free-sci-fi-game-soundtracks (menu: "Ba Ba Black Hole", level 1: "Infiltrated", level 2: "Anti-Robot Facility")
+- License included in the pack (30/12/2026): Free to use and modify in personal and commercial projects, attribution is appreciated but not required, no resale or redistribution of the asset files.
+
+**Chequered Ink:**
+- Creator's itch.io Page: https://ci.itch.io
+- Sound Pack: https://ci.itch.io/400-sounds-pack (pickup and concrete footstep sounds)
+- License (31/12/2026): CC0 1.0 Universal
+
+**lentikula:**
+- Creator's itch.io Page: https://lentikula.itch.io
+- Sound Pack: https://lentikula.itch.io/sci-fi-weapon-shots-sfx-freecc0 (death ray and death ray hit sounds; the death ray sound has been edited)
+- License (31/12/2026): CC0 1.0 Universal
 
 **Jayvee Enaguas (HarvettFox96):**
 - Font: https://www.dafont.com/pixel-operator.font (Pixel Operator)

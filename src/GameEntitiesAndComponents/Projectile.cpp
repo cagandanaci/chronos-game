@@ -1,5 +1,6 @@
 #include "Projectile.h"
 #include "Pawn.h"
+#include "SoundPlayer.h"
 
 #include <cassert>
 
@@ -62,9 +63,11 @@ void Projectile::onCollision(SceneNode& other, CollisionSide side, float push)
 		if (pawn->getActionState() == Pawn::ActionState::Hurt && pawn->getHurtVolley() != mVolleyID)
 			return;
 
-		pawn->takeDamage(mDamage, *this);
+		pawn->takeDamage(mDamage, *this, {}, hitSounds);
 		pawn->setHurtVolley(mVolleyID);
 	}
+	else
+		SoundPlayer::playRandom(hitSounds, getID());
 
 	if (mHasCollisionAnimation)
 	{

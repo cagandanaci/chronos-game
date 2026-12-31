@@ -74,6 +74,10 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	if (collisionGroup == CollisionGroup::Animation || otherGroup == CollisionGroup::Animation)
 		return CollisionType::NoCollision;
 
+	auto isEnemy = [](CollisionGroup group) {
+		return group == CollisionGroup::Enemy || group == CollisionGroup::Boss;
+	};
+
 	auto isStatic = [](CollisionGroup group) {
 		return group == CollisionGroup::WorldStatic || group == CollisionGroup::Platform;
 	};
@@ -85,8 +89,8 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 		return isStatic(collisionGroup) ? CollisionType::Block : CollisionType::NoCollision;
 
 	// GodMode
-	auto overlapsGodMode = [](CollisionGroup group) {
-		return group == CollisionGroup::Enemy || group == CollisionGroup::Upgrade;
+	auto overlapsGodMode = [&](CollisionGroup group) {
+		return isEnemy(group) || group == CollisionGroup::Upgrade;
 	};
 
 	if (collisionGroup == CollisionGroup::GodMode)
@@ -94,10 +98,20 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	if (otherGroup == CollisionGroup::GodMode)
 		return overlapsGodMode(collisionGroup) ? CollisionType::Overlap : CollisionType::NoCollision;
 
+	// Boss-Platform and Boss-KillZone
+	auto ignoresBoss = [](CollisionGroup group) {
+		return group == CollisionGroup::Platform || group == CollisionGroup::KillZone;
+	};
+
+	if (collisionGroup == CollisionGroup::Boss && ignoresBoss(otherGroup))
+		return CollisionType::NoCollision;
+	if (otherGroup == CollisionGroup::Boss && ignoresBoss(collisionGroup))
+		return CollisionType::NoCollision;
+
 	// Player-Enemy
-	if (collisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::Enemy)
+	if (collisionGroup == CollisionGroup::Player && isEnemy(otherGroup))
 		return CollisionType::Overlap;
-	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Player)
+	if (isEnemy(collisionGroup) && otherGroup == CollisionGroup::Player)
 		return CollisionType::Overlap;
 	
 	// Player-Upgrade
@@ -107,9 +121,9 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 		return CollisionType::Overlap;
 
 	// Enemy-Upgrade
-	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::Upgrade)
+	if (isEnemy(collisionGroup) && otherGroup == CollisionGroup::Upgrade)
 		return CollisionType::NoCollision;
-	if (collisionGroup == CollisionGroup::Upgrade && otherGroup == CollisionGroup::Enemy)
+	if (collisionGroup == CollisionGroup::Upgrade && isEnemy(otherGroup))
 		return CollisionType::NoCollision;
 
 	// DetectionZone
@@ -118,8 +132,8 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 	if (otherGroup == CollisionGroup::DetectionZone)
 		return collisionGroup == CollisionGroup::Player ? CollisionType::Overlap : CollisionType::NoCollision;
 
-	auto isPawn = [](CollisionGroup group) {
-		return group == CollisionGroup::Player || group == CollisionGroup::Enemy;
+	auto isPawn = [&](CollisionGroup group) {
+		return group == CollisionGroup::Player || isEnemy(group);
 	};
 
 	// KillZone
@@ -137,9 +151,9 @@ SceneNode::CollisionType SceneNode::getCollisionTypeWith(CollisionGroup otherGro
 		return CollisionType::NoCollision;
 	if (collisionGroup == CollisionGroup::Player && otherGroup == CollisionGroup::PlayerProjectile)
 		return CollisionType::NoCollision;
-	if (collisionGroup == CollisionGroup::EnemyProjectile && otherGroup == CollisionGroup::Enemy)
+	if (collisionGroup == CollisionGroup::EnemyProjectile && isEnemy(otherGroup))
 		return CollisionType::NoCollision;
-	if (collisionGroup == CollisionGroup::Enemy && otherGroup == CollisionGroup::EnemyProjectile)
+	if (isEnemy(collisionGroup) && otherGroup == CollisionGroup::EnemyProjectile)
 		return CollisionType::NoCollision;
 
 	// Projectile-Upgrade

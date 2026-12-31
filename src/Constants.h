@@ -42,6 +42,9 @@ inline constexpr float MOUSE_DEADZONE			= 5.f;
 // The USB vendor ID of PlayStation controllers.
 inline constexpr unsigned SONY_VENDOR_ID		= 0x054C;
 
+// The volume of the music, from 0 to 100.
+inline constexpr float MUSIC_VOLUME = 50.f;
+
 /* ---------------------
 		 Window
   ---------------------- */
@@ -117,6 +120,10 @@ inline constexpr float DEFAULT_PAWN_CONTACT_DAMAGE = 10.f;
 inline constexpr sf::Vector2f DEFAULT_PAWN_CONTACT_KNOCKBACK_VELOCITY{ 800.f, -500.f };
 // Default time after a fire animation finishes before the pawn can fire again.
 inline constexpr sf::Time DEFAULT_PAWN_FIRE_COOLDOWN = sf::seconds(1.f);
+
+// The volume of the sounds a pawn makes when it attacks, from 0 to 100.
+inline constexpr float PAWN_ATTACK_SOUND_VOLUME = 50.f;
+
 
 /* ---------------------
 		  World
@@ -195,6 +202,9 @@ inline constexpr float PLAYER_HEAL_AMOUNT = 60.f;
 inline constexpr sf::Color PLAYER_HEAL_COLOR{ 100, 255, 100 };
 inline constexpr sf::Time PLAYER_HEAL_COLOR_DURATION = sf::seconds(0.2f);
 
+/* ---------------------
+		  Upgrade
+ ---------------------- */
 
 // The time a temporary upgrade lasts by default.
 inline constexpr sf::Time DEFAULT_TEMP_UPGRADE_DURATION = sf::seconds(10.f);
@@ -220,7 +230,7 @@ inline constexpr sf::FloatRect HEALERS_WILL_HITBOX{ { 16.f, 0.f }, { 32.f, 64.f 
 inline constexpr sf::Vector2i SHIELD_OF_ATLAS_FRAME_SIZE{ 64, 64 };
 inline constexpr sf::FloatRect SHIELD_OF_ATLAS_HITBOX{ { 22.f, 0.f }, { 21.f, 64.f } };
 inline constexpr sf::Vector2i LASER_SWORD_FRAME_SIZE{ 104, 112 };
-inline constexpr sf::FloatRect LASER_SWORD_HITBOX{ { 40.f, 0.f }, { 25.f, 112.f } };
+inline constexpr sf::FloatRect LASER_SWORD_HITBOX{ { 40.f, 0.f }, { 25.f, 101.f } };
 
 // The first idle frames of the permanent upgrades on their sheets, without the empty space around them. Used by the GUI.
 inline constexpr sf::IntRect HEALERS_WILL_ICON_RECT{ { 16, 80 }, { 32, 32 } };
@@ -490,7 +500,7 @@ inline constexpr int WIZARD_FIREBALL_COLLIDE_FRAME_COUNT = 12;
 inline constexpr sf::Time WIZARD_FIREBALL_FLY_FRAME_DURATION = sf::seconds(0.1f);
 inline constexpr sf::Time WIZARD_FIREBALL_COLLIDE_FRAME_DURATION = sf::seconds(0.025f);
 // Wizard fireball speed and damage.
-inline constexpr float WIZARD_FIREBALL_SPEED = 1000.f;
+inline constexpr float WIZARD_FIREBALL_SPEED = 1250.f;
 inline constexpr float WIZARD_FIREBALL_DAMAGE = 20.f;
 
 

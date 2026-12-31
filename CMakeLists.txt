@@ -26,6 +26,8 @@ set(SOURCES
 
     src/Application/Application.cpp
     src/Application/Input.cpp
+    src/Application/MusicPlayer.cpp
+    src/Application/SoundPlayer.cpp
     
     src/GameEntitiesAndComponents/AnimationComponent.cpp
     src/GameEntitiesAndComponents/Entity.cpp

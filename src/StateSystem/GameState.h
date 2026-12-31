@@ -9,7 +9,8 @@ class GameState : public State
 {
 public:
 	GameState(StateStack& stack, Context context);
-	virtual ~GameState() = default;
+	// Stops the sounds and the music of the game, even the paused ones.
+	virtual ~GameState();
 
 	virtual bool processEvents(const sf::Event& event) override;
 	virtual bool update(sf::Time dt) override;
@@ -18,6 +19,9 @@ public:
 private:
 	// Shows the boss bar once the boss has entered the view. Called every tick.
 	void checkForBoss();
+
+	// Opens the pause menu and pauses the sounds and the music of the game. They continue in the next update of this state.
+	void pauseGame();
 
 	GUI::Container mGUI_Container;
 	World mWorld;

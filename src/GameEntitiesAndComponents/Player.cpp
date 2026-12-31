@@ -16,6 +16,9 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 	hitstun = PLAYER_HITSTUN_DURATION;
 	attackSlideAcceleration = PLAYER_ATTACK_SLIDE_ACCELERATION;
 
+	attackSounds = { SoundID::SwordAttack1, SoundID::SwordAttack2 };
+	hitSounds = { SoundID::SwordHit1, SoundID::SwordHit2, SoundID::SwordHit3 };
+
 	properties.maxMovementSpeed = DEFAULT_ENTITY_MAX_MOVEMENT_SPEED;
 	properties.jumpingSpeed = DEFAULT_ENTITY_JUMPING_SPEED;
 
@@ -95,26 +98,29 @@ Player::Player(const sf::Texture& texture, const std::string& name)
 
 			mAttackStep = (mAttackStep % 3) + 1;
 
-			if (mAttackStep == 1)
+			switch(mAttackStep)
 			{
+			case 1:
 				mDamage = PLAYER_ATTACK_1_DAMAGE;
 				mDamagebox = PLAYER_ATTACK_1_DAMAGEBOX;
 				mDamageFrames = PLAYER_ATTACK_1_DAMAGE_FRAMES;
 				knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY;
-			}
-			else if (mAttackStep == 2)
-			{
+
+				break;
+			case 2:
 				mDamage = PLAYER_ATTACK_2_DAMAGE;
 				mDamagebox = PLAYER_ATTACK_2_DAMAGEBOX;
 				mDamageFrames = PLAYER_ATTACK_2_DAMAGE_FRAMES;
 				knockbackVelocity = PLAYER_KNOCKBACK_VELOCITY;
-			}
-			else
-			{
+
+				break;
+			case 3:
 				mDamage = PLAYER_ATTACK_3_DAMAGE;
 				mDamagebox = PLAYER_ATTACK_3_DAMAGEBOX;
 				mDamageFrames = PLAYER_ATTACK_3_DAMAGE_FRAMES;
 				knockbackVelocity = { PLAYER_KNOCKBACK_VELOCITY.x * 1.5f, PLAYER_KNOCKBACK_VELOCITY.y };
+
+				break;
 			}
 
 			mDamage += mStats.bonusDamage;
@@ -138,12 +144,13 @@ void Player::onCollision(SceneNode& other, CollisionSide side, float push)
 
 void Player::addUpgrade(TempUpgrade::Data upgrade)
 {
+	SoundPlayer::play(SoundID::Pickup1, 20.f);
 	mTempUpgrades.push_back(upgrade);
 }
 
 void Player::addUpgrade(PermUpgrade::Data upgrade)
 {
-	if(mPermUpgrades.size() < permenantUpgradeSlots)
+	if(mPermUpgrades.size() < permanentUpgradeSlots)
 		mPermUpgrades.push_back(upgrade);
 	else
 	{

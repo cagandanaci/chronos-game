@@ -11,6 +11,7 @@ Boss::Boss(
 	const std::string& name)
 	: Enemy(texture, player, frameSize, hitbox, zoneOrigin, maxHealth, projectileData, name)
 {
+	collisionGroup = CollisionGroup::Boss;
 	resetReactionTimeWhenHit = false;
 }
 
@@ -33,12 +34,4 @@ void Boss::handleActions()
 		return;
 
 	Enemy::handleActions();
-}
-
-SceneNode::CollisionType Boss::getCollisionTypeWith(CollisionGroup otherGroup) const
-{
-	if (otherGroup == CollisionGroup::Platform)
-		return CollisionType::NoCollision;
-
-	return Enemy::getCollisionTypeWith(otherGroup);
 }

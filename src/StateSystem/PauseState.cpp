@@ -1,5 +1,6 @@
 #include "PauseState.h"
 #include "Input.h"
+#include "SoundPlayer.h"
 
 #include <memory>
 
@@ -36,7 +37,7 @@ PauseState::PauseState(StateStack& stack, Context context)
 	mGUIContainer.addToChildren(exitButton);
 	mGUIContainer.addToChildren(pauseLabel);
 
-	mBackground.setFillColor(sf::Color(0, 0, 0, 150));
+	mBackground.setFillColor(sf::Color(0, 0, 0, 180));
 	mBackground.setSize(sf::Vector2f(getContext().window->getDefaultView().getSize()));
 }
 
@@ -50,6 +51,7 @@ bool PauseState::update(sf::Time dt)
 {
 	if (Input::isJustPressed(Input::ID::Cancel) || Input::isJustPressed(Input::ID::Pause))
 	{
+		SoundPlayer::play(SoundID::Cancel, 10.f);
 		requestStackPop();
 		return false;
 	}

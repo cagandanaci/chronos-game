@@ -29,7 +29,7 @@ void GUI::Label::applyPreset(LabelPreset preset)
 		break;
 	case LabelPreset::Title:
 		setCharacterSize(96);
-		setFillColor(sf::Color(190, 0, 0));
+		setFillColor(sf::Color::White);
 		setOutlineColor(sf::Color::Black);
 		setOutlineThickness(2.f);
 		break;

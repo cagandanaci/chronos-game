@@ -33,9 +33,7 @@ public:
 		Shoot,
 		Attack3,
 		Hurt,
-		Dead,
-
-		TempShield
+		Dead
 	};
 
 private:

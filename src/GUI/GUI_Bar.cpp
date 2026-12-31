@@ -3,6 +3,19 @@
 #include <algorithm>
 #include <cmath>
 
+GUI::Bar::Bar(const sf::Texture& frameTexture, const sf::Texture& insideTexture, const std::function<float()>& ratioGetter, const std::string& name)
+	: Component(name),
+	mFrameSprite(frameTexture), mInsideSprite(insideTexture),
+	mGetRatio(ratioGetter)
+{
+	mInsideSprite.setPosition(mFrameSprite.getPosition() + mInsideOffset);
+}
+
+GUI::Bar::Bar(const TextureManager& textureManager, const std::function<float()>& ratioGetter, const std::string& name)
+	: Bar(textureManager.get(TextureID::HealthBarFrame), textureManager.get(TextureID::HealthBarInside), ratioGetter, name)
+{
+}
+
 bool GUI::Bar::isSelectable() const
 {
 	return false;
@@ -13,9 +26,9 @@ std::optional<sf::FloatRect> GUI::Bar::getCollisionBounds() const
 	return std::nullopt;
 }
 
-float GUI::Bar::getBoundVariable() const
+float GUI::Bar::getRatio() const
 {
-	return mGetBoundVariable();
+	return mRatio;
 }
 
 sf::Vector2f GUI::Bar::getInsideOffset() const
@@ -61,8 +74,7 @@ void GUI::Bar::processEvents(const sf::Event& event)
 
 void GUI::Bar::update(sf::Time dt)
 {
-	mRatio = mGetBoundVariable() / mMaxBoundVariable;
-	mRatio = std::clamp(mRatio, 0.f, 1.f);
+	mRatio = std::clamp(mGetRatio(), 0.f, 1.f);
 
 	sf::IntRect textureRect = mTextureRect;
 	textureRect.size.x = static_cast<int>(mTextureRect.size.x * mRatio);

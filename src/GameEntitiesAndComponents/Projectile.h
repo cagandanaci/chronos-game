@@ -2,9 +2,11 @@
 
 #include "Entity.h"
 #include "Constants.h"
+#include "ResourceManager.h"
 
 #include <memory>
 #include <string>
+#include <vector>
 
 #include <SFML/Graphics.hpp>
 
@@ -72,6 +74,9 @@ private:
 public:
 	// Projectile's speed on horizontal axis.
 	float speed = DEFAULT_PROJECTILE_SPEED;
+
+	// One of them is played when the projectile hits something. Set by the ProjectileComponent that fires it.
+	std::vector<SoundID> hitSounds;
 
 private:
 	OwnerType mOwnerType;

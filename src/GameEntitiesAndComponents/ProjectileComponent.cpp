@@ -1,6 +1,7 @@
 #include "ProjectileComponent.h"
 #include "Pawn.h"
 #include "SceneNode.h"
+#include "SoundPlayer.h"
 
 #include <cmath>
 #include <memory>
@@ -47,6 +48,9 @@ void ProjectileComponent::fire(sf::Vector2f spawnOffset)
 	projectile->setPosition(spawnPos);
 	projectile->setScale(data.scale);
 	projectile->setVolleyID(mOwner.getVolleyID());
+	projectile->hitSounds = data.hitSounds;
+
+	SoundPlayer::playRandom(data.attackSounds, mOwner.getID(), PAWN_ATTACK_SOUND_VOLUME);
 
 	mCurrentProjectile = std::move(projectile);
 }

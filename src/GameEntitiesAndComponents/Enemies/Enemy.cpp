@@ -105,7 +105,7 @@ Entity::PawnType Enemy::getType() const
 void Enemy::onCollision(SceneNode& other, CollisionSide side, float push)
 {
 	// Enemies push each other softly instead of blocking, so Pawn::onCollision isn't called for them.
-	if (other.collisionGroup == CollisionGroup::Enemy)
+	if (other.collisionGroup == CollisionGroup::Enemy || other.collisionGroup == CollisionGroup::Boss)
 	{
 		push *= ENEMY_SOFT_PUSH_FACTOR;
 
@@ -127,9 +127,9 @@ void Enemy::onCollision(SceneNode& other, CollisionSide side, float push)
 	}
 }
 
-void Enemy::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity)
+void Enemy::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity, const std::vector<SoundID>& attackerHitSounds)
 {
-	Pawn::takeDamage(damage, causer, knockbackVelocity);
+	Pawn::takeDamage(damage, causer, knockbackVelocity, attackerHitSounds);
 
 	// Only a hit that got through turns the enemy red and resets the shield reaction timer, not a blocked hit or one taken while invincible.
 	if (mActionState == ActionState::Hurt || mActionState == ActionState::Dead)

@@ -1,4 +1,5 @@
 #include "GUI_Button.h"
+#include "SoundPlayer.h"
 
 #include <cassert>
 #include <cmath>
@@ -92,6 +93,9 @@ void GUI::Button::deselect()
 void GUI::Button::activate()
 {
 	Component::activate();
+
+	SoundPlayer::play(SoundID::Confirm, 10.f);
+
 	if (mCallback)
 		mCallback();
 	if (mIsToggle)

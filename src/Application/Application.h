@@ -16,10 +16,11 @@ public:
 
 	void loadTextures();
 	void loadFonts();
+	void loadSoundBuffers();
+	void loadMusics();
 	void registerStates();
 	
 	void run();
-
 	void processEvents();
 	void update(sf::Time dt);
 	void draw();
@@ -33,6 +34,8 @@ private:
 	sf::RenderWindow mWindow;
 	TextureManager mTextureManager;
 	FontManager mFontManager;
+	SoundBufferManager mSoundBufferManager;
+	MusicManager mMusicManager;
 
 	StateStack mStateStack;
 };

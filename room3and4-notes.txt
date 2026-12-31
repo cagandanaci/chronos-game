@@ -1,0 +1,343 @@
+ROOM 3
+ background = assets/textures/backgrounds/ind-room.png
+ bounds = { { 0.f, -704.f }, { 8448.f, 704.f } }
+ background texture rect = { { 0, 0 }, { 2112, 176 } }
+ background scale = { 4.f, 4.f }
+
+Wall 1:
+ name = leftWall
+ texture = assets/textures/backgrounds/walls/ind-left-wall.png
+ texture rect = { { 0, 0 }, { 11, 176 } }
+ position = { -44.f, -704.f }
+ scale = { 4.f, 4.f }
+ size = { 44.f, 704.f }
+
+Wall 2:
+ name = rightWall
+ texture = assets/textures/backgrounds/walls/ind-right-wall.png
+ texture rect = { { 0, 0 }, { 11, 176 } }
+ position = { 8448.f, -704.f }
+ scale = { 4.f, 4.f }
+ size = { 44.f, 704.f }
+
+Wall 3:
+ name = ceiling
+ texture = assets/textures/backgrounds/walls/ind-ceilingl.png
+ texture rect = { { -11, 0 }, { 2134, 11 } }
+ position = { -44.f, -748.f }
+ scale = { 4.f, 4.f }
+ size = { 8536.f, 44.f }
+
+Wall 4:
+ name = floor
+ texture = assets/textures/backgrounds/floors/ind-room-floor.png
+ texture rect = { { -11, 0 }, { 2134, 42 } }
+ position = { -44.f, 0.f }
+ scale = { 4.f, 4.f }
+ size = { 8536.f, 168.f }
+
+Player spawn:
+ position = { 112.f, 0.f }
+
+Platform 1:
+ name = platform1
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-l.png
+ texture rect = { { 15, 0 }, { 113, 12 } }
+ hitbox = { { 1.f, 0.f }, { 112.f, 11.f } }
+ collision group = Platform
+ position = { 1972.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 452.f, 48.f }
+
+Platform 2:
+ name = platform2
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-r.png
+ texture rect = { { 0, 0 }, { 128, 12 } }
+ hitbox = { { 0.f, 0.f }, { 128.f, 11.f } }
+ collision group = Platform
+ position = { 2048.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 512.f, 48.f }
+
+Platform 3:
+ name = platform3
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-l.png
+ texture rect = { { 15, 0 }, { 113, 12 } }
+ hitbox = { { 1.f, 0.f }, { 112.f, 11.f } }
+ collision group = Platform
+ position = { 4084.f, -512.f }
+ scale = { 4.f, 4.f }
+ size = { 452.f, 48.f }
+
+Platform 4:
+ name = platform4
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-r.png
+ texture rect = { { 0, 0 }, { 128, 12 } }
+ hitbox = { { 0.f, 0.f }, { 128.f, 11.f } }
+ collision group = Platform
+ position = { 4160.f, -512.f }
+ scale = { 4.f, 4.f }
+ size = { 512.f, 48.f }
+
+Platform 5:
+ name = platform5
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-l.png
+ texture rect = { { 15, 0 }, { 113, 12 } }
+ hitbox = { { 1.f, 0.f }, { 112.f, 11.f } }
+ collision group = Platform
+ position = { 6260.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 452.f, 48.f }
+
+Platform 6:
+ name = platform6
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-r.png
+ texture rect = { { 0, 0 }, { 128, 12 } }
+ hitbox = { { 0.f, 0.f }, { 128.f, 11.f } }
+ collision group = Platform
+ position = { 6336.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 512.f, 48.f }
+
+Platform 7:
+ name = platform7
+ class = SpriteNode
+ texture = assets/textures/empty-texture.png
+ texture rect = { { 0, 0 }, { 916, 42 } }
+ collision group = Platform
+ position = { 764.f, -402.f }
+ scale = { 1.f, 1.f }
+ size = { 916.f, 42.f }
+
+Platform 8:
+ name = platform8
+ class = SpriteNode
+ texture = assets/textures/empty-texture.png
+ texture rect = { { 0, 0 }, { 916, 42 } }
+ collision group = Platform
+ position = { 2876.f, -402.f }
+ scale = { 1.f, 1.f }
+ size = { 916.f, 42.f }
+
+Platform 9:
+ name = platform9
+ class = SpriteNode
+ texture = assets/textures/empty-texture.png
+ texture rect = { { 0, 0 }, { 916, 42 } }
+ collision group = Platform
+ position = { 4988.f, -402.f }
+ scale = { 1.f, 1.f }
+ size = { 916.f, 42.f }
+
+Platform 10:
+ name = platform10
+ class = SpriteNode
+ texture = assets/textures/empty-texture.png
+ texture rect = { { 0, 0 }, { 916, 42 } }
+ collision group = Platform
+ position = { 7100.f, -402.f }
+ scale = { 1.f, 1.f }
+ size = { 916.f, 42.f }
+
+Object 1:
+ name = object1
+ class = Teleporter
+ texture = assets/textures/teleporter.png
+ texture rect = { { 0, 0 }, { 64, 64 } }
+ collision group = DetectionZone
+ position = { 8208.f, -166.f }
+ scale = { 3.f, 3.f }
+ size = { 192.f, 192.f }
+
+Enemy 1:
+ name = enemy1
+ class = Robot
+ position = { 1136.f, 0.f }
+ scale = { 3.5f, 3.5f }
+
+Enemy 2:
+ name = enemy2
+ class = Robot
+ position = { 3088.f, 0.f }
+ scale = { 3.5f, 3.5f }
+
+Enemy 3:
+ name = enemy3
+ class = Robot
+ position = { 3480.f, -402.f }
+ scale = { 3.5f, 3.5f }
+
+Enemy 4:
+ name = enemy4
+ class = Robot
+ position = { 5200.f, -402.f }
+ scale = { 3.5f, 3.5f }
+
+Enemy 5:
+ name = enemy5
+ class = Robot
+ position = { 7504.f, -402.f }
+ scale = { 3.5f, 3.5f }
+
+Enemy 6:
+ name = enemy6
+ class = Robot
+ position = { 6960.f, 0.f }
+ scale = { 3.5f, 3.5f }
+
+Enemy 7:
+ name = enemy7
+ class = Robot
+ position = { 5712.f, 0.f }
+ scale = { 3.5f, 3.5f }
+
+ ROOM 4
+ background = assets/textures/backgrounds/ind-room.png
+ bounds = { { 0.f, -704.f }, { 4224.f, 704.f } }
+ background texture rect = { { 0, 0 }, { 1056, 176 } }
+ background scale = { 4.f, 4.f }
+
+Wall 1:
+ name = leftWall
+ texture = assets/textures/backgrounds/walls/ind-left-wall.png
+ texture rect = { { 0, 0 }, { 11, 176 } }
+ position = { -44.f, -704.f }
+ scale = { 4.f, 4.f }
+ size = { 44.f, 704.f }
+
+Wall 2:
+ name = rightWall
+ texture = assets/textures/backgrounds/walls/ind-right-wall.png
+ texture rect = { { 0, 0 }, { 11, 176 } }
+ position = { 4224.f, -704.f }
+ scale = { 4.f, 4.f }
+ size = { 44.f, 704.f }
+
+Wall 3:
+ name = ceiling
+ texture = assets/textures/backgrounds/walls/ind-ceilingl.png
+ texture rect = { { -11, 0 }, { 1078, 11 } }
+ position = { -44.f, -748.f }
+ scale = { 4.f, 4.f }
+ size = { 4312.f, 44.f }
+
+Wall 4:
+ name = floor
+ texture = assets/textures/backgrounds/floors/ind-room-floor.png
+ texture rect = { { -11, 0 }, { 1078, 42 } }
+ position = { -44.f, 0.f }
+ scale = { 4.f, 4.f }
+ size = { 4312.f, 168.f }
+
+Player spawn:
+ position = { 144.f, 0.f }
+
+Platform 1:
+ name = platform1
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-r.png
+ texture rect = { { 64, 0 }, { 64, 12 } }
+ hitbox = { { 0.f, 0.f }, { 64.f, 11.f } }
+ collision group = Platform
+ position = { 768.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 48.f }
+
+Platform 2:
+ name = platform2
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-l.png
+ texture rect = { { 15, 0 }, { 49, 12 } }
+ hitbox = { { 1.f, 0.f }, { 48.f, 11.f } }
+ collision group = Platform
+ position = { 702.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 196.f, 48.f }
+
+Platform 3:
+ name = platform3
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-r.png
+ texture rect = { { 64, 0 }, { 64, 12 } }
+ hitbox = { { 0.f, 0.f }, { 64.f, 11.f } }
+ collision group = Platform
+ position = { 1470.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 48.f }
+
+Platform 4:
+ name = platform4
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-l.png
+ texture rect = { { 15, 0 }, { 49, 12 } }
+ hitbox = { { 1.f, 0.f }, { 48.f, 11.f } }
+ collision group = Platform
+ position = { 1404.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 196.f, 48.f }
+
+Platform 5:
+ name = platform5
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-r.png
+ texture rect = { { 64, 0 }, { 64, 12 } }
+ hitbox = { { 0.f, 0.f }, { 64.f, 11.f } }
+ collision group = Platform
+ position = { 2878.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 48.f }
+
+Platform 6:
+ name = platform6
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-l.png
+ texture rect = { { 15, 0 }, { 49, 12 } }
+ hitbox = { { 1.f, 0.f }, { 48.f, 11.f } }
+ collision group = Platform
+ position = { 2812.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 196.f, 48.f }
+
+Platform 7:
+ name = platform7
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-r.png
+ texture rect = { { 64, 0 }, { 64, 12 } }
+ hitbox = { { 0.f, 0.f }, { 64.f, 11.f } }
+ collision group = Platform
+ position = { 3580.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 256.f, 48.f }
+
+Platform 8:
+ name = platform8
+ class = SpriteNode
+ texture = assets/textures/platforms/ind-platform-l.png
+ texture rect = { { 15, 0 }, { 49, 12 } }
+ hitbox = { { 1.f, 0.f }, { 48.f, 11.f } }
+ collision group = Platform
+ position = { 3514.f, -192.f }
+ scale = { 4.f, 4.f }
+ size = { 196.f, 48.f }
+
+Object 1:
+ name = object1
+ class = Teleporter
+ texture = assets/textures/teleporter.png
+ texture rect = { { 0, 0 }, { 64, 64 } }
+ collision group = DetectionZone
+ position = { 4016.f, -166.f }
+ scale = { 3.f, 3.f }
+ size = { 192.f, 192.f }
+
+Enemy 1:
+ name = enemy1
+ class = BossRobot
+ position = { 2320.f, -416.f }
+ scale = { 4.f, 4.f }

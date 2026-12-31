@@ -60,7 +60,12 @@ public:
 
 	virtual void onCollision(SceneNode& other, CollisionSide side, float push = 0.f) override;
 
-	virtual void takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVelocity = sf::Vector2f()) override;
+	virtual void takeDamage(
+		float damage,
+		SceneNode& causer,
+		sf::Vector2f knockbackVelocity = sf::Vector2f(),
+		const std::vector<SoundID>& attackerHitSounds = {}
+	) override;
 
 	bool didJustDie() const;
 

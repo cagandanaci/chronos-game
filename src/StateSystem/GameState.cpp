@@ -2,6 +2,8 @@
 #include "GUI_PermUpgradeList.h"
 #include "GUI_TempUpgradeList.h"
 #include "Input.h"
+#include "MusicPlayer.h"
+#include "SoundPlayer.h"
 
 #include <memory>
 #include <string>
@@ -12,7 +14,6 @@ GameState::GameState(StateStack& stack, Context context)
 	auto healthBar = std::make_shared<GUI::Bar>(
 		*getContext().textureManager,
 		[this]() { return mWorld.getPlayerHealth() / mWorld.getPlayerMaxHealth(); },
-		1.f,
 		"Player Health Bar"
 	);
 	healthBar->setPosition({ 20.f, 20.f });
@@ -21,8 +22,7 @@ GameState::GameState(StateStack& stack, Context context)
 	auto bossHealthBar = std::make_shared<GUI::Bar>(
 		getContext().textureManager->get(TextureID::BossHealthBarFrame),
 		getContext().textureManager->get(TextureID::BossHealthBarInside),
-		[this]() { if (mWorld.hasBoss()) return mWorld.getBossHealth(); else return 0.f; },
-		mWorld.getBossMaxHealth(),
+		[this]() { return mWorld.hasBoss() ? mWorld.getBossHealth() / mWorld.getBossMaxHealth() : 0.f; },
 		"Boss Health Bar"
 	);
 	bossHealthBar->visible = false;
@@ -83,6 +83,21 @@ GameState::GameState(StateStack& stack, Context context)
 	auto debugText = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), text);
 	debugText->setCharacterSize(16);
 	//	mGUI_Container.addToChildren(debugText);
+
+	MusicPlayer::play(MusicID::Level1, MUSIC_VOLUME);
+}
+
+GameState::~GameState()
+{
+	SoundPlayer::stopOwned();
+	MusicPlayer::stop();
+}
+
+void GameState::pauseGame()
+{
+	requestStackPush(StateID::Pause);
+	SoundPlayer::pauseOwned();
+	MusicPlayer::pause();
 }
 
 void GameState::checkForBoss()
@@ -104,7 +119,7 @@ bool GameState::processEvents(const sf::Event& event)
 	}
 
 	if (event.is<sf::Event::FocusLost>() || event.is<sf::Event::JoystickDisconnected>())
-		requestStackPush(StateID::Pause);
+		pauseGame();
 
 	mWorld.processEvents(event);
 	return false;
@@ -112,11 +127,12 @@ bool GameState::processEvents(const sf::Event& event)
 
 bool GameState::update(sf::Time dt)
 {
+	// This state isn't updated while the pause menu is open, so the game isn't paused anymore.
+	SoundPlayer::resumeOwned();
+	MusicPlayer::resume();
+
 	if (mWorld.levelComplete())
 		return false;
-
-	if (Input::isJustPressed(Input::ID::Pause))
-		requestStackPush(StateID::Pause);
 
 	mWorld.update(dt);
 	checkForBoss();
@@ -144,9 +160,14 @@ bool GameState::update(sf::Time dt)
 		if (mDeathTimer >= YOU_DIED_SCREEN_DELAY)
 		{
 			requestStackPush(StateID::YouDied);
+			MusicPlayer::pause();
 			mYouDiedPushed = true;
 		}
 	}
+
+	// Needs to run last, so the sounds that started in this tick are paused too.
+	if (Input::isJustPressed(Input::ID::Pause))
+		pauseGame();
 
 	return false;
 }

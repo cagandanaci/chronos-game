@@ -88,6 +88,38 @@ enum class FontID
 	PixelOp
 };
 
+enum class SoundID
+{
+	Confirm,
+	Cancel,
+
+	SwordAttack1,
+	SwordAttack2,
+	SwordHit1,
+	SwordHit2,
+	SwordHit3,
+	HeavySwordAttack,
+	MetalBlock1,
+	MetalBlock2,
+	MetalBlock3,
+	FireballShoot,
+	FireballHit,
+	DeathRay,
+	DeathRayHit,
+
+	Pickup1,
+
+	Death,
+};
+
+enum class MusicID
+{
+	Menu,
+	Level1,
+	Level2,
+	Level2BossRoom
+};
+
 // Implementations
 
 template<typename Resource, typename ID>
@@ -122,8 +154,6 @@ using TextureManager = ResourceManager<sf::Texture, TextureID>;
 
 using FontManager = ResourceManager<sf::Font, FontID>;
 
-template <typename Identifier>
-using SoundBufferManager = ResourceManager<sf::SoundBuffer, Identifier>;
+using SoundBufferManager = ResourceManager<sf::SoundBuffer, SoundID>;
 
-template <typename Identifier>
-using MusicManager = ResourceManager<sf::Music, Identifier>;
+using MusicManager = ResourceManager<sf::Music, MusicID>;
