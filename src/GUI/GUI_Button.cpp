@@ -83,7 +83,11 @@ std::optional<sf::FloatRect> GUI::Button::getCollisionBounds() const
 void GUI::Button::select()
 {
 	Component::select();
-	applySelectedColors();
+	mSprite.setColor(BUTTON_SPRITE_SELECTION_COLOR);
+
+	sf::Color selectedColor = mDeselectedTextFillColor;
+	selectedColor *= BUTTON_TEXT_SELECTION_COLOR;
+	mText.setFillColor(selectedColor);
 }
 
 void GUI::Button::deselect()
