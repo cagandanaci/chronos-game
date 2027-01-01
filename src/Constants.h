@@ -60,6 +60,8 @@ inline constexpr unsigned WINDOW_HEIGHT			= 600;
 
 // The period of one fade in and out for blinking text.
 inline constexpr float FADE_PERIOD = 2.f;
+// The background of the states that are pushed on top of the game.
+inline constexpr sf::Color OVERLAY_BACKGROUND_COLOR{ 0, 0, 0, 180 };
 // The time between the player's death and the "you died" screen.
 inline constexpr sf::Time YOU_DIED_SCREEN_DELAY = sf::seconds(1.f);
 // The time between the boss's death and its health bar becoming invisible.

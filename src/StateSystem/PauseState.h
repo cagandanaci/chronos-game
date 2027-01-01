@@ -1,11 +1,8 @@
 #pragma once
 
-#include "BaseState.h"
-#include "GUI_Container.h"
+#include "OverlayState.h"
 
-#include <SFML/Graphics.hpp>
-
-class PauseState : public State
+class PauseState : public OverlayState
 {
 public:
 	PauseState(StateStack& stack, Context context);
@@ -13,9 +10,4 @@ public:
 
 	virtual bool processEvents(const sf::Event& event) override;
 	virtual bool update(sf::Time dt) override;
-	virtual void draw() override;
-
-private:
-	sf::RectangleShape mBackground;
-	GUI::Container mGUIContainer;
 };

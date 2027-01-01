@@ -6,6 +6,10 @@
 
 // TODO(Bedirhan): addEnemy assumes that all enemies have a 3x3 scale. Fix that.
 //
+// NEW: We don't care about which levels are cleared, but which rooms are cleared.
+// If a level is cleared you can obtain that information by checking if the last 
+// room of the level is cleared.
+// 
 // Create Room 3 and Room 4 according to the notes.
 //
 // MOVEMENT SOUNDS: The movement sound of an entity changes according to:

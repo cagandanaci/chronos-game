@@ -5,7 +5,7 @@
 #include <memory>
 
 PauseState::PauseState(StateStack& stack, Context context)
-	: State(stack, context)
+	: OverlayState(stack, context)
 {
 	auto continueButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Continue ");
 	continueButton->setPosition(getContext().window->getDefaultView().getCenter());
@@ -36,9 +36,6 @@ PauseState::PauseState(StateStack& stack, Context context)
 	mGUIContainer.addToChildren(mainMenuButton);
 	mGUIContainer.addToChildren(exitButton);
 	mGUIContainer.addToChildren(pauseLabel);
-
-	mBackground.setFillColor(sf::Color(0, 0, 0, 180));
-	mBackground.setSize(sf::Vector2f(getContext().window->getDefaultView().getSize()));
 }
 
 bool PauseState::processEvents(const sf::Event& event)
@@ -58,12 +55,4 @@ bool PauseState::update(sf::Time dt)
 
 	mGUIContainer.update(dt);
 	return false;
-}
-
-void PauseState::draw()
-{
-	sf::RenderWindow& window = *getContext().window;
-	window.setView(window.getDefaultView());
-	window.draw(mBackground);
-	window.draw(mGUIContainer);
 }
