@@ -14,10 +14,12 @@
 *===============================================================
 */
 
+class GameSave;
+
 class World
 {
 public:
-	explicit World(sf::RenderWindow& window, const TextureManager& textureManager);
+	explicit World(sf::RenderWindow& window, const TextureManager& textureManager, GameSave& gameSave);
 
 	// Deleted copy constructors.
 	World(const World&) = delete;
@@ -40,6 +42,7 @@ public:
 	// Return the upgrades that the player holds.
 	const std::vector<TempUpgrade::Data>& getPlayerTempUpgrades() const;
 	const std::vector<PermUpgrade::Data>& getPlayerPermUpgrades() const;
+	unsigned int getPlayerPermUpgradeSlots() const;
 	// Returns true while the player's health is above zero.
 	bool isPlayerAlive() const;
 	// Returns true once the player is dead and its death animation has finished.
@@ -68,6 +71,7 @@ private:
 	sf::RenderWindow& mWindow;
 	sf::View mWorldView;					// Camera
 	const TextureManager& mTextureManager;
+	GameSave& mGameSave;
 
 	std::unique_ptr<Room> mRoom;
 	unsigned mLevelNumber = 1;

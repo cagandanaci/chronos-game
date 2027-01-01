@@ -14,7 +14,7 @@
 
 Application::Application()
 	: mWindow(sf::VideoMode({ WINDOW_WIDTH, WINDOW_HEIGHT }), "Chronos", sf::Style::Titlebar | sf::Style::Close),
-	mStateStack(State::Context(mWindow, mTextureManager, mFontManager))
+	mStateStack(State::Context(mWindow, mTextureManager, mFontManager, mGameSave))
 {
 	loadTextures();
 	loadFonts();
@@ -36,6 +36,8 @@ void Application::loadTextures()
 	// GUI
 	mTextureManager.load(TextureID::NormalButton, "assets/textures/gui/normal-button.png");
 	mTextureManager.load(TextureID::PressedButton, "assets/textures/gui/pressed-button.png");
+
+	mTextureManager.load(TextureID::PopUpPanels, "assets/textures/gui/popup-background.png");
 
 	mTextureManager.load(TextureID::HealthBarFrame, "assets/textures/gui/health-bar-frame.png");
 	mTextureManager.load(TextureID::HealthBarInside, "assets/textures/gui/health-bar-inside.png");
@@ -91,6 +93,8 @@ void Application::loadFonts()
 {
 	mFontManager.load(FontID::PixelOp, "assets/fonts/pixel-operator.ttf");
 	mFontManager.get(FontID::PixelOp).setSmooth(false);
+	mFontManager.load(FontID::PixelOpBold, "assets/fonts/pixel-operator-bold.ttf");
+	mFontManager.get(FontID::PixelOpBold).setSmooth(false);
 }
 
 void Application::loadSoundBuffers()

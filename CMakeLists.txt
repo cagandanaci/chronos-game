@@ -25,6 +25,7 @@ set(SOURCES
     src/Random.cpp
 
     src/Application/Application.cpp
+    src/Application/GameSave.cpp
     src/Application/Input.cpp
     src/Application/MusicPlayer.cpp
     src/Application/SoundPlayer.cpp
@@ -52,6 +53,7 @@ set(SOURCES
     src/GUI/GUI_Image.cpp
     src/GUI/GUI_Label.cpp
     src/GUI/GUI_PermUpgradeList.cpp
+    src/GUI/GUI_PopUp.cpp
     src/GUI/GUI_TempUpgradeList.cpp
 
     src/SceneGraph/SceneNode.cpp

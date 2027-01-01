@@ -185,8 +185,9 @@ namespace
 	}
 }
 
-Room::Room(sf::RenderWindow& window, const TextureManager& textureManager, RoomData data, std::unique_ptr<::Player> player)
-	: mWindow(window),
+Room::Room( sf::RenderWindow& window, const TextureManager& textureManager, RoomData data, std::unique_ptr<::Player> player)
+	: mID(data.id), 
+	mWindow(window),
 	mTextureManager(textureManager)
 {
 	buildScene(data, std::move(player));
@@ -221,6 +222,11 @@ const std::vector<TempUpgrade::Data>& Room::getPlayerTempUpgrades() const
 const std::vector<PermUpgrade::Data>& Room::getPlayerPermUpgrades() const
 {
 	return mPlayer->getPermUpgrades();
+}
+
+unsigned int Room::getPlayerPermUpgradeSlots() const
+{
+	return mPlayer->permanentUpgradeSlots;
 }
 
 bool Room::isPlayerAlive() const
@@ -673,7 +679,7 @@ void Room::updateExit()
 				mEntities.push_back(reward.get());
 				mSceneLayers[Upgrades]->attachChild(std::move(reward));
 				mRewardSpawned = true;
-				if (held < static_cast<std::size_t>(mPlayer->permanentUpgradeSlots))
+				if (held < mPlayer->permanentUpgradeSlots)
 					return;
 			}
 			else

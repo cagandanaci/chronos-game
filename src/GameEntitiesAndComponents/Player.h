@@ -86,7 +86,7 @@ public:
 	// The number of heals the player has.
 	int healCount = PLAYER_MAX_HEALS;
 	// The number of permanent upgrades player can get.
-	int permanentUpgradeSlots = 1;
+	unsigned permanentUpgradeSlots = 1;
 
 private:
 	// Attack combo tracking (1 -> 2 -> 3 -> 1)

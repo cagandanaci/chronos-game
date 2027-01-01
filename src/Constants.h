@@ -84,6 +84,14 @@ inline constexpr sf::Color BUTTON_SPRITE_SELECTION_COLOR = sf::Color(160, 160, 1
 // The color overlay for the text when a button is selected.
 inline constexpr sf::Color BUTTON_TEXT_SELECTION_COLOR = sf::Color(120, 120, 120);
 
+// The default panel of the pop-ups on their texture, and the size of each of the 9 pieces it's split into.
+inline constexpr sf::IntRect DEFAULT_POPUP_PANEL_RECT{ { 0, 0 }, { 48, 48 } };
+inline constexpr float POPUP_PIECE_SIZE = 16.f;
+// How much the pixels of the panel are scaled up.
+inline constexpr float POPUP_PANEL_SCALE = 3.f;
+// The size of a pop-up at 1:1 scale.
+inline constexpr sf::Vector2f POPUP_SIZE{ 480.f, 240.f };
+
 /* ---------------------
 		Scene Node
   ---------------------- */

@@ -9,7 +9,7 @@
 #include <string>
 
 GameState::GameState(StateStack& stack, Context context)
-	: State(stack, context), mWorld(*context.window, *getContext().textureManager)
+	: State(stack, context), mWorld(*context.window, *getContext().textureManager, *getContext().gameSave)
 {
 	auto healthBar = std::make_shared<GUI::Bar>(
 		*getContext().textureManager,

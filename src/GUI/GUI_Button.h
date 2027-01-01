@@ -29,6 +29,8 @@ namespace GUI
 		void applyPreset(ButtonPreset preset);
 
 		virtual bool isSelectable() const override;
+		// A button that isn't selectable looks selected. Call it before adding the button to a container.
+		void setSelectable(bool selectable);
 		virtual std::optional<sf::FloatRect> getCollisionBounds() const override;
 
 		virtual void select() override;
@@ -71,6 +73,9 @@ namespace GUI
 		// It needs to be explicitly deactivated.
 		bool mIsToggle = false;
 	private:
+		void applySelectedColors();
+		void applyDeselectedColors();
+
 		const sf::Texture& mNormalTexture;
 		const sf::Texture& mPressedTexture;
 
@@ -79,6 +84,7 @@ namespace GUI
 		sf::Color mDeselectedTextFillColor;
 
 		sf::Vector2f mTextOffset{};
+		bool mIsSelectable = true;
 		std::function<void()> mCallback;
 	};
 }

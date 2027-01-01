@@ -1,4 +1,5 @@
 #include "World.h"
+#include "GameSave.h"
 #include "Constants.h"
 
 #include <memory>
@@ -6,9 +7,14 @@
 
 // TODO(Bedirhan): addEnemy assumes that all enemies have a 3x3 scale. Fix that.
 //
-// NEW: We don't care about which levels are cleared, but which rooms are cleared.
-// If a level is cleared you can obtain that information by checking if the last 
-// room of the level is cleared.
+// NEW: We don't care about which levels are cleared, but about which rooms are cleared.
+// You can tell whether a level is cleared by checking if its last room is cleared.
+// 
+// NEW: The new GameSave object reference needs access to the ID of the current room and every
+// room cleared at least once. Create accessors for both.
+// 
+// Make sure the system that builds scenes follows the principles of generic coding and code
+// reusability.
 // 
 // Create Room 3 and Room 4 according to the notes.
 //
@@ -37,8 +43,8 @@
 // get a new slot for finishing a room that was already finished in that playthrough. (Dying doesn't end
 // a playthrough.) I will add a playthrough data system this weekend.
 //
-// When player spawns in a room, it will be spawned invisible, and appear using the appear function and with
-// a teleporter animation playing from the reverse. That reverse play function will be created by Moustafa 
+// When the player spawns in a room, they will start invisible and then appear using the appear function, with
+// a teleporter animation playing in reverse. That reverse play function will be created by Moustafa
 // by this weekend.
 
 namespace
@@ -87,6 +93,7 @@ namespace
 	RoomData makeRoom1(const TextureManager& textures)
 	{
 		RoomData data;
+		data.id = RoomID::Room1x1;
 		data.background = TextureID::Room1Background;
 		data.floor = TextureID::Room1Floor;
 		data.leftWall = TextureID::Room1LeftWall;
@@ -136,6 +143,7 @@ namespace
 	RoomData makeRoom2(const TextureManager& textures)
 	{
 		RoomData data;
+		data.id = RoomID::Room1x1;
 		data.background = TextureID::Room2Background;
 		data.floor = TextureID::Room2Floor;
 		data.leftWall = TextureID::Room2LeftWall;
@@ -155,11 +163,12 @@ namespace
 
 }
 
-World::World(sf::RenderWindow& window, const TextureManager& textureManager)
+World::World(sf::RenderWindow& window, const TextureManager& textureManager, GameSave& gameSave)
 	: mWindow(window),
 	mWorldView(window.getDefaultView()),
 	mTextureManager(textureManager),
-	mRoom(std::make_unique<Room>(window, textureManager, makeRoom1(textureManager)))
+	mRoom(std::make_unique<Room>(window, textureManager, makeRoom1(textureManager))),
+	mGameSave(gameSave)
 {
 	mWorldView.zoom(2.f);
 	updateView();
@@ -174,7 +183,6 @@ void World::update(sf::Time dt)
 {
 	if (mLevelComplete)
 		return;
-
 	mRoom->update(dt);
 	if (mRoom->readyToLeave())
 	{
@@ -193,6 +201,8 @@ void World::update(sf::Time dt)
 
 	updateView();
 	mRoom->checkBossEnteredView({ mWorldView.getCenter() - mWorldView.getSize() / 2.f, mWorldView.getSize() });
+
+	mGameSave.update(this);
 }
 
 void World::render()
@@ -235,6 +245,11 @@ const std::vector<TempUpgrade::Data>& World::getPlayerTempUpgrades() const
 const std::vector<PermUpgrade::Data>& World::getPlayerPermUpgrades() const
 {
 	return mRoom->getPlayerPermUpgrades();
+}
+
+unsigned int World::getPlayerPermUpgradeSlots() const
+{
+	return mRoom->getPlayerPermUpgradeSlots();
 }
 
 bool World::isPlayerAlive() const

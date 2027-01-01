@@ -22,6 +22,17 @@
 // Everything a room needs to build itself. It can't be copied because of the unique_ptrs, use std::move.
 struct RoomData
 {
+	enum class ID
+	{
+		Room1x1,
+		Room1x2,
+		Room2x1,
+		Room2x2,
+	};
+
+	// ID of the room.
+	ID id;
+
 	// Bounds of the room in world coordinates. The room's background is stretched to fit these bounds.
 	sf::FloatRect bounds;
 	TextureID background = TextureID::Room1Background;
@@ -41,6 +52,8 @@ struct RoomData
 	// Enemy spawn data for this room.
 	std::vector<EnemyData> enemies;
 };
+
+using RoomID = RoomData::ID;
 
 /*
 *===============================================================
@@ -80,6 +93,7 @@ public:
 	// Return the upgrades that the player holds.
 	const std::vector<TempUpgrade::Data>& getPlayerTempUpgrades() const;
 	const std::vector<PermUpgrade::Data>& getPlayerPermUpgrades() const;
+	unsigned int getPlayerPermUpgradeSlots() const;
 	// Returns true while the player's health is above zero. Also true if there is no player.
 	bool isPlayerAlive() const;
 	// Returns true once the player is dead and its death animation has finished.
@@ -151,6 +165,8 @@ private:
 	/*==================================================================
 	*							MEMBER DATA
 	*=================================================================*/
+
+	RoomID mID;
 
 	sf::RenderWindow& mWindow;
 	const TextureManager& mTextureManager;

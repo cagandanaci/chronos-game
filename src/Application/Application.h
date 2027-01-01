@@ -1,5 +1,7 @@
 #pragma once
+
 #include "StateStack.h"
+#include "GameSave.h"
 
 #include <SFML/Graphics.hpp>
 
@@ -38,4 +40,6 @@ private:
 	MusicManager mMusicManager;
 
 	StateStack mStateStack;
+
+	GameSave mGameSave;
 };

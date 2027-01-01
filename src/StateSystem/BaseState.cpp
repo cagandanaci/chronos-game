@@ -1,8 +1,8 @@
 #include "BaseState.h"
 #include "StateStack.h"
 
-State::Context::Context(sf::RenderWindow& window, TextureManager& textureManager, FontManager& fontManager)
-	: window(&window), textureManager(&textureManager), fontManager(&fontManager)
+State::Context::Context(sf::RenderWindow& window, TextureManager& textureManager, FontManager& fontManager, GameSave& gameSave)
+	: window(&window), textureManager(&textureManager), fontManager(&fontManager), gameSave(&gameSave)
 {}
 
 State::State(StateStack& stack, Context context)

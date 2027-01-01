@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ResourceManager.h"
+#include "GameSave.h"
 #include "GUI_Bar.h"
 #include "GUI_BoundLabel.h"
 #include "GUI_Button.h"
@@ -38,11 +39,12 @@ public:
 
 	struct Context
 	{
-		Context(sf::RenderWindow& window, TextureManager& textureManager, FontManager& fontManager);
+		Context(sf::RenderWindow& window, TextureManager& textureManager, FontManager& fontManager, GameSave& gameSave);
 
 		sf::RenderWindow* window;
 		TextureManager* textureManager;
 		FontManager* fontManager;
+		GameSave* gameSave;
 	};
 
 	State(StateStack& stack, Context context);
