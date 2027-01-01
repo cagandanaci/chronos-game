@@ -55,7 +55,17 @@ void GUI::Button::applyPreset(ButtonPreset preset)
 
 bool GUI::Button::isSelectable() const
 {
-	return true;
+	return mIsSelectable;
+}
+
+void GUI::Button::setSelectable(bool selectable)
+{
+	mIsSelectable = selectable;
+
+	if (mIsSelectable)
+		applyDeselectedColors();
+	else
+		applySelectedColors();
 }
 
 std::optional<sf::FloatRect> GUI::Button::getCollisionBounds() const
@@ -73,7 +83,20 @@ std::optional<sf::FloatRect> GUI::Button::getCollisionBounds() const
 void GUI::Button::select()
 {
 	Component::select();
-	
+	applySelectedColors();
+}
+
+void GUI::Button::deselect()
+{
+	Component::deselect();
+	applyDeselectedColors();
+}
+
+void GUI::Button::applySelectedColors()
+{
+	if (mIsSelectable)
+		return;
+
 	mSprite.setColor(BUTTON_SPRITE_SELECTION_COLOR);
 	
 	sf::Color selectedColor = mDeselectedTextFillColor;
@@ -81,10 +104,8 @@ void GUI::Button::select()
 	mText.setFillColor(selectedColor);
 }
 
-void GUI::Button::deselect()
+void GUI::Button::applyDeselectedColors()
 {
-	Component::deselect();
-
 	mSprite.setColor(sf::Color::White);
 
 	mText.setFillColor(mDeselectedTextFillColor);

@@ -73,6 +73,9 @@ enum class TextureID
 	NormalButton,
 	PressedButton,
 
+	// Pop-ups
+	PopUpPanels,
+
 	// Bars
 	HealthBarFrame,
 	HealthBarInside,
@@ -85,7 +88,8 @@ enum class TextureID
 
 enum class FontID
 {
-	PixelOp
+	PixelOp,
+	PixelOpBold,
 };
 
 enum class SoundID

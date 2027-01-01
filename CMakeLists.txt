@@ -52,6 +52,7 @@ set(SOURCES
     src/GUI/GUI_Image.cpp
     src/GUI/GUI_Label.cpp
     src/GUI/GUI_PermUpgradeList.cpp
+    src/GUI/GUI_PopUp.cpp
     src/GUI/GUI_TempUpgradeList.cpp
 
     src/SceneGraph/SceneNode.cpp

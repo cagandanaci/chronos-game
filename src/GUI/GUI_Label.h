@@ -14,6 +14,7 @@ namespace GUI
 	enum class LabelPreset
 	{
 		Default,
+		DefaultBlack,
 		Title
 	};
 

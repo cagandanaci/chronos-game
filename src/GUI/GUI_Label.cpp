@@ -27,6 +27,10 @@ void GUI::Label::applyPreset(LabelPreset preset)
 		setOutlineColor(sf::Color::Black);
 		setOutlineThickness(1.f);
 		break;
+	case LabelPreset::DefaultBlack:
+		setCharacterSize(32);
+		setFillColor(sf::Color::Black);
+		break;
 	case LabelPreset::Title:
 		setCharacterSize(96);
 		setFillColor(sf::Color::White);

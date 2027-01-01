@@ -59,7 +59,7 @@ Special thanks to **MonoPixelArt**, **CraftPix**, **Vryell**, **Elthen**, **Ansi
 
 **Vryell:**
 - Creator's itch.io Page: https://itch.io/profile/vryell
-- Asset Pack 1: https://vryell.itch.io/tiny-gui-pack
+- Asset Pack 1: https://vryell.itch.io/tiny-gui-pack (GUI textures, including the pop-up panels)
 - Asset Pack 2: https://vryell.itch.io/controller-keyboard-icons
 - Terms on the both pack's page (29/11/2026): "Available for personal and commercial use, credit is not necessary but highly appreciated, also, I would love to see what you do with it! **Do NOT resell/redistribute!**"
 
