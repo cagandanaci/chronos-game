@@ -44,15 +44,18 @@ inline constexpr unsigned SONY_VENDOR_ID		= 0x054C;
 
 // The volume of the music, from 0 to 100.
 inline constexpr float MUSIC_VOLUME = 50.f;
+// The sounds in the world have their full volume up to the first distance from the player, and can't be heard from the second one on.
+inline constexpr float SOUND_MAX_VOLUME_DISTANCE = 400.f;
+inline constexpr float SOUND_ZERO_VOLUME_DISTANCE = 1600.f;
 
 /* ---------------------
 		 Window
   ---------------------- */
 
 // The width of the window
-inline constexpr unsigned WINDOW_WIDTH			= 800;
+inline constexpr unsigned WINDOW_WIDTH			= 960;
 // The height of the window
-inline constexpr unsigned WINDOW_HEIGHT			= 600;
+inline constexpr unsigned WINDOW_HEIGHT			= 540;
 
 /* ---------------------
 		   GUI

@@ -67,7 +67,7 @@ void Projectile::onCollision(SceneNode& other, CollisionSide side, float push)
 		pawn->setHurtVolley(mVolleyID);
 	}
 	else
-		SoundPlayer::playRandom(hitSounds, getID());
+		SoundPlayer::playRandom(hitSounds, getID(), getWorldPosition());
 
 	if (mHasCollisionAnimation)
 	{

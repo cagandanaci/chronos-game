@@ -50,7 +50,7 @@ void ProjectileComponent::fire(sf::Vector2f spawnOffset)
 	projectile->setVolleyID(mOwner.getVolleyID());
 	projectile->hitSounds = data.hitSounds;
 
-	SoundPlayer::playRandom(data.attackSounds, mOwner.getID(), PAWN_ATTACK_SOUND_VOLUME);
+	SoundPlayer::playRandom(data.attackSounds, mOwner.getID(), mOwner.getWorldPosition(), PAWN_ATTACK_SOUND_VOLUME);
 
 	mCurrentProjectile = std::move(projectile);
 }

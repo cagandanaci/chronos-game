@@ -1,6 +1,8 @@
 #include "SoundPlayer.h"
 #include "Random.h"
+#include "Constants.h"
 
+#include <algorithm>
 #include <cassert>
 #include <list>
 #include <optional>
@@ -16,6 +18,7 @@ namespace
 	};
 
 	const SoundBufferManager* soundBuffers = nullptr;
+	sf::Vector2f listenerPosition;
 
 	// A list never moves its elements, so adding or removing a sound doesn't affect the ones that are playing.
 	std::list<OwnedSound> sounds;
@@ -30,6 +33,15 @@ namespace
 		sounds.back().sound.play();
 	}
 
+	// Returns what the volume of a sound played at the position is multiplied by, from 0 to 1.
+	// 1 up to SOUND_MAX_VOLUME_DISTANCE from the listener, 0 from SOUND_ZERO_VOLUME_DISTANCE on, fades in between.
+	float getDistanceMultiplier(const sf::Vector2f& position)
+	{
+		const float distance = (position - listenerPosition).length();
+		const float fadeLength = SOUND_ZERO_VOLUME_DISTANCE - SOUND_MAX_VOLUME_DISTANCE;
+		return std::clamp((SOUND_ZERO_VOLUME_DISTANCE - distance) / fadeLength, 0.f, 1.f);
+	}
+
 	SoundID getRandomID(const std::vector<SoundID>& ids)
 	{
 		return ids[randomInt(0, static_cast<int>(ids.size()) - 1)];
@@ -41,14 +53,19 @@ void SoundPlayer::setBuffers(const SoundBufferManager& buffers)
 	soundBuffers = &buffers;
 }
 
+void SoundPlayer::setListenerPosition(const sf::Vector2f& position)
+{
+	listenerPosition = position;
+}
+
 void SoundPlayer::play(SoundID id, float volume, float speed)
 {
 	addSound(id, volume, speed, std::nullopt);
 }
 
-void SoundPlayer::play(SoundID id, unsigned int ownerID, float volume, float speed)
+void SoundPlayer::play(SoundID id, unsigned int ownerID, const sf::Vector2f& position, float volume, float speed)
 {
-	addSound(id, volume, speed, ownerID);
+	addSound(id, volume * getDistanceMultiplier(position), speed, ownerID);
 }
 
 void SoundPlayer::playRandom(const std::vector<SoundID>& ids, float volume, float speed)
@@ -57,10 +74,10 @@ void SoundPlayer::playRandom(const std::vector<SoundID>& ids, float volume, floa
 		play(getRandomID(ids), volume, speed);
 }
 
-void SoundPlayer::playRandom(const std::vector<SoundID>& ids, unsigned int ownerID, float volume, float speed)
+void SoundPlayer::playRandom(const std::vector<SoundID>& ids, unsigned int ownerID, const sf::Vector2f& position, float volume, float speed)
 {
 	if (!ids.empty())
-		play(getRandomID(ids), ownerID, volume, speed);
+		play(getRandomID(ids), ownerID, position, volume, speed);
 }
 
 void SoundPlayer::stop(unsigned int ownerID)

@@ -162,7 +162,7 @@ void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVel
 	// This check is ignored if the causer is in god mode.
 	if (mActionState == ActionState::Shielded && isInFront(causer))
 	{
-		SoundPlayer::playRandom(blockedSounds, getID());
+		SoundPlayer::playRandom(blockedSounds, getID(), getWorldPosition());
 
 		if (knockbackVelocity != sf::Vector2f())
 			velocity = knockbackVelocity * BLOCKED_HIT_KNOCKBACK_MULTIPLIER;
@@ -181,7 +181,7 @@ void Pawn::takeDamage(float damage, SceneNode& causer, sf::Vector2f knockbackVel
 
 	// The hit interrupts whatever the pawn was doing, so its sounds are stopped too.
 	SoundPlayer::stop(getID());
-	SoundPlayer::playRandom(attackerHitSounds, causer.getID());
+	SoundPlayer::playRandom(attackerHitSounds, causer.getID(), causer.getWorldPosition());
 
 	if (knockbackVelocity != sf::Vector2f())
 		velocity = knockbackVelocity;
@@ -327,7 +327,7 @@ void Pawn::updateCurrent(sf::Time dt)
 
 		if (frame == soundFrame)
 		{
-			SoundPlayer::playRandom(attackSounds, getID(), PAWN_ATTACK_SOUND_VOLUME);
+			SoundPlayer::playRandom(attackSounds, getID(), getWorldPosition(), PAWN_ATTACK_SOUND_VOLUME);
 			mPlayedSoundThisAttack = true;
 		}
 	}

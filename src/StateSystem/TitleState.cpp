@@ -5,8 +5,7 @@
 #include <memory>
 
 TitleState::TitleState(StateStack& stack, Context context)
-	: State(stack, context),
-	mBackground(getContext().textureManager->get(TextureID::MenuBackground))
+	: MenuBackgroundState(stack, context)
 {
 	const sf::Vector2f windowSize(getContext().window->getDefaultView().getSize());
 
@@ -43,11 +42,4 @@ bool TitleState::update(sf::Time dt)
 {
 	mGUIContainer.update(dt);
 	return false;
-}
-
-void TitleState::draw()
-{
-	sf::RenderWindow& window = *getContext().window;
-	window.draw(mBackground);
-	window.draw(mGUIContainer);
 }

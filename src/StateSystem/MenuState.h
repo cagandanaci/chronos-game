@@ -1,13 +1,13 @@
 #pragma once
 
-#include "BaseState.h"
+#include "MenuBackgroundState.h"
 #include "GUI_PopUp.h"
 
 #include <memory>
 
 #include <SFML/Graphics.hpp>
 
-class MenuState : public State
+class MenuState : public MenuBackgroundState
 {
 public:
 	MenuState(StateStack& stack, Context context);
@@ -23,8 +23,6 @@ private:
 	// Asks the player if they want to lose their save. Blocks the menu until it's closed.
 	void createNewGamePopUp();
 
-	GUI::Container mGUIContainer;
-	sf::Sprite mBackground;
 	// nullptr if there is no pop-up.
 	std::unique_ptr<GUI::PopUp> mPopUp;
 };

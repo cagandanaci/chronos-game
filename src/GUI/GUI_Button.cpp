@@ -41,14 +41,13 @@ void GUI::Button::applyPreset(ButtonPreset preset)
 		setTextCharacterSize(32);
 		setTextColor(sf::Color::Black);
 		setTextOffset({ 0.f, -2.5f });
-		setTextOutlineThickness(0.2f);
 		break;
 	case ButtonPreset::TextOnly:
 		mIsSpriteVisible = false;
 		setTextCharacterSize(32);
 		setTextColor(sf::Color::White);
 		setTextOutlineColor(sf::Color::Black);
-		setTextOutlineThickness(0.2f);
+		setTextOutlineThickness(1.f);
 		break;
 	}
 }

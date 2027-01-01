@@ -7,28 +7,37 @@
 PauseState::PauseState(StateStack& stack, Context context)
 	: OverlayState(stack, context)
 {
-	auto continueButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Continue ");
+	auto continueButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Continue Button", GUI::ButtonPreset::TextOnly);
+	continueButton->setText("Continue");
+	continueButton->setTextOutlineThickness(2.f);
 	continueButton->setPosition(getContext().window->getDefaultView().getCenter());
-	continueButton->move({ 0, -64.f });
+	continueButton->move({ 0, -32.f });
 	continueButton->setCallback([this]() {
 		requestStackPop();
 	});
 
-	auto mainMenuButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Main Menu");
+	auto mainMenuButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Main Menu Button", GUI::ButtonPreset::TextOnly);
+	mainMenuButton->setText("Main Menu");
+	mainMenuButton->setTextOutlineThickness(2.f);
 	mainMenuButton->setPosition(getContext().window->getDefaultView().getCenter());
+	mainMenuButton->move({ 0, 32.f });
 	mainMenuButton->setCallback([this]() {
 		requestStackClear();
 		requestStackPush(StateID::MainMenu);
 	});
 
-	auto exitButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Exit Game");
+	auto exitButton = std::make_shared<GUI::Button>(*getContext().textureManager, *getContext().fontManager, "Exit Button", GUI::ButtonPreset::TextOnly);
+	exitButton->setText("Save & Exit");
+	exitButton->setTextOutlineThickness(2.f);
 	exitButton->setPosition(getContext().window->getDefaultView().getCenter());
-	exitButton->move({ 0, 64.f });
+	exitButton->move({ 0, 96.f });
 	exitButton->setCallback([this]() {
 		requestStackClear();
 	});
 
-	auto pauseLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "PAUSE", GUI::LabelPreset::Title);
+	auto pauseLabel = std::make_shared<GUI::Label>(getContext().fontManager->get(FontID::PixelOp), "Pause Label", GUI::LabelPreset::Title);
+	pauseLabel->setText("PAUSE");
+	pauseLabel->setOutlineThickness(3.f);
 	pauseLabel->centerOrigin();
 	pauseLabel->setPosition(sf::Vector2f(getContext().window->getDefaultView().getSize().x / 2.f, getContext().window->getDefaultView().getSize().y / 5.f));
 

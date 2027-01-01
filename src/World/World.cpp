@@ -1,5 +1,6 @@
 #include "World.h"
 #include "GameSave.h"
+#include "SoundPlayer.h"
 #include "Constants.h"
 
 #include <memory>
@@ -183,6 +184,8 @@ void World::update(sf::Time dt)
 {
 	if (mLevelComplete)
 		return;
+
+	SoundPlayer::setListenerPosition(mRoom->getPlayerCenter());
 	mRoom->update(dt);
 	if (mRoom->readyToLeave())
 	{

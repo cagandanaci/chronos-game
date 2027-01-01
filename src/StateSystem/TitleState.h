@@ -1,10 +1,8 @@
 #pragma once
 
-#include "BaseState.h"
+#include "MenuBackgroundState.h"
 
-#include <SFML/Graphics.hpp>
-
-class TitleState : public State
+class TitleState : public MenuBackgroundState
 {
 public:
 	TitleState(StateStack& stack, Context context);
@@ -12,9 +10,4 @@ public:
 
 	virtual bool processEvents(const sf::Event& event) override;
 	virtual bool update(sf::Time dt) override;
-	virtual void draw() override;
-
-private:
-	sf::Sprite mBackground;
-	GUI::Container mGUIContainer;
 };

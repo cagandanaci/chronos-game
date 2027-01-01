@@ -61,6 +61,7 @@ set(SOURCES
     
     src/StateSystem/BaseState.cpp
     src/StateSystem/GameState.cpp
+    src/StateSystem/MenuBackgroundState.cpp
     src/StateSystem/MenuState.cpp
     src/StateSystem/OverlayState.cpp
     src/StateSystem/PauseState.cpp
