@@ -66,18 +66,37 @@ sf::IntRect AnimationComponent::update(sf::Time dt)
 	{
 		mElapsedTime -= clip.frameDuration;
 
-		if (mCurrentFrame + 1 < clip.frameCount)
+		if (mIsReversed)
 		{
-			++mCurrentFrame;
-		}
-		else if (clip.isLooping)
-		{
-			mCurrentFrame = 0;
+			if (mCurrentFrame > 0)
+			{
+				--mCurrentFrame;
+			}
+			else if (clip.isLooping)
+			{
+				mCurrentFrame = clip.frameCount - 1;
+			}
+			else
+			{
+				mFinished = true;
+				break;
+			}
 		}
 		else
 		{
-			mFinished = true;
-			break;
+			if (mCurrentFrame + 1 < clip.frameCount)
+			{
+				++mCurrentFrame;
+			}
+			else if (clip.isLooping)
+			{
+				mCurrentFrame = 0;
+			}
+			else
+			{
+				mFinished = true;
+				break;
+			}
 		}
 	}
 
@@ -126,4 +145,9 @@ bool AnimationComponent::isFinished() const
 bool AnimationComponent::isLooping() const
 {
 	return mClips.at(mCurrentClip).isLooping;
+}
+
+bool AnimationComponent::isReversed() const
+{
+	return mIsReversed;
 }
